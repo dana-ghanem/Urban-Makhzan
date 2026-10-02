@@ -1,0 +1,31 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import MapExplorer from "@/components/map/MapExplorer";
+import { isLocale } from "@/lib/i18n/config";
+import { getDictionary } from "@/lib/i18n";
+import { getMapData } from "@/lib/map/data";
+
+export async function generateMetadata({ params }: PageProps<"/[locale]/map">): Promise<Metadata> {
+  const { locale } = await params;
+  return isLocale(locale) ? { title: getDictionary(locale).nav.map } : {};
+}
+
+export default async function MapPage({ params, searchParams }: PageProps<"/[locale]/map">) {
+  const { locale } = await params;
+  if (!isLocale(locale)) notFound();
+  const sp = await searchParams;
+  const t = getDictionary(locale);
+  const sites = await getMapData(locale);
+
+  return (
+    <div className="map-page">
+      <MapExplorer
+        locale={locale}
+        t={t}
+        sites={sites}
+        initialSlug={typeof sp.site === "string" ? sp.site : undefined}
+        initialDetails={sp.details === "1"}
+      />
+    </div>
+  );
+}

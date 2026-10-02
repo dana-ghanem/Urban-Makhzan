@@ -1,0 +1,249 @@
+-- =====================================================================
+-- Urban Makhzan — database schema (Supabase / Postgres + PostGIS)
+--
+-- Run once in the Supabase dashboard: SQL Editor → New query → paste → Run.
+-- Safe to re-run: objects are created only if missing.
+-- =====================================================================
+
+create extension if not exists postgis with schema extensions;
+
+-- ---------------------------------------------------------------------
+-- Admins (permission level only; login itself is Supabase Auth)
+-- ---------------------------------------------------------------------
+create table if not exists public.admins (
+  id uuid primary key references auth.users (id) on delete cascade,
+  name text not null default '',
+  email text not null,
+  role text not null default 'editor' check (role in ('editor', 'reviewer', 'admin')),
+  created_at timestamptz not null default now()
+);
+
+create or replace function public.is_admin() returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.admins where id = auth.uid());
+$$;
+
+-- ---------------------------------------------------------------------
+-- Media (one upload, shown on both language versions)
+-- ---------------------------------------------------------------------
+create table if not exists public.media (
+  id uuid primary key default gen_random_uuid(),
+  file_url text not null,
+  storage_path text,
+  file_type text not null default 'photo' check (file_type in ('photo', 'pdf', 'drawing', '3d')),
+  width int,
+  height int,
+  caption_en text not null default '',
+  caption_ar text not null default '',
+  credit text not null default '',
+  owner_table text check (owner_table in ('sites', 'articles', 'publications', 'projects')),
+  owner_id uuid,
+  sort int not null default 0,
+  created_at timestamptz not null default now()
+);
+create index if not exists media_owner_idx on public.media (owner_table, owner_id);
+
+-- ---------------------------------------------------------------------
+-- Sites — geometry is the only spatial column (point / line / polygon)
+-- ---------------------------------------------------------------------
+create table if not exists public.sites (
+  id uuid primary key default gen_random_uuid(),
+  urban_makhzan_id text unique not null,
+  slug text unique not null,
+  name_en text not null default '',
+  name_ar text not null default '',
+  locality_en text not null default '',
+  locality_ar text not null default '',
+  type text not null default 'urban',
+  governorate text not null default 'beirut',
+  caza text not null default '',
+  periods text[] not null default '{}',
+  condition text not null default 'unassessed',
+  geometry extensions.geometry(Geometry, 4326),
+  summary_en text not null default '',
+  summary_ar text not null default '',
+  history_en text not null default '',
+  history_ar text not null default '',
+  architecture_en text not null default '',
+  architecture_ar text not null default '',
+  documentation_en text not null default '',
+  documentation_ar text not null default '',
+  condition_notes_en text not null default '',
+  condition_notes_ar text not null default '',
+  sources jsonb not null default '[]',
+  cover_media_id uuid references public.media (id) on delete set null,
+  status text not null default 'draft' check (status in ('draft', 'review', 'published')),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index if not exists sites_geometry_idx on public.sites using gist (geometry);
+
+-- Read view: geometry as GeoJSON plus an anchor point for labels and cards.
+create or replace view public.sites_view with (security_invoker = true) as
+select
+  s.*,
+  extensions.st_asgeojson(s.geometry)::json as geojson,
+  extensions.st_asgeojson(extensions.st_pointonsurface(s.geometry))::json as anchor
+from public.sites s;
+
+-- Writes send GeoJSON; this keeps the API simple for the admin forms.
+create or replace function public.set_site_geometry(site_id uuid, geojson json)
+returns void language sql security invoker set search_path = public, extensions as $$
+  update public.sites
+     set geometry = case when geojson is null then null else st_setsrid(st_geomfromgeojson(geojson::text), 4326) end
+   where id = site_id;
+$$;
+
+-- ---------------------------------------------------------------------
+-- Articles, publications, projects
+-- ---------------------------------------------------------------------
+create table if not exists public.articles (
+  id uuid primary key default gen_random_uuid(),
+  slug text unique not null,
+  title_en text not null default '',
+  title_ar text not null default '',
+  excerpt_en text not null default '',
+  excerpt_ar text not null default '',
+  author_en text not null default '',
+  author_ar text not null default '',
+  category text not null default 'essay',
+  -- Ordered blocks: {type:'p'|'h2'|'quote', en, ar} or {type:'image', media_id}
+  body jsonb not null default '[]',
+  cover_media_id uuid references public.media (id) on delete set null,
+  published_at timestamptz,
+  status text not null default 'draft' check (status in ('draft', 'review', 'published')),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.publications (
+  id uuid primary key default gen_random_uuid(),
+  slug text unique not null,
+  title_en text not null default '',
+  title_ar text not null default '',
+  subtitle_en text not null default '',
+  subtitle_ar text not null default '',
+  authors_en text not null default '',
+  authors_ar text not null default '',
+  kind_en text not null default '',
+  kind_ar text not null default '',
+  language_en text not null default '',
+  language_ar text not null default '',
+  abstract_en text not null default '',
+  abstract_ar text not null default '',
+  pages int,
+  tone text not null default 'ink',
+  cover_media_id uuid references public.media (id) on delete set null,
+  pdf_file_id uuid references public.media (id) on delete set null,
+  published_at timestamptz,
+  status text not null default 'draft' check (status in ('draft', 'review', 'published')),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.projects (
+  id uuid primary key default gen_random_uuid(),
+  slug text unique not null,
+  title_en text not null default '',
+  title_ar text not null default '',
+  location_text_en text not null default '',
+  location_text_ar text not null default '',
+  summary_en text not null default '',
+  summary_ar text not null default '',
+  context_en text not null default '',
+  context_ar text not null default '',
+  concept_en text not null default '',
+  concept_ar text not null default '',
+  phase_en text not null default '',
+  phase_ar text not null default '',
+  years text not null default '',
+  -- [{name_en, name_ar, role_en, role_ar}]
+  team jsonb not null default '[]',
+  cover_media_id uuid references public.media (id) on delete set null,
+  status text not null default 'draft' check (status in ('draft', 'review', 'published')),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+-- ---------------------------------------------------------------------
+-- Related links — every cross-content connection is one row
+-- ---------------------------------------------------------------------
+create table if not exists public.related_links (
+  id uuid primary key default gen_random_uuid(),
+  source_table text not null check (source_table in ('sites', 'articles', 'publications', 'projects')),
+  source_id uuid not null,
+  target_table text not null check (target_table in ('sites', 'articles', 'publications', 'projects')),
+  target_id uuid not null,
+  created_at timestamptz not null default now(),
+  unique (source_table, source_id, target_table, target_id)
+);
+
+-- ---------------------------------------------------------------------
+-- updated_at
+-- ---------------------------------------------------------------------
+create or replace function public.touch_updated_at() returns trigger language plpgsql as $$
+begin new.updated_at = now(); return new; end; $$;
+
+do $$
+declare t text;
+begin
+  foreach t in array array['sites', 'articles', 'publications', 'projects'] loop
+    execute format('drop trigger if exists touch_%1$s on public.%1$s', t);
+    execute format('create trigger touch_%1$s before update on public.%1$s for each row execute function public.touch_updated_at()', t);
+  end loop;
+end $$;
+
+-- ---------------------------------------------------------------------
+-- Row level security: visitors read published content, admins do everything
+-- ---------------------------------------------------------------------
+alter table public.admins enable row level security;
+alter table public.media enable row level security;
+alter table public.sites enable row level security;
+alter table public.articles enable row level security;
+alter table public.publications enable row level security;
+alter table public.projects enable row level security;
+alter table public.related_links enable row level security;
+
+do $$
+declare t text;
+begin
+  foreach t in array array['sites', 'articles', 'publications', 'projects'] loop
+    execute format('drop policy if exists "public reads published" on public.%I', t);
+    execute format('create policy "public reads published" on public.%I for select using (status = ''published'' or public.is_admin())', t);
+    execute format('drop policy if exists "admins write" on public.%I', t);
+    execute format('create policy "admins write" on public.%I for all to authenticated using (public.is_admin()) with check (public.is_admin())', t);
+  end loop;
+  foreach t in array array['media', 'related_links'] loop
+    execute format('drop policy if exists "public reads" on public.%I', t);
+    execute format('create policy "public reads" on public.%I for select using (true)', t);
+    execute format('drop policy if exists "admins write" on public.%I', t);
+    execute format('create policy "admins write" on public.%I for all to authenticated using (public.is_admin()) with check (public.is_admin())', t);
+  end loop;
+end $$;
+
+drop policy if exists "admins read admins" on public.admins;
+create policy "admins read admins" on public.admins for select to authenticated using (public.is_admin());
+
+-- ---------------------------------------------------------------------
+-- Storage: public "media" bucket; only admins upload or delete
+-- ---------------------------------------------------------------------
+insert into storage.buckets (id, name, public)
+values ('media', 'media', true)
+on conflict (id) do update set public = true;
+
+drop policy if exists "media public read" on storage.objects;
+create policy "media public read" on storage.objects for select using (bucket_id = 'media');
+drop policy if exists "media admin insert" on storage.objects;
+create policy "media admin insert" on storage.objects for insert to authenticated with check (bucket_id = 'media' and public.is_admin());
+drop policy if exists "media admin update" on storage.objects;
+create policy "media admin update" on storage.objects for update to authenticated using (bucket_id = 'media' and public.is_admin());
+drop policy if exists "media admin delete" on storage.objects;
+create policy "media admin delete" on storage.objects for delete to authenticated using (bucket_id = 'media' and public.is_admin());
+
+-- =====================================================================
+-- After running this file, create your first admin:
+--   1. Authentication → Users → Add user (email + password, "Auto confirm").
+--   2. Run, with that email:
+--        insert into public.admins (id, name, email, role)
+--        select id, 'Your name', email, 'admin' from auth.users where email = 'urbanmakhzan@gmail.com';
+-- =====================================================================
