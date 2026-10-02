@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { ContentTable } from "@/types/content";
 import type { MediaRow } from "@/types/database.types";
 import { deleteMedia, listMedia, updateMedia, uploadMedia } from "@/lib/admin/api";
@@ -27,7 +27,9 @@ export default function MediaManager({ table, ownerId, coverId, onCoverChange, o
   const [error, setError] = useState<string | null>(null);
   const input = useRef<HTMLInputElement>(null);
   const notify = useRef(onChange);
-  notify.current = onChange;
+  useLayoutEffect(() => {
+    notify.current = onChange;
+  });
 
   const set = (next: MediaRow[]) => {
     setItems(next);

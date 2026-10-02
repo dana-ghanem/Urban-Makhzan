@@ -404,7 +404,7 @@ export default function LebanonMap({
       setReady(false);
     };
     // The map is created once per locale; other props are applied by the effects below.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
   }, [locale]);
 
   /* ---------- Controller (imperative API for buttons outside the map) ---------- */
@@ -463,14 +463,14 @@ export default function LebanonMap({
     }
     prevSelected.current = selectedId;
     if (selectedId) focus(selectedId, true);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
   }, [selectedId, ready]);
 
   /* ---------- Focus (mini maps) ---------- */
   useEffect(() => {
     if (!ready || !focusId) return;
     focus(focusId, false);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
   }, [focusId, ready]);
 
   /* ---------- Places & details ---------- */

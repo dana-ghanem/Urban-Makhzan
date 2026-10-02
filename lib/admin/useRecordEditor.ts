@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { ContentTable, Geometry } from "@/types/content";
 import type { StatusRow, TableRow } from "@/types/database.types";
 import { deleteRecord, getLinks, getRecord, saveRecord, slugExists, syncLinks, type LinkRef } from "./api";
@@ -39,7 +39,9 @@ export function useRecordEditor<T extends ContentTable>(table: T, id: string | n
   const savedVersion = useRef(0);
   const saving = useRef(false);
   const latest = useRef({ row, geometry, links });
-  latest.current = { row, geometry, links };
+  useLayoutEffect(() => {
+    latest.current = { row, geometry, links };
+  });
 
   const draftKey = `um:draft:${table}:${persisted && row ? row.id : "new"}`;
 

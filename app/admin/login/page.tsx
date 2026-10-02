@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { getBrowserClient } from "@/lib/supabase/client";
@@ -71,9 +72,9 @@ export default function LoginPage() {
               </button>
             </form>
           )}
-          <a href="/" className="mt-10 inline-block text-sm text-muted hover:text-ink">
+          <Link href="/en" className="mt-10 inline-block text-sm text-muted hover:text-ink">
             ← Back to the website
-          </a>
+          </Link>
         </div>
       </div>
     </div>

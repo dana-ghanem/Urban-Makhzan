@@ -1,1 +1,7 @@
-export default function Placeholder({ children }: { children?: React.ReactNode }) { return <>{children ?? null}</>; }
+import Dashboard from "@/components/admin/Dashboard";
+
+export const metadata = { title: "Dashboard" };
+
+export default function DashboardPage() {
+  return <Dashboard />;
+}

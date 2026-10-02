@@ -109,16 +109,14 @@ export function TeamEditor({ value, onChange }: { value: ProjectRow["team"]; onC
 
 /** Upload or replace the downloadable PDF of a publication. */
 export function PdfField({ table, ownerId, value, onChange }: { table: ContentTable; ownerId: string; value: string | null; onChange: (id: string | null) => void }) {
-  const [file, setFile] = useState<MediaRow | null>(null);
+  const [loaded, setFile] = useState<MediaRow | null>(null);
+  const file = loaded && loaded.id === value ? loaded : null;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const input = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (!value) {
-      setFile(null);
-      return;
-    }
+    if (!value) return;
     getMediaRows([value])
       .then((r) => setFile(r[0] ?? null))
       .catch(() => {});
