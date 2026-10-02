@@ -5,82 +5,125 @@ import type { ContentTable, Geometry } from "@/types/content";
 import type { StatusRow, TableRow } from "@/types/database.types";
 import { deleteRecord, getLinks, getRecord, saveRecord, slugExists, syncLinks, type LinkRef } from "./api";
 import { emptyRecord, slugify, titleField } from "./defaults";
-
-export type SaveState = "idle" | "dirty" | "saving" | "saved" | "offline" | "error";
-
-type LocalDraft<T> = { row: T; geometry: Geometry | null; links: LinkRef[]; savedAt: number };
-
-const AUTOSAVE_DELAY = 3000;
-const LOCAL_DELAY = 400;
+import { deleteDraft, deletePending, getDraft, listPending, putDraft, requestPersistentStorage } from "./localStore";
 
 /**
- * Editing state for one record, with the safety net described in the project
- * documentation:
- *  - every change is copied to this browser (localStorage) within a fraction of a second;
- *  - the record is saved to the database automatically a few seconds after typing stops;
- *  - if the connection drops, saving resumes when it comes back;
- *  - reopening a record with newer unsaved changes on this device offers to restore them.
+ * "local"   changes are saved on this device only (offline, or a published record with unpublished edits)
+ * "syncing" uploading to the database
+ * "synced"  this version is in the database
+ * "error"   the database refused the save (see `error`)
  */
-export function useRecordEditor<T extends ContentTable>(table: T, id: string | null) {
+export type SyncState = "local" | "syncing" | "synced" | "error";
+
+const LOCAL_DELAY = 300;
+const CLOUD_DELAY = 3000;
+
+const isNetworkError = (m: string) => /fetch|network|load failed|timeout|offline/i.test(m);
+
+export function useOnline() {
+  const [online, setOnline] = useState(true);
+  useEffect(() => {
+    const update = () => setOnline(navigator.onLine);
+    update();
+    window.addEventListener("online", update);
+    window.addEventListener("offline", update);
+    return () => {
+      window.removeEventListener("online", update);
+      window.removeEventListener("offline", update);
+    };
+  }, []);
+  return online;
+}
+
+/**
+ * Editing state for one record, built to never lose work:
+ *  - every change is written to this device's disk (IndexedDB) within a fraction of a second;
+ *  - drafts are also uploaded to the database a few seconds after typing stops, whenever online;
+ *  - edits to a published record stay as an unpublished draft until "Publish" is confirmed;
+ *  - opening a record shows the newest version, whether it is on this device or online.
+ */
+export function useRecordEditor<T extends ContentTable>(table: T, id: string) {
   type Row = TableRow[T];
-  const [row, setRow] = useState<Row | null>(() => (id ? null : emptyRecord(table, crypto.randomUUID())));
+  const online = useOnline();
+  const [row, setRow] = useState<Row | null>(null);
   const [geometry, setGeometryState] = useState<Geometry | null>(null);
   const [links, setLinksState] = useState<LinkRef[]>([]);
-  const [persisted, setPersisted] = useState(id !== null);
-  const [loading, setLoading] = useState(id !== null);
+  const [inDatabase, setInDatabase] = useState(false);
+  /** Status of the version stored in the database */
+  const [publishedStatus, setPublishedStatus] = useState<StatusRow | null>(null);
+  const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [saveState, setSaveState] = useState<SaveState>("idle");
-  const [lastSaved, setLastSaved] = useState<Date | null>(null);
+  const [sync, setSync] = useState<SyncState>("synced");
+  const [lastSynced, setLastSynced] = useState<Date | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [restore, setRestore] = useState<LocalDraft<Row> | null>(null);
-  const [slugTouched, setSlugTouched] = useState(id !== null);
+  const [localNotice, setLocalNotice] = useState<number | null>(null);
+  const [slugTouched, setSlugTouched] = useState(false);
 
   const version = useRef(0);
-  const savedVersion = useRef(0);
-  const saving = useRef(false);
+  const syncedVersion = useRef(0);
+  const busy = useRef(false);
+  const serverCopy = useRef<{ row: Row; geometry: Geometry | null; links: LinkRef[] } | null>(null);
   const latest = useRef({ row, geometry, links });
   useLayoutEffect(() => {
     latest.current = { row, geometry, links };
   });
 
-  const draftKey = `um:draft:${table}:${persisted && row ? row.id : "new"}`;
-
-  /* ---------- Load ---------- */
+  /* ---------- Load: newest of device copy and database copy ---------- */
   useEffect(() => {
     let cancelled = false;
-    const readDraft = (key: string) => {
-      try {
-        const raw = localStorage.getItem(key);
-        return raw ? (JSON.parse(raw) as LocalDraft<Row>) : null;
-      } catch {
-        return null;
-      }
-    };
+    requestPersistentStorage();
     (async () => {
-      if (!id) {
-        const draft = readDraft(`um:draft:${table}:new`);
-        if (draft) setRestore(draft);
-        return;
-      }
+      const local = await getDraft(table, id).catch(() => undefined);
+      let server: Row | null = null;
+      let serverGeo: Geometry | null = null;
+      let serverLinks: LinkRef[] = [];
+      let reachable = true;
       try {
-        const [record, recordLinks] = await Promise.all([getRecord(table, id), getLinks(table, id)]);
-        if (cancelled) return;
-        if (!record) {
-          setLoadError("This record does not exist or you do not have access to it.");
-          return;
+        const rec = await getRecord(table, id);
+        if (rec) {
+          serverGeo = (rec as { geojson?: Geometry | null }).geojson ?? null;
+          delete (rec as { geojson?: unknown }).geojson;
+          server = rec as Row;
+          serverLinks = await getLinks(table, id);
         }
-        const geo = (record as { geojson?: Geometry | null }).geojson ?? null;
-        delete (record as { geojson?: unknown }).geojson;
-        setRow(record as Row);
-        setGeometryState(geo);
-        setLinksState(recordLinks);
-        const draft = readDraft(`um:draft:${table}:${id}`);
-        if (draft && draft.savedAt > Date.parse(record.updated_at) + 1000 && JSON.stringify(draft.row) !== JSON.stringify(record)) setRestore(draft);
       } catch (e) {
-        if (!cancelled) setLoadError((e as Error).message);
-      } finally {
-        if (!cancelled) setLoading(false);
+        reachable = false;
+        if (!isNetworkError((e as Error).message) && !local) setLoadError((e as Error).message);
       }
+      if (cancelled) return;
+
+      if (server) {
+        serverCopy.current = { row: server, geometry: serverGeo, links: serverLinks };
+        setInDatabase(true);
+        setPublishedStatus(server.status);
+        setSlugTouched(true);
+      }
+      const localIsNewer = local && !local.synced && (!server || local.savedAt > Date.parse(server.updated_at));
+      if (localIsNewer) {
+        setRow(local.row as Row);
+        setGeometryState(local.geometry);
+        setLinksState(local.links ?? []);
+        if (server) setLocalNotice(local.savedAt);
+        if (local.row.slug) setSlugTouched(true);
+        version.current = 1; // unsynced
+        setSync("local");
+      } else if (server) {
+        setRow(server);
+        setGeometryState(serverGeo);
+        setLinksState(serverLinks);
+      } else if (local) {
+        // A synced device copy while offline
+        setRow(local.row as Row);
+        setGeometryState(local.geometry);
+        setLinksState(local.links ?? []);
+        setInDatabase(local.synced);
+        setPublishedStatus(local.synced ? local.row.status : null);
+        setSlugTouched(true);
+      } else {
+        setRow(emptyRecord(table, id));
+        if (!reachable) setSync("local");
+      }
+      setLoading(false);
     })();
     return () => {
       cancelled = true;
@@ -90,7 +133,7 @@ export function useRecordEditor<T extends ContentTable>(table: T, id: string | n
   /* ---------- Editing ---------- */
   const markDirty = () => {
     version.current++;
-    setSaveState("dirty");
+    setSync("local");
   };
 
   const update = useCallback(
@@ -117,18 +160,16 @@ export function useRecordEditor<T extends ContentTable>(table: T, id: string | n
     markDirty();
   }, []);
 
-  /* ---------- Local safety copy ---------- */
+  /* ---------- Device copy (always) ---------- */
   useEffect(() => {
-    if (!row || version.current === savedVersion.current) return;
+    if (!row || version.current === syncedVersion.current) return;
     const t = window.setTimeout(() => {
-      try {
-        localStorage.setItem(draftKey, JSON.stringify({ row, geometry, links, savedAt: Date.now() } satisfies LocalDraft<Row>));
-      } catch {
-        /* storage full or blocked: the server autosave still runs */
-      }
+      putDraft({ key: `${table}:${row.id}`, table, id: row.id, row, geometry, links, savedAt: Date.now(), synced: false }).catch(() =>
+        setError("This browser refused to store a copy on the device (private window or full disk?). Stay online until it is saved."),
+      );
     }, LOCAL_DELAY);
     return () => window.clearTimeout(t);
-  }, [row, geometry, links, draftKey]);
+  }, [row, geometry, links, table]);
 
   /* ---------- Validation ---------- */
   const problems = (r: Row): string[] => {
@@ -140,109 +181,117 @@ export function useRecordEditor<T extends ContentTable>(table: T, id: string | n
     return out;
   };
 
-  /* ---------- Save ---------- */
-  const save = useCallback(
-    async (opts: { status?: StatusRow; explicit?: boolean } = {}) => {
+  /* ---------- Upload to the database ---------- */
+  const push = useCallback(
+    async (status: StatusRow, opts: { explicit?: boolean } = {}) => {
       const current = latest.current.row;
-      if (!current || saving.current) return false;
+      if (!current || busy.current) return false;
       const issues = problems(current);
       if (issues.length) {
         if (opts.explicit) {
           setError(issues.join(" "));
-          setSaveState("error");
+          setSync("error");
         }
         return false;
       }
-      if (typeof navigator !== "undefined" && !navigator.onLine) {
-        setSaveState("offline");
+      if (!navigator.onLine) {
+        if (opts.explicit) setError(status === "published" ? "You are offline. Publishing needs a connection — your work is saved on this device." : null);
+        setSync("local");
         return false;
       }
 
-      saving.current = true;
-      setSaveState("saving");
+      busy.current = true;
+      setSync("syncing");
       setError(null);
       const v = version.current;
       try {
         const rec = { ...current } as Row & { slug: string; status: StatusRow; published_at?: string | null };
-        if (!rec.slug) rec.slug = `${table.slice(0, -1)}-${rec.id.slice(0, 8)}`;
         rec.slug = slugify(rec.slug) || `${table.slice(0, -1)}-${rec.id.slice(0, 8)}`;
-        if (await slugExists(table, rec.slug, rec.id)) throw new Error(`The address "${rec.slug}" is already used by another record. Change the slug.`);
-        if (opts.status) rec.status = opts.status;
-        if (rec.status === "published" && "published_at" in rec && !rec.published_at) rec.published_at = new Date().toISOString();
+        if (await slugExists(table, rec.slug, rec.id)) throw new Error(`The web address "${rec.slug}" is already used by another record. Change the slug.`);
+        rec.status = status;
+        if (status === "published" && "published_at" in rec && !rec.published_at) rec.published_at = new Date().toISOString();
 
         const saved = await saveRecord(table, rec, table === "sites" ? latest.current.geometry : undefined);
         await syncLinks(table, saved.id, latest.current.links);
 
-        // Merge server-managed fields only, so edits typed during the save are kept.
-        setRow((r) =>
-          r
-            ? ({ ...r, slug: saved.slug, status: saved.status, updated_at: saved.updated_at, ...("published_at" in saved ? { published_at: (saved as { published_at: string | null }).published_at } : {}) } as Row)
-            : r,
-        );
-        savedVersion.current = v;
-        setLastSaved(new Date());
-        if (!persisted) {
-          setPersisted(true);
-          localStorage.removeItem(`um:draft:${table}:new`);
-          window.history.replaceState(null, "", `/admin/${table}/${saved.id}`);
-        } else if (version.current === v) {
-          localStorage.removeItem(draftKey);
+        const merged = {
+          ...latest.current.row!,
+          slug: saved.slug,
+          status: saved.status,
+          updated_at: saved.updated_at,
+          ...("published_at" in saved ? { published_at: (saved as { published_at: string | null }).published_at } : {}),
+        } as Row;
+        setRow((r) => (r ? ({ ...r, slug: merged.slug, status: merged.status, updated_at: merged.updated_at, ...("published_at" in merged ? { published_at: (merged as { published_at: string | null }).published_at } : {}) } as Row) : r));
+        serverCopy.current = { row: merged, geometry: latest.current.geometry, links: latest.current.links };
+        setInDatabase(true);
+        setPublishedStatus(saved.status);
+        setLocalNotice(null);
+        setLastSynced(new Date());
+        if (version.current === v) {
+          syncedVersion.current = v;
+          setSync("synced");
+          await putDraft({ key: `${table}:${merged.id}`, table, id: merged.id, row: merged, geometry: latest.current.geometry, links: latest.current.links, savedAt: Date.now(), synced: true });
+        } else {
+          setSync("local");
         }
-        setSaveState(version.current === v ? "saved" : "dirty");
         return true;
       } catch (e) {
         const message = (e as Error).message;
-        const offline = /fetch|network/i.test(message);
-        setSaveState(offline ? "offline" : "error");
-        setError(offline ? "Connection lost. Your changes are kept on this device and will be saved when you are back online." : message);
+        if (isNetworkError(message)) {
+          setSync("local");
+          setError(opts.explicit ? "Connection lost. Your work is saved on this device and will upload when you are back online." : null);
+        } else {
+          setSync("error");
+          setError(message);
+        }
         return false;
       } finally {
-        saving.current = false;
+        busy.current = false;
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [table, persisted, draftKey],
+    [table],
   );
 
-  /* ---------- Autosave ---------- */
+  const isPublishedOnline = publishedStatus === "published";
+
+  /* Drafts upload automatically; published records only change on "Publish". */
   useEffect(() => {
-    if (saveState !== "dirty") return;
-    const t = window.setTimeout(() => void save(), AUTOSAVE_DELAY);
+    if (sync !== "local" || !online || isPublishedOnline || !row) return;
+    const t = window.setTimeout(() => void push("draft"), CLOUD_DELAY);
     return () => window.clearTimeout(t);
-  }, [row, geometry, links, saveState, save]);
+  }, [row, geometry, links, sync, online, isPublishedOnline, push]);
 
   useEffect(() => {
-    const online = () => version.current !== savedVersion.current && void save();
     const beforeUnload = (e: BeforeUnloadEvent) => {
-      if (version.current !== savedVersion.current) e.preventDefault();
+      if (busy.current) e.preventDefault();
     };
-    window.addEventListener("online", online);
     window.addEventListener("beforeunload", beforeUnload);
-    return () => {
-      window.removeEventListener("online", online);
-      window.removeEventListener("beforeunload", beforeUnload);
-    };
-  }, [save]);
+    return () => window.removeEventListener("beforeunload", beforeUnload);
+  }, []);
 
-  /* ---------- Restore / delete ---------- */
-  const applyRestore = () => {
-    if (!restore) return;
-    setRow(restore.row);
-    setGeometryState(restore.geometry);
-    setLinksState(restore.links ?? []);
-    setRestore(null);
-    markDirty();
-  };
-  const discardRestore = () => {
-    localStorage.removeItem(draftKey);
-    setRestore(null);
+  /* ---------- Actions ---------- */
+  const saveDraft = () => push("draft", { explicit: true });
+  const publish = () => push("published", { explicit: true });
+  const unpublish = () => push("draft", { explicit: true });
+
+  /** Throw away the device changes and go back to the version in the database. */
+  const discardLocal = async () => {
+    const s = serverCopy.current;
+    if (!s) return;
+    setRow(s.row);
+    setGeometryState(s.geometry);
+    setLinksState(s.links);
+    syncedVersion.current = ++version.current;
+    setSync("synced");
+    setLocalNotice(null);
+    await putDraft({ key: `${table}:${id}`, table, id, row: s.row, geometry: s.geometry, links: s.links, savedAt: Date.now(), synced: true });
   };
 
   const remove = async () => {
-    if (!row) return;
-    if (persisted) await deleteRecord(table, row.id);
-    localStorage.removeItem(draftKey);
-    version.current = savedVersion.current;
+    if (inDatabase) await deleteRecord(table, id);
+    await deleteDraft(table, id).catch(() => {});
+    for (const p of await listPending(table, id).catch(() => [])) await deletePending(p.key);
   };
 
   return {
@@ -252,14 +301,18 @@ export function useRecordEditor<T extends ContentTable>(table: T, id: string | n
     setGeometry,
     links,
     setLinks,
-    save,
-    saveState,
-    lastSaved,
+    saveDraft,
+    publish,
+    unpublish,
+    sync,
+    online,
+    lastSynced,
     error,
-    restore,
-    applyRestore,
-    discardRestore,
-    persisted,
+    inDatabase,
+    publishedStatus,
+    hasUnpublishedChanges: isPublishedOnline && sync === "local",
+    localNotice,
+    discardLocal,
     loading,
     loadError,
     remove,

@@ -25,12 +25,30 @@ function check<T>(res: { data: T; error: { message: string } | null }): T {
 
 /* ---------- Auth ---------- */
 
+const ADMIN_CACHE = "um:admin";
+
+/**
+ * The signed-in admin. The session is stored in the browser; the admin row is
+ * cached too, so the admin keeps working when the computer is offline.
+ */
 export async function currentAdmin(): Promise<AdminRow | null> {
   const client = db();
   const { data } = await client.auth.getSession();
   const user = data.session?.user;
   if (!user) return null;
-  const { data: admin } = await client.from("admins").select("*").eq("id", user.id).maybeSingle();
+  const cached = (() => {
+    try {
+      const a = JSON.parse(localStorage.getItem(ADMIN_CACHE) ?? "null") as AdminRow | null;
+      return a?.id === user.id ? a : null;
+    } catch {
+      return null;
+    }
+  })();
+  if (!navigator.onLine && cached) return cached;
+  const { data: admin, error } = await client.from("admins").select("*").eq("id", user.id).maybeSingle();
+  if (error && cached && /fetch|network|load failed|timeout/i.test(error.message)) return cached;
+  if (admin) localStorage.setItem(ADMIN_CACHE, JSON.stringify(admin));
+  else localStorage.removeItem(ADMIN_CACHE);
   return (admin as AdminRow | null) ?? null;
 }
 
@@ -157,14 +175,37 @@ async function prepareImage(file: File): Promise<{ blob: Blob; width: number | n
   return { blob, width: canvas.width, height: canvas.height, ext: "jpg" };
 }
 
+/** Supabase's free plan accepts files up to 50 MB. */
+export const MAX_UPLOAD_BYTES = 50 * 1024 * 1024;
+
+export const isNetworkError = (e: unknown) => /fetch|network|load failed|timeout|offline/i.test(String((e as Error)?.message ?? e));
+
+async function prepareVideo(file: File): Promise<{ blob: Blob; width: number | null; height: number | null; ext: string }> {
+  const ext = (file.name.split(".").pop() || "mp4").toLowerCase();
+  const size = await new Promise<{ w: number | null; h: number | null }>((resolve) => {
+    const v = document.createElement("video");
+    const url = URL.createObjectURL(file);
+    v.preload = "metadata";
+    v.onloadedmetadata = () => {
+      resolve({ w: v.videoWidth || null, h: v.videoHeight || null });
+      URL.revokeObjectURL(url);
+    };
+    v.onerror = () => resolve({ w: null, h: null });
+    v.src = url;
+  });
+  return { blob: file, width: size.w, height: size.h, ext };
+}
+
 export async function uploadMedia(file: File, owner: { table: ContentTable; id: string }, fileType?: MediaRow["file_type"]): Promise<MediaRow> {
   const client = db();
-  const { blob, width, height, ext } = await prepareImage(file);
+  const isVideo = file.type.startsWith("video/");
+  const { blob, width, height, ext } = isVideo ? await prepareVideo(file) : await prepareImage(file);
+  if (blob.size > MAX_UPLOAD_BYTES) throw new Error(`${file.name} is ${Math.round(blob.size / 1048576)} MB — the limit is 50 MB. Compress the video or use a shorter clip.`);
   const path = `${owner.table}/${owner.id}/${crypto.randomUUID()}.${ext}`;
   const contentType = ext === "jpg" ? "image/jpeg" : file.type || undefined;
   check(await client.storage.from(MEDIA_BUCKET).upload(path, blob, { contentType, upsert: false }));
   const url = client.storage.from(MEDIA_BUCKET).getPublicUrl(path).data.publicUrl;
-  const type: MediaRow["file_type"] = fileType ?? (file.type === "application/pdf" ? "pdf" : "photo");
+  const type: MediaRow["file_type"] = fileType ?? (isVideo ? "video" : file.type === "application/pdf" ? "pdf" : "photo");
   const existing = await listMedia(owner.table, owner.id);
   return check(
     await client

@@ -8,7 +8,7 @@ import { DateField, PdfField, SlugField } from "../formParts";
 import MediaManager from "../MediaManager";
 import RelatedPicker from "../RelatedPicker";
 
-export default function PublicationForm({ id }: { id: string | null }) {
+export default function PublicationForm({ id }: { id: string }) {
   const editor = useRecordEditor("publications", id);
   const { row, update } = editor;
   const r = row as PublicationRow | null;

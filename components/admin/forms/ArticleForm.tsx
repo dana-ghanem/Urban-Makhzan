@@ -11,7 +11,7 @@ import BlockEditor from "../BlockEditor";
 import MediaManager from "../MediaManager";
 import RelatedPicker from "../RelatedPicker";
 
-export default function ArticleForm({ id }: { id: string | null }) {
+export default function ArticleForm({ id }: { id: string }) {
   const editor = useRecordEditor("articles", id);
   const { row, update } = editor;
   const r = row as ArticleRow | null;
@@ -37,7 +37,7 @@ export default function ArticleForm({ id }: { id: string | null }) {
             <BlockEditor value={r.body} onChange={(body) => update({ body })} media={media} />
           </Panel>
 
-          <Panel title="Photos" description="Upload the article's photos here, then place them in the body. Photos not placed in the body appear in the gallery.">
+          <Panel title="Photos & videos" description="Upload the article's photos here, then place them in the body. Photos not placed in the body appear in the gallery.">
             <MediaManager table="articles" ownerId={r.id} coverId={r.cover_media_id} onCoverChange={(cover_media_id) => update({ cover_media_id })} onChange={setMedia} />
           </Panel>
 

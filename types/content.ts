@@ -11,7 +11,7 @@ export type Locale = "en" | "ar";
 /** A string stored once per language. Media is never duplicated per language. */
 export type L10n = { en: string; ar: string };
 
-export type Status = "draft" | "review" | "published";
+export type Status = "draft" | "published";
 
 export type SiteType =
   | "archaeological"
@@ -37,7 +37,7 @@ export type Geometry =
   | { type: "LineString"; coordinates: [number, number][] }
   | { type: "Polygon"; coordinates: [number, number][][] };
 
-export type MediaType = "photo" | "pdf" | "drawing" | "3d";
+export type MediaType = "photo" | "video" | "pdf" | "drawing" | "3d";
 
 /** media table — one upload, shown on both language versions. */
 export interface Media {
@@ -150,7 +150,6 @@ export interface RelatedLink {
   target_id: string;
 }
 
-export type AdminRole = "editor" | "reviewer" | "admin";
 
 /* ---------- Map reference layers (not part of the archive itself) ---------- */
 

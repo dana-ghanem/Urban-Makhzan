@@ -13,6 +13,6 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Skip Next internals, the admin, API routes and any file with an extension.
-  matcher: ["/((?!api|admin|_next|.*\..*).*)"],
+  // Skip Next internals, the admin (/adchanges), API routes and any file with an extension.
+  matcher: ["/((?!api|adchanges|_next|.*\\..*).*)"],
 };

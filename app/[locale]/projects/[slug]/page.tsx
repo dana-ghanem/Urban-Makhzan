@@ -26,7 +26,7 @@ export default async function ProjectPage({ params }: PageProps<"/[locale]/proje
   if (!project) notFound();
   const t = getDictionary(locale);
   const [media, related] = await Promise.all([getAttachedMedia("projects", project.id), getRelated("projects", project.id)]);
-  const photos = media.filter((m) => m.type === "photo" && m.id !== project.cover?.id);
+  const photos = media.filter((m) => (m.type === "photo" || m.type === "video") && m.id !== project.cover?.id);
   const drawings = media.filter((m) => m.type === "drawing");
   const mapSites = related.sites.map((s) => toMapSite(s, locale)).filter((s): s is MapSite => s !== null);
   const labels = { close: t.nav.close, previous: t.common.previous, next: t.common.next };

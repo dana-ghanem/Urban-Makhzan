@@ -13,7 +13,7 @@ import RelatedPicker from "../RelatedPicker";
 
 const entries = (o: Record<string, string>) => Object.entries(o) as [string, string][];
 
-export default function SiteForm({ id }: { id: string | null }) {
+export default function SiteForm({ id }: { id: string }) {
   const editor = useRecordEditor("sites", id);
   const { row, update } = editor;
   const r = row as SiteRow | null;
@@ -63,7 +63,7 @@ export default function SiteForm({ id }: { id: string | null }) {
             <Bilingual label="Condition & risk" en={r.condition_notes_en} ar={r.condition_notes_ar} onChange={bi("condition_notes")} multiline rows={4} hint="Explain the assessment" />
           </Panel>
 
-          <Panel title="Photos" description="Uploaded once and shown on both the English and Arabic pages. The cover appears on cards, the map and the profile header.">
+          <Panel title="Photos & videos" description="Uploaded once and shown on both the English and Arabic pages. The cover appears on cards, the map and the profile header.">
             <MediaManager table="sites" ownerId={r.id} coverId={r.cover_media_id} onCoverChange={(cover_media_id) => update({ cover_media_id })} />
           </Panel>
 

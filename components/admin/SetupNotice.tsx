@@ -14,9 +14,9 @@ export default function SetupNotice({ className }: { className?: string }) {
           In <em>Authentication → Users</em>, add an admin user, then run the <code className="bg-paper-2 px-1">insert into public.admins</code> line from the end of the schema file.
         </li>
         <li>
-          Put the Project URL and anon key in <code className="bg-paper-2 px-1">.env.local</code>:
+          Put the Project URL and publishable key in <code className="bg-paper-2 px-1">.env.local</code>:
           <pre className="mt-2 overflow-x-auto bg-ink p-3 text-xs text-paper">
-            NEXT_PUBLIC_SUPABASE_URL=…{"\n"}NEXT_PUBLIC_SUPABASE_ANON_KEY=…
+            NEXT_PUBLIC_SUPABASE_URL=…{"\n"}NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=…
           </pre>
         </li>
         <li>Restart the dev server.</li>

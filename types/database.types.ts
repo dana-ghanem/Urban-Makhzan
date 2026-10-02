@@ -4,13 +4,13 @@
  * lib/content/mappers.ts.
  */
 
-export type StatusRow = "draft" | "review" | "published";
+export type StatusRow = "draft" | "published";
 
 export interface MediaRow {
   id: string;
   file_url: string;
   storage_path: string | null;
-  file_type: "photo" | "pdf" | "drawing" | "3d";
+  file_type: "photo" | "video" | "pdf" | "drawing" | "3d";
   width: number | null;
   height: number | null;
   caption_en: string;
@@ -136,7 +136,7 @@ export interface AdminRow {
   id: string;
   name: string;
   email: string;
-  role: "editor" | "reviewer" | "admin";
+  role: "admin";
 }
 
 export type TableRow = {

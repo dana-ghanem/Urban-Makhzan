@@ -1,7 +1,7 @@
 "use client";
 
 import type { StatusRow } from "@/types/database.types";
-import type { SaveState } from "@/lib/admin/useRecordEditor";
+import type { SyncState } from "@/lib/admin/useRecordEditor";
 import { cn } from "@/lib/utils";
 
 /** Card-style group of fields within an editor. */
@@ -118,7 +118,6 @@ export function Bilingual({
 
 const statusStyle: Record<StatusRow, string> = {
   draft: "border-line-strong text-muted",
-  review: "border-[#c48a2c] text-[#8a5f17] bg-[#c48a2c]/10",
   published: "border-[#4f7a55] text-[#3b5f40] bg-[#4f7a55]/10",
 };
 
@@ -126,27 +125,21 @@ export function StatusBadge({ status, className }: { status: StatusRow; classNam
   return <span className={cn("inline-flex items-center border px-2 py-0.5 text-[0.6875rem] font-semibold uppercase tracking-wider", statusStyle[status], className)}>{status}</span>;
 }
 
-export function SaveIndicator({ state, lastSaved }: { state: SaveState; lastSaved: Date | null }) {
-  const text: Record<SaveState, string> = {
-    idle: lastSaved ? `Saved ${lastSaved.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` : "All changes saved",
-    dirty: "Unsaved changes · autosaving…",
-    saving: "Saving…",
-    saved: `Saved ${lastSaved ? lastSaved.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : ""}`,
-    offline: "Offline · kept on this device",
-    error: "Not saved",
-  };
-  const dot: Record<SaveState, string> = {
-    idle: "bg-[#4f7a55]",
-    saved: "bg-[#4f7a55]",
-    dirty: "bg-[#c48a2c]",
-    saving: "bg-[#c48a2c] animate-pulse",
-    offline: "bg-rust",
-    error: "bg-rust",
-  };
+export function SyncIndicator({ state, online, lastSynced, inDatabase, published }: { state: SyncState; online: boolean; lastSynced: Date | null; inDatabase: boolean; published: boolean }) {
+  const time = (d: Date) => d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  let text: string;
+  let dot: string;
+  if (state === "syncing") [text, dot] = ["Uploading…", "bg-[#c48a2c] animate-pulse"];
+  else if (state === "error") [text, dot] = ["Not saved online — see message", "bg-rust"];
+  else if (state === "local" && !online) [text, dot] = ["Offline · saved on this computer", "bg-[#c48a2c]"];
+  else if (state === "local" && published) [text, dot] = ["Unpublished changes · saved on this computer", "bg-[#c48a2c]"];
+  else if (state === "local") [text, dot] = ["Saved on this computer · uploading…", "bg-[#c48a2c]"];
+  else if (!inDatabase) [text, dot] = ["Not saved yet — start typing", "bg-line-strong"];
+  else [text, dot] = [lastSynced ? `Saved online · ${time(lastSynced)}` : "Saved online", "bg-[#4f7a55]"];
   return (
     <span className="inline-flex items-center gap-2 text-xs text-muted" role="status" aria-live="polite">
-      <span className={cn("size-2 rounded-full", dot[state])} />
-      {text[state]}
+      <span className={cn("size-2 shrink-0 rounded-full", dot)} />
+      {text}
     </span>
   );
 }

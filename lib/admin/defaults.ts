@@ -104,3 +104,7 @@ export const tableLabel: Record<ContentTable, { one: string; many: string; publi
   publications: { one: "Publication", many: "Publications", publicPath: "publications" },
   projects: { one: "Project", many: "Projects", publicPath: "projects" },
 };
+
+/** Editor address. One static page per type, so any record — even one created offline — opens without the network. */
+export const editHref = (table: ContentTable, id: string) => `/adchanges/${table}/edit?id=${id}`;
+export const newHref = (table: ContentTable) => `/adchanges/${table}/edit`;

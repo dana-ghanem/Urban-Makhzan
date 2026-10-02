@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 type Block = ArticleRow["body"][number];
 type TextType = "p" | "h2" | "quote";
 
-const typeLabel: Record<Block["type"], string> = { p: "Paragraph", h2: "Heading", quote: "Quote", image: "Photo" };
+const typeLabel: Record<Block["type"], string> = { p: "Paragraph", h2: "Heading", quote: "Quote", image: "Photo / video" };
 
 /**
  * Article body. Each text block holds the English and Arabic version side by
@@ -15,7 +15,7 @@ const typeLabel: Record<Block["type"], string> = { p: "Paragraph", h2: "Heading"
  * are shared by both languages.
  */
 export default function BlockEditor({ value, onChange, media }: { value: Block[]; onChange: (v: Block[]) => void; media: MediaRow[] }) {
-  const photos = media.filter((m) => m.file_type === "photo" || m.file_type === "drawing");
+  const photos = media.filter((m) => m.file_type === "photo" || m.file_type === "drawing" || m.file_type === "video");
   const set = (i: number, b: Block) => onChange(value.map((x, j) => (j === i ? b : x)));
   const insert = (i: number, b: Block) => onChange([...value.slice(0, i), b, ...value.slice(i)]);
   const move = (i: number, d: number) => {
@@ -65,7 +65,7 @@ export default function BlockEditor({ value, onChange, media }: { value: Block[]
           {b.type === "image" ? (
             <div className="p-3">
               {photos.length === 0 ? (
-                <p className="text-sm text-muted">Upload photos in the “Photos” section below, then choose one here.</p>
+                <p className="text-sm text-muted">Upload photos or videos in the “Photos & videos” section below, then choose one here.</p>
               ) : (
                 <div className="flex gap-2 overflow-x-auto pb-1">
                   {photos.map((m) => (
@@ -76,12 +76,12 @@ export default function BlockEditor({ value, onChange, media }: { value: Block[]
                       className={cn("relative h-20 w-28 shrink-0 border-2 bg-paper-3", b.media_id === m.id ? "border-ink" : "border-transparent opacity-70 hover:opacity-100")}
                       aria-pressed={b.media_id === m.id}
                     >
-                      <Image src={m.file_url} alt="" fill sizes="112px" className="object-cover" />
+                      {m.file_type === "video" ? <video src={m.file_url} muted preload="metadata" className="size-full object-cover" /> : <Image src={m.file_url} alt="" fill sizes="112px" className="object-cover" />}
                     </button>
                   ))}
                 </div>
               )}
-              <p className="mt-2 text-xs text-faint">Shown across both pages. Captions are edited with the photo.</p>
+              <p className="mt-2 text-xs text-faint">Added once, shown on both the English and Arabic pages. Captions are edited with the file below.</p>
             </div>
           ) : (
             <div className="grid gap-2 p-2 md:grid-cols-2">

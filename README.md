@@ -25,11 +25,11 @@ Open http://localhost:3000.
    insert into public.admins (id, name, email, role)
    select id, 'Name', email, 'admin' from auth.users where email = 'urbanmakhzan@gmail.com';
    ```
-   Roles: `editor` (can submit for review), `reviewer` and `admin` (can publish).
+   Every user in `public.admins` can create, edit, publish and unpublish.
 4. Create `.env.local`:
    ```
    NEXT_PUBLIC_SUPABASE_URL=https://xxxx.supabase.co
-   NEXT_PUBLIC_SUPABASE_ANON_KEY=...
+   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
    ```
 5. Restart `npm run dev` and sign in at `/admin`.
 
@@ -37,7 +37,11 @@ Until Supabase is connected, the public pages show empty states and the admin sh
 
 ## Content workflow
 
-Draft → Submit for review → Publish. Only published records appear on the website. Forms save automatically a few seconds after typing stops, and keep a copy in the browser so work survives a refresh or a lost connection.
+Every record is **Save draft** or **Publish** (publishing asks for confirmation). Only published records appear on the website; published records can be edited and the changes go live with **Publish changes**.
+
+Work is never lost: every change is written to the computer's disk (IndexedDB) instantly, and drafts upload to the database every few seconds when online. Photos and videos chosen while offline are kept on the computer and uploaded when the connection returns. In production, a service worker (`public/admin-sw.js`) lets the admin open without internet.
+
+Photos and videos are optional and uploaded once — the same file is used on the English and Arabic pages. Videos up to 50 MB (Supabase free plan). If the database was created before video support, run [`supabase/upgrade-video.sql`](supabase/upgrade-video.sql) once.
 
 Site locations are drawn on the map in the admin (point, line or area), or imported as a GeoJSON file — e.g. an AutoCAD survey aligned in QGIS and exported with CRS EPSG:4326.
 

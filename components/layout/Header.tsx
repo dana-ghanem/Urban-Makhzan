@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { Dictionary } from "@/lib/i18n/en";
 import type { Locale } from "@/types/content";
@@ -21,6 +21,7 @@ const sections = ["map", "articles", "publications", "projects", "about"] as con
 
 export default function Header({ locale, t, searchIndex }: Props) {
   const pathname = usePathname();
+  const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
 
@@ -41,6 +42,12 @@ export default function Header({ locale, t, searchIndex }: Props) {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      // Ctrl+Alt+A (Ctrl+Option+A on Mac): admin dashboard, or its login page when signed out.
+      if (e.ctrlKey && e.altKey && e.code === "KeyA") {
+        e.preventDefault();
+        router.push("/adchanges/dashboard");
+        return;
+      }
       if ((e.key === "k" && (e.metaKey || e.ctrlKey)) || (e.key === "/" && !/input|textarea|select/i.test((e.target as HTMLElement).tagName))) {
         e.preventDefault();
         setSearchOpen(true);
@@ -48,7 +55,7 @@ export default function Header({ locale, t, searchIndex }: Props) {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [router]);
 
   const isActive = (s: string) => pathname.startsWith(`/${locale}/${s}`) || (s === "map" && pathname.startsWith(`/${locale}/sites`));
 

@@ -8,7 +8,7 @@ import { SlugField, TeamEditor } from "../formParts";
 import MediaManager from "../MediaManager";
 import RelatedPicker from "../RelatedPicker";
 
-export default function ProjectForm({ id }: { id: string | null }) {
+export default function ProjectForm({ id }: { id: string }) {
   const editor = useRecordEditor("projects", id);
   const { row, update } = editor;
   const r = row as ProjectRow | null;
@@ -35,7 +35,7 @@ export default function ProjectForm({ id }: { id: string | null }) {
             <TeamEditor value={r.team} onChange={(team) => update({ team })} />
           </Panel>
 
-          <Panel title="Photos & drawings" description="Tick “Drawing” for plans, sections and elevations — they appear in their own section.">
+          <Panel title="Photos, videos & drawings" description="Tick “Drawing” for plans, sections and elevations — they appear in their own section.">
             <MediaManager table="projects" ownerId={r.id} coverId={r.cover_media_id} onCoverChange={(cover_media_id) => update({ cover_media_id })} allowDrawings />
           </Panel>
 

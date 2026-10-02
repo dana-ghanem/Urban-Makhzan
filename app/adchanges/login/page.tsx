@@ -3,17 +3,26 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { currentAdmin } from "@/lib/admin/api";
 import { getBrowserClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import SetupNotice from "@/components/admin/SetupNotice";
 
 export default function LoginPage() {
   const router = useRouter();
-  const [email, setEmail] = useState("");
+  const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+
+  // Already signed in (e.g. via the keyboard shortcut): go straight to the dashboard.
+  useEffect(() => {
+    if (!isSupabaseConfigured) return;
+    currentAdmin()
+      .then((a) => a && router.replace("/adchanges/dashboard"))
+      .catch(() => {});
+  }, [router]);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -21,9 +30,24 @@ export default function LoginPage() {
     if (!client) return;
     setBusy(true);
     setError(null);
-    const { data, error: authError } = await client.auth.signInWithPassword({ email: email.trim(), password });
+    // Usernames are turned into the account email by the database; emails work too.
+    const name = username.trim();
+    let email = name;
+    if (!name.includes("@")) {
+      const { data: found, error: lookupError } = await client.rpc("admin_login_email", { p_username: name });
+      if (lookupError && !/admin_login_email/.test(lookupError.message)) {
+        setError(/fetch|network/i.test(lookupError.message) ? "No internet connection. Signing in needs a connection the first time." : lookupError.message);
+        setBusy(false);
+        return;
+      }
+      email = typeof found === "string" ? found : "";
+    }
+    const { data, error: authError } = email
+      ? await client.auth.signInWithPassword({ email, password })
+      : { data: { user: null }, error: { message: "Invalid login credentials" } };
     if (authError || !data.user) {
-      setError(authError?.message === "Invalid login credentials" ? "Wrong email or password." : (authError?.message ?? "Could not sign in."));
+      // Same message for unknown usernames and wrong passwords, so nothing is revealed.
+      setError(authError?.message === "Invalid login credentials" ? "Wrong username or password." : (authError?.message ?? "Could not sign in."));
       setBusy(false);
       return;
     }
@@ -34,7 +58,7 @@ export default function LoginPage() {
       setBusy(false);
       return;
     }
-    router.replace("/admin/dashboard");
+    router.replace("/adchanges/dashboard");
   }
 
   return (
@@ -59,8 +83,8 @@ export default function LoginPage() {
           ) : (
             <form onSubmit={submit} className="mt-8 space-y-5">
               <label className="block">
-                <span className="eyebrow mb-2 block text-faint">Email</span>
-                <input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className="input bg-paper" />
+                <span className="eyebrow mb-2 block text-faint">Username</span>
+                <input type="text" required autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} value={username} onChange={(e) => setUsername(e.target.value)} className="input bg-paper" />
               </label>
               <label className="block">
                 <span className="eyebrow mb-2 block text-faint">Password</span>

@@ -14,7 +14,7 @@ create table if not exists public.admins (
   id uuid primary key references auth.users (id) on delete cascade,
   name text not null default '',
   email text not null,
-  role text not null default 'editor' check (role in ('editor', 'reviewer', 'admin')),
+  role text not null default 'admin',
   created_at timestamptz not null default now()
 );
 
@@ -30,7 +30,7 @@ create table if not exists public.media (
   id uuid primary key default gen_random_uuid(),
   file_url text not null,
   storage_path text,
-  file_type text not null default 'photo' check (file_type in ('photo', 'pdf', 'drawing', '3d')),
+  file_type text not null default 'photo' check (file_type in ('photo', 'video', 'pdf', 'drawing', '3d')),
   width int,
   height int,
   caption_en text not null default '',
@@ -72,7 +72,7 @@ create table if not exists public.sites (
   condition_notes_ar text not null default '',
   sources jsonb not null default '[]',
   cover_media_id uuid references public.media (id) on delete set null,
-  status text not null default 'draft' check (status in ('draft', 'review', 'published')),
+  status text not null default 'draft' check (status in ('draft', 'published')),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -111,7 +111,7 @@ create table if not exists public.articles (
   body jsonb not null default '[]',
   cover_media_id uuid references public.media (id) on delete set null,
   published_at timestamptz,
-  status text not null default 'draft' check (status in ('draft', 'review', 'published')),
+  status text not null default 'draft' check (status in ('draft', 'published')),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -136,7 +136,7 @@ create table if not exists public.publications (
   cover_media_id uuid references public.media (id) on delete set null,
   pdf_file_id uuid references public.media (id) on delete set null,
   published_at timestamptz,
-  status text not null default 'draft' check (status in ('draft', 'review', 'published')),
+  status text not null default 'draft' check (status in ('draft', 'published')),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -160,7 +160,7 @@ create table if not exists public.projects (
   -- [{name_en, name_ar, role_en, role_ar}]
   team jsonb not null default '[]',
   cover_media_id uuid references public.media (id) on delete set null,
-  status text not null default 'draft' check (status in ('draft', 'review', 'published')),
+  status text not null default 'draft' check (status in ('draft', 'published')),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -247,3 +247,27 @@ create policy "media admin delete" on storage.objects for delete to authenticate
 --        insert into public.admins (id, name, email, role)
 --        select id, 'Your name', email, 'admin' from auth.users where email = 'urbanmakhzan@gmail.com';
 -- =====================================================================
+
+-- ---------------------------------------------------------------------
+-- Upgrades for databases created with an earlier version of this file
+-- (safe to run any number of times)
+-- ---------------------------------------------------------------------
+alter table public.media drop constraint if exists media_file_type_check;
+alter table public.media add constraint media_file_type_check check (file_type in ('photo', 'video', 'pdf', 'drawing', '3d'));
+alter table public.admins drop constraint if exists admins_role_check;
+alter table public.admins alter column role set default 'admin';
+
+-- Username sign-in
+-- No passwords are stored here: passwords live only in Supabase Auth (hashed).
+
+alter table public.admins add column if not exists username text;
+create unique index if not exists admins_username_key on public.admins (lower(username));
+
+-- Turns a username into the login email. Returns nothing for unknown usernames.
+create or replace function public.admin_login_email(p_username text)
+returns text language sql stable security definer set search_path = public as $$
+  select email from public.admins where lower(username) = lower(trim(p_username)) limit 1;
+$$;
+revoke all on function public.admin_login_email(text) from public;
+grant execute on function public.admin_login_email(text) to anon, authenticated;
+

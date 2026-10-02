@@ -182,11 +182,15 @@ function BodyBlock({ block, media }: { block: Block; media?: Media }) {
   );
 }
 
-/** A photo shared by both pages, with its caption in each language beneath its page. */
+/** A photo or video shared by both pages, with its caption in each language beneath its page. */
 function SharedFigure({ media, sizes, aspect = "aspect-[16/9]", preload }: { media: Media; sizes: string; aspect?: string; preload?: boolean }) {
   return (
     <figure>
-      <Photo media={media} locale="en" sizes={sizes} aspect={aspect} preload={preload} />
+      {media.type === "video" ? (
+        <video src={media.url} controls playsInline preload="metadata" className="w-full bg-ink" />
+      ) : (
+        <Photo media={media} locale="en" sizes={sizes} aspect={aspect} preload={preload} />
+      )}
       {(media.caption.en || media.caption.ar || media.credit) && (
         <figcaption className="mt-2.5 grid gap-1 text-[0.8125rem] text-muted lg:grid-cols-2">
           <span className="page-en lg:pe-12" lang="en">
