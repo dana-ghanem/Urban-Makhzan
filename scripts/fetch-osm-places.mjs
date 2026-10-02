@@ -72,12 +72,11 @@ const pois = (await overpass(poiQuery))
 // Every populated place. Rank drives the zoom level at which a label appears:
 // 1 cities, 2 towns, 3 villages, 4 neighbourhoods/hamlets.
 const placeRank = { city: 1, town: 2, village: 3, suburb: 4, neighbourhood: 4, quarter: 4, hamlet: 4 };
-const places = (await overpass(`(node["place"~"^(city|town|village|suburb|neighbourhood|quarter|hamlet)$"](area.lb););out tags;`))
+const places = (await overpass(`(node["place"~"^(city|town|village|suburb|neighbourhood|quarter|hamlet)$"](area.lb););out body;`))
   .filter((e) => e.tags?.name)
   .map((e) => {
     const pop = parseInt(String(e.tags.population || "0").replace(/D/g, ""), 10) || 0;
     let rank = placeRank[e.tags.place] ?? 4;
-    if (rank === 2 && pop >= 50000) rank = 1;
     if (rank === 3 && pop >= 20000) rank = 2;
     return {
       type: "Feature",
@@ -87,6 +86,9 @@ const places = (await overpass(`(node["place"~"^(city|town|village|suburb|neighb
   })
   // Larger places first so they win label collisions.
   .sort((a, b) => a.properties.rank - b.properties.rank || b.properties.population - a.properties.population);
+
+const missing = [...pois, ...places].filter((f) => f.geometry.coordinates.some((c) => typeof c !== "number" || Number.isNaN(c)));
+if (missing.length) throw new Error(`${missing.length} features have no coordinates — check the Overpass "out" statements`);
 
 fs.writeFileSync("public/geo/pois.geojson", JSON.stringify({ type: "FeatureCollection", features: pois }));
 fs.writeFileSync("public/geo/cities.geojson", JSON.stringify({ type: "FeatureCollection", features: places }));

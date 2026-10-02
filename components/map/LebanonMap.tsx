@@ -130,6 +130,7 @@ export default function LebanonMap({
       });
       map.touchZoomRotate.disableRotation();
       mapRef.current = map;
+      if (process.env.NODE_ENV !== "production") (window as unknown as { __umMap?: MLMap }).__umMap = map;
       if (v !== "mini") map.addControl(new maplibregl.ScaleControl({ maxWidth: 90, unit: "metric" }), locale === "ar" ? "bottom-right" : "bottom-left");
 
       const m = map;
@@ -247,10 +248,10 @@ export default function LebanonMap({
           });
         }
         for (const [rank, minzoom] of [
-          [1, 0],
-          [2, 8],
-          [3, 9.6],
           [4, 12],
+          [3, 9.6],
+          [2, 8],
+          [1, 0],
         ] as const) {
           m.addLayer({
             id: `city-labels-${rank}`,
@@ -264,6 +265,8 @@ export default function LebanonMap({
               "text-size": ["interpolate", ["linear"], ["zoom"], 7, rank === 1 ? 13 : rank === 2 ? 11.5 : 10.5, 13, rank === 1 ? 18 : rank === 2 ? 15 : rank === 3 ? 13 : 12],
               "text-anchor": "bottom",
               "text-offset": [0, -0.45],
+              // Within a rank, more populous places are placed first.
+              "symbol-sort-key": ["-", 0, ["get", "population"]],
               "text-letter-spacing": latin && rank === 1 ? 0.04 : 0,
               "text-transform": latin && rank === 1 ? "uppercase" : "none",
             },
@@ -285,6 +288,8 @@ export default function LebanonMap({
           },
           paint: { "text-color": "#8d8879", "text-halo-color": palette.halo, "text-halo-width": 1 },
         });
+        // Region names sit beneath city names, so cities always win label collisions.
+        m.moveLayer("region-labels", "city-dots-1");
 
         // Archive markers — always on top
         m.addLayer({
