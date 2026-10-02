@@ -45,11 +45,10 @@ export default function Footer({ locale }: { locale: Locale }) {
         </div>
       </div>
       <div className="border-t border-paper/10">
-        <div className="container-um flex flex-col gap-2 py-5 text-xs text-paper/45 md:flex-row md:items-center md:justify-between">
+        <div className="container-um py-5 text-xs text-paper/45">
           <p>
             © {new Date().getFullYear()} {t.footer.rights}
           </p>
-          <p className="max-w-xl md:text-end">{t.footer.credits}</p>
         </div>
       </div>
     </footer>

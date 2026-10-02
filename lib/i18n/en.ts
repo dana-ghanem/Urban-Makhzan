@@ -208,8 +208,6 @@ const en = {
     rights: "Urban Makhzan. Content shared for research and education.",
     explore: "Explore",
     contact: "Contact",
-    credits: "Base map © OpenStreetMap contributors, OpenFreeMap. Photographs via Wikimedia Commons; credits on each page.",
-    draft: "Draft 1 — sample content",
   },
   labels: {
     type: {

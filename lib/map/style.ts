@@ -210,33 +210,6 @@ export function buildStyle(locale: Locale): StyleSpecification {
       paint: { "text-color": palette.labelSoft, "text-halo-color": palette.halo, "text-halo-width": 1.5 },
       metadata: detail,
     },
-    {
-      id: "place-village",
-      type: "symbol",
-      source: "osm",
-      "source-layer": "place",
-      minzoom: 10,
-      filter: ["match", ["get", "class"], ["village", "suburb", "neighbourhood", "quarter", "hamlet"], true, false],
-      layout: {
-        "text-field": name,
-        "text-font": font,
-        "text-size": ["interpolate", ["linear"], ["zoom"], 10, 10.5, 15, 13],
-        "text-max-width": 8,
-      },
-      paint: { "text-color": palette.labelSoft, "text-halo-color": palette.halo, "text-halo-width": 1.5 },
-      metadata: detail,
-    },
-    {
-      id: "place-town",
-      type: "symbol",
-      source: "osm",
-      "source-layer": "place",
-      minzoom: 9,
-      filter: ["match", ["get", "class"], ["town", "city"], true, false],
-      layout: { "text-field": name, "text-font": font, "text-size": ["interpolate", ["linear"], ["zoom"], 9, 11, 14, 15], "text-max-width": 8 },
-      paint: { "text-color": palette.label, "text-halo-color": palette.halo, "text-halo-width": 1.5 },
-      metadata: detail,
-    },
     // OpenStreetMap points of interest (shops, hospitals, schools, museums…) when zoomed in
     {
       id: "osm-poi",

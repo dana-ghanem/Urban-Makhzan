@@ -207,8 +207,6 @@ const ar: Dictionary = {
     rights: "أوربان مخزن. المحتوى متاح لأغراض البحث والتعليم.",
     explore: "استكشف",
     contact: "تواصل",
-    credits: "الخريطة الأساسية © مساهمو OpenStreetMap و OpenFreeMap. الصور من ويكيميديا كومنز، مع ذكر المصدر في كل صفحة.",
-    draft: "النسخة الأولى — محتوى تجريبي",
   },
   labels: {
     type: {

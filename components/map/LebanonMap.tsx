@@ -229,8 +229,9 @@ export default function LebanonMap({
         // City dots appear together with their labels (same zoom thresholds).
         for (const [rank, minzoom] of [
           [1, 0],
-          [2, 7.6],
-          [3, 8.6],
+          [2, 8],
+          [3, 9.6],
+          [4, 12],
         ] as const) {
           m.addLayer({
             id: `city-dots-${rank}`,
@@ -239,7 +240,7 @@ export default function LebanonMap({
             minzoom,
             filter: ["==", ["get", "rank"], rank],
             paint: {
-              "circle-radius": rank === 1 ? 3 : 2.3,
+              "circle-radius": rank === 1 ? 3 : rank === 2 ? 2.4 : 1.8,
               "circle-color": "#34383b",
               "circle-opacity": ["interpolate", ["linear"], ["zoom"], 11, 1, 12.5, 0],
             },
@@ -247,8 +248,9 @@ export default function LebanonMap({
         }
         for (const [rank, minzoom] of [
           [1, 0],
-          [2, 7.6],
-          [3, 8.6],
+          [2, 8],
+          [3, 9.6],
+          [4, 12],
         ] as const) {
           m.addLayer({
             id: `city-labels-${rank}`,
@@ -259,13 +261,13 @@ export default function LebanonMap({
             layout: {
               "text-field": ["get", nameProp],
               "text-font": [rank === 1 ? "Noto Sans Bold" : "Noto Sans Regular"],
-              "text-size": ["interpolate", ["linear"], ["zoom"], 7, rank === 1 ? 13 : rank === 2 ? 11.5 : 10.5, 12, rank === 1 ? 18 : 14],
+              "text-size": ["interpolate", ["linear"], ["zoom"], 7, rank === 1 ? 13 : rank === 2 ? 11.5 : 10.5, 13, rank === 1 ? 18 : rank === 2 ? 15 : rank === 3 ? 13 : 12],
               "text-anchor": "bottom",
               "text-offset": [0, -0.45],
               "text-letter-spacing": latin && rank === 1 ? 0.04 : 0,
               "text-transform": latin && rank === 1 ? "uppercase" : "none",
             },
-            paint: { "text-color": rank === 3 ? "#56544c" : palette.label, "text-halo-color": palette.halo, "text-halo-width": 1.6 },
+            paint: { "text-color": rank >= 3 ? "#56544c" : palette.label, "text-halo-color": palette.halo, "text-halo-width": 1.6 },
           });
         }
         m.addLayer({
