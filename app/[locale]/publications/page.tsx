@@ -20,8 +20,8 @@ export default async function PublicationsPage({ params }: PageProps<"/[locale]/
 
   return (
     <>
-      <PageHeader title={t.publications.title} intro={t.publications.intro} />
-      <div className="container-um pb-20 sm:pb-28">
+      <PageHeader title={t.publications.title} intro={t.publications.intro} alt={{ text: getDictionary(locale === "en" ? "ar" : "en").publications.title, lang: locale === "en" ? "ar" : "en" }} count={pubs.length} countLabel={t.home.entries} />
+      <div className="container-um pb-20 pt-10 sm:pb-28 sm:pt-14">
         {pubs.length === 0 ? (
           <EmptyState title={t.publications.empty} text={t.publications.emptyText} />
         ) : (

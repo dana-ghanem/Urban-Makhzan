@@ -119,6 +119,7 @@ export default function LebanonMap({
     let map: MLMap | undefined;
     let hoverPopup: Popup | undefined;
     let poiPopup: Popup | undefined;
+    let resizeObserver: ResizeObserver | undefined;
 
     (async () => {
       const mod = await import("maplibre-gl");
@@ -148,6 +149,9 @@ export default function LebanonMap({
       });
       map.touchZoomRotate.disableRotation();
       mapRef.current = map;
+      // Keep the map filling its frame when the layout around it changes size.
+      resizeObserver = new ResizeObserver(() => map?.resize());
+      resizeObserver.observe(containerRef.current);
       if (process.env.NODE_ENV !== "production") (window as unknown as { __umMap?: MLMap }).__umMap = map;
       if (v !== "mini") map.addControl(new maplibregl.ScaleControl({ maxWidth: 90, unit: "metric" }), locale === "ar" ? "bottom-right" : "bottom-left");
 
@@ -416,6 +420,7 @@ export default function LebanonMap({
 
     return () => {
       cancelled = true;
+      resizeObserver?.disconnect();
       hoverPopup?.remove();
       poiPopup?.remove();
       map?.remove();

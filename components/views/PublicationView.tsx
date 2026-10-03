@@ -2,8 +2,10 @@ import Link from "next/link";
 import { formatDate, getDictionary, has, tr } from "@/lib/i18n";
 import PublicationCover from "@/components/cards/PublicationCover";
 import RelatedContent from "@/components/ui/RelatedContent";
-import { ArrowIcon, DownloadIcon, MapIcon } from "@/components/ui/Icons";
+import { ArrowIcon, DownloadIcon } from "@/components/ui/Icons";
 import type { Locale, Publication } from "@/types/content";
+import MapModalButton from "@/components/map/MapModalButton";
+import { toMapTag } from "@/lib/map/data-client";
 import type { Related } from "@/lib/content/repository";
 
 /** The publication page as visitors see it (public page and admin preview). */
@@ -42,10 +44,16 @@ export default function PublicationView({ locale, pub, related }: { locale: Loca
 
           <div className="mt-8 flex flex-col gap-3 xs:flex-row xs:flex-wrap">
             {pub.location && (
-              <Link href={`/${locale}/map?tag=publications/${pub.slug}`} className="btn btn-outline w-full justify-center xs:w-auto">
-                <MapIcon size={15} /> {t.common.viewOnMap}
-              </Link>
-            )}
+            <MapModalButton
+              locale={locale}
+              label={t.common.viewOnMap}
+              title={tr(pub.title, locale)}
+              closeLabel={t.nav.close}
+              fullMapLabel={t.common.fullMap}
+              tag={toMapTag("publications", pub, locale) ?? undefined}
+              className="w-full justify-center xs:w-auto"
+            />
+          )}
             {pub.pdf ? (
               <a href={pub.pdf.url} target="_blank" rel="noreferrer" download className="btn btn-dark w-full justify-center xs:w-auto">
                 <DownloadIcon size={16} /> {t.common.download}

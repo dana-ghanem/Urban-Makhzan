@@ -41,7 +41,9 @@ Every record is **Save draft** or **Publish** (publishing asks for confirmation)
 
 Work is never lost: every change is written to the computer's disk (IndexedDB) instantly, and drafts upload to the database every few seconds when online. Photos and videos chosen while offline are kept on the computer and uploaded when the connection returns. In production, a service worker (`public/ac-sw.js`) lets the admin open without internet.
 
-Photos and videos are optional and uploaded once — the same file is used on the English and Arabic pages. Videos up to 50 MB (Supabase free plan). If the database was created with an earlier schema, run these once (each is safe to re-run): [`upgrade-video.sql`](supabase/upgrade-video.sql), [`upgrade-username.sql`](supabase/upgrade-username.sql), [`upgrade-map-tags.sql`](supabase/upgrade-map-tags.sql), [`upgrade-analytics.sql`](supabase/upgrade-analytics.sql).
+Photos and videos are optional and uploaded once — the same file is used on the English and Arabic pages. Videos up to 50 MB (Supabase free plan). If the database was created with an earlier schema, run these once (each is safe to re-run): [`upgrade-video.sql`](supabase/upgrade-video.sql), [`upgrade-username.sql`](supabase/upgrade-username.sql), [`upgrade-map-tags.sql`](supabase/upgrade-map-tags.sql), [`upgrade-analytics.sql`](supabase/upgrade-analytics.sql), [`upgrade-messages.sql`](supabase/upgrade-messages.sql).
+
+Visitors write to the team with the “Write to us” window (on every page); messages arrive in the dashboard’s **Messages** inbox, with “Reply in Gmail”.
 
 The dashboard shows visitor analytics (most visited pages, visits per day, when visitors come in Beirut time, and the best time to post). Visits are recorded anonymously in Supabase: page, language, phone or desktop, time and a random browser id; no cookies or personal data, and admins' own visits are not counted.
 

@@ -6,7 +6,7 @@ export default function NotFound() {
       <p className="font-mono text-sm tracking-widest text-faint">404</p>
       <h1 className="display text-5xl sm:text-6xl">
         Page not found
-        <span className="mt-3 block font-[family-name:var(--font-naskh)] text-4xl text-muted" lang="ar" dir="rtl">
+        <span className="mt-3 block font-[family-name:var(--font-readex)] text-4xl text-muted" lang="ar" dir="rtl">
           الصفحة غير موجودة
         </span>
       </h1>

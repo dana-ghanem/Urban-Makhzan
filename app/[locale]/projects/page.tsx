@@ -20,8 +20,8 @@ export default async function ProjectsPage({ params }: PageProps<"/[locale]/proj
 
   return (
     <>
-      <PageHeader title={t.projects.title} intro={t.projects.intro} />
-      <div className="container-um pb-20 sm:pb-28">
+      <PageHeader title={t.projects.title} intro={t.projects.intro} alt={{ text: getDictionary(locale === "en" ? "ar" : "en").projects.title, lang: locale === "en" ? "ar" : "en" }} count={projects.length} countLabel={t.home.entries} />
+      <div className="container-um pb-20 pt-10 sm:pb-28 sm:pt-14">
         {projects.length === 0 ? (
           <EmptyState title={t.projects.empty} text={t.projects.emptyText} />
         ) : (

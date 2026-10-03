@@ -5,8 +5,10 @@ import Photo from "@/components/ui/Photo";
 import Gallery from "@/components/ui/Gallery";
 import RelatedContent from "@/components/ui/RelatedContent";
 import MapPreview from "@/components/map/MapPreview";
-import { ArrowIcon, MapIcon, PinIcon } from "@/components/ui/Icons";
+import { ArrowIcon, PinIcon } from "@/components/ui/Icons";
 import type { Locale, Media, Project } from "@/types/content";
+import MapModalButton from "@/components/map/MapModalButton";
+import { toMapTag } from "@/lib/map/data-client";
 import type { Related } from "@/lib/content/repository";
 
 /** The project page as visitors see it (public page and admin preview). */
@@ -37,9 +39,15 @@ export default function ProjectView({ locale, project, media, related, mapSites 
           {project.years && <span dir="ltr">{project.years}</span>}
           {tr(project.phase, locale) && <span className="chip">{tr(project.phase, locale)}</span>}
           {project.location && (
-            <Link href={`/${locale}/map?tag=projects/${project.slug}`} className="btn btn-outline !px-3 !py-2">
-              <MapIcon size={15} /> {t.common.viewOnMap}
-            </Link>
+            <MapModalButton
+              locale={locale}
+              label={t.common.viewOnMap}
+              title={tr(project.title, locale)}
+              closeLabel={t.nav.close}
+              fullMapLabel={t.common.fullMap}
+              tag={toMapTag("projects", project, locale) ?? undefined}
+              className="!min-h-10 !py-2"
+            />
           )}
         </div>
       </header>
@@ -55,25 +63,25 @@ export default function ProjectView({ locale, project, media, related, mapSites 
           {has(project.summary) && <p className="font-serif text-2xl leading-snug text-ink-2 sm:text-[1.75rem]">{tr(project.summary, locale)}</p>}
           {has(project.context) && (
             <section>
-              <h2 className="eyebrow border-b border-ink pb-3 text-ink">{t.projects.context}</h2>
+              <h2 className="eyebrow border-b hairline pb-3 text-muted">{t.projects.context}</h2>
               <div className="prose-um mt-5">{text(project.context)}</div>
             </section>
           )}
           {has(project.concept) && (
             <section>
-              <h2 className="eyebrow border-b border-ink pb-3 text-ink">{t.projects.concept}</h2>
+              <h2 className="eyebrow border-b hairline pb-3 text-muted">{t.projects.concept}</h2>
               <div className="prose-um mt-5">{text(project.concept)}</div>
             </section>
           )}
           {drawings.length > 0 && (
             <section>
-              <h2 className="eyebrow mb-5 border-b border-ink pb-3 text-ink">{t.projects.drawings}</h2>
+              <h2 className="eyebrow mb-5 border-b hairline pb-3 text-muted">{t.projects.drawings}</h2>
               <Gallery items={drawings} locale={locale} labels={labels} />
             </section>
           )}
           {photos.length > 0 && (
             <section>
-              <h2 className="eyebrow mb-5 border-b border-ink pb-3 text-ink">{t.projects.photos}</h2>
+              <h2 className="eyebrow mb-5 border-b hairline pb-3 text-muted">{t.projects.photos}</h2>
               <Gallery items={photos} locale={locale} labels={labels} />
             </section>
           )}
@@ -82,7 +90,7 @@ export default function ProjectView({ locale, project, media, related, mapSites 
         <aside className="space-y-10 lg:col-span-4">
           {project.team.length > 0 && (
             <section>
-              <h2 className="eyebrow border-b border-ink pb-3 text-ink">{t.projects.team}</h2>
+              <h2 className="eyebrow border-b hairline pb-3 text-muted">{t.projects.team}</h2>
               <ul className="divide-y divide-line">
                 {project.team.map((m, i) => (
                   <li key={i} className="py-3">
@@ -95,13 +103,11 @@ export default function ProjectView({ locale, project, media, related, mapSites 
           )}
           {mapSites.length > 0 && (
             <section>
-              <h2 className="eyebrow border-b border-ink pb-3 text-ink">{t.common.location}</h2>
+              <h2 className="eyebrow border-b hairline pb-3 text-muted">{t.common.location}</h2>
               <div className="relative mt-4 h-64 border hairline">
                 <MapPreview locale={locale} sites={mapSites} focusId={mapSites.length === 1 ? mapSites[0].id : undefined} />
               </div>
-              <Link href={`/${locale}/map?site=${mapSites[0].slug}`} className="btn btn-dark mt-3 w-full justify-center">
-                <MapIcon size={15} /> {t.common.viewOnMap}
-              </Link>
+              <MapModalButton locale={locale} label={t.common.viewOnMap} title={mapSites[0].name} closeLabel={t.nav.close} fullMapLabel={t.common.fullMap} site={mapSites[0]} className="mt-3 w-full justify-center" />
             </section>
           )}
         </aside>

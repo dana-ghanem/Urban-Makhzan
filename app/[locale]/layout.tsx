@@ -1,19 +1,16 @@
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
-import { IBM_Plex_Sans_Arabic, Inter, Noto_Naskh_Arabic, Playfair_Display } from "next/font/google";
 import "../globals.css";
+import { fontVariables } from "@/lib/fonts";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import VisitTracker from "@/components/layout/VisitTracker";
+import { WriteToUsProvider } from "@/components/contact/WriteToUs";
 import { dirOf, isLocale, locales } from "@/lib/i18n/config";
 import { getDictionary, tr } from "@/lib/i18n";
 import { getArticles, getProjects, getPublications, getSites } from "@/lib/content/repository";
 import type { SearchItem } from "@/components/layout/SearchOverlay";
 
-const playfair = Playfair_Display({ subsets: ["latin"], variable: "--font-playfair", display: "swap" });
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
-const naskh = Noto_Naskh_Arabic({ subsets: ["arabic"], variable: "--font-naskh", weight: ["400", "500", "600"], display: "swap" });
-const plexArabic = IBM_Plex_Sans_Arabic({ subsets: ["arabic"], variable: "--font-plex-ar", weight: ["400", "500", "600"], display: "swap" });
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
@@ -56,17 +53,19 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
     <html
       lang={locale}
       dir={dirOf(locale)}
-      className={`${playfair.variable} ${inter.variable} ${naskh.variable} ${plexArabic.variable}`}
+      className={fontVariables}
     >
       <body className="flex min-h-dvh flex-col">
-        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-[100] focus:bg-paper focus:px-3 focus:py-2">
-          {t.nav.skip}
-        </a>
-        <Header locale={locale} t={{ nav: t.nav, lang: t.lang, pillars: t.pillars, tagline: t.footer.tagline }} searchIndex={searchIndex} />
-        <main id="main" className="flex-1">
-          {children}
-        </main>
-        <Footer locale={locale} />
+        <WriteToUsProvider locale={locale} labels={{ write: t.write, form: t.about.form, close: t.nav.close }}>
+          <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-[100] focus:bg-paper focus:px-3 focus:py-2">
+            {t.nav.skip}
+          </a>
+          <Header locale={locale} t={{ nav: t.nav, lang: t.lang, pillars: t.pillars, tagline: t.footer.tagline, write: t.write }} searchIndex={searchIndex} />
+          <main id="main" className="flex-1">
+            {children}
+          </main>
+          <Footer locale={locale} />
+        </WriteToUsProvider>
         <VisitTracker />
       </body>
     </html>

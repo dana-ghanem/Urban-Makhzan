@@ -10,6 +10,7 @@ import { useAdmin } from "./AdminShell";
 import { StatusBadge } from "./fields";
 import { InfoIcon } from "@/components/ui/Icons";
 import Analytics from "./Analytics";
+import Messages from "./Messages";
 
 export default function Dashboard() {
   const admin = useAdmin();
@@ -95,6 +96,8 @@ export default function Dashboard() {
             </Link>
           ))}
         </div>
+
+        <Messages />
 
         <Analytics />
 

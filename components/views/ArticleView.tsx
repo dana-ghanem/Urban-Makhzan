@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Article, Block, L10n, Locale, Media } from "@/types/content";
 import type { Related } from "@/lib/content/repository";
 import type { MapSite } from "@/lib/map/types";
-import { formatDate, getDictionary } from "@/lib/i18n";
+import { formatDate, getDictionary, tr } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import Photo from "@/components/ui/Photo";
 import Gallery from "@/components/ui/Gallery";
@@ -11,6 +11,8 @@ import MapPreview from "@/components/map/MapPreview";
 import SpreadToggle from "@/components/articles/SpreadToggle";
 import { ArrowIcon, MapIcon } from "@/components/ui/Icons";
 import en from "@/lib/i18n/en";
+import MapModalButton from "@/components/map/MapModalButton";
+import { toMapTag } from "@/lib/map/data-client";
 import ar from "@/lib/i18n/ar";
 
 export type ArticleViewProps = {
@@ -55,9 +57,15 @@ export default function ArticleView({ locale, article, bodyMedia, gallery, relat
             <ArrowIcon size={14} className="arrow rotate-180" /> {t.articles.title}
           </Link>
           {article.location && (
-            <Link href={`/${locale}/map?tag=articles/${article.slug}`} className="btn btn-outline !px-3 !py-2">
-              <MapIcon size={15} /> {t.common.viewOnMap}
-            </Link>
+            <MapModalButton
+              locale={locale}
+              label={t.common.viewOnMap}
+              title={tr(article.title, locale)}
+              closeLabel={t.nav.close}
+              fullMapLabel={t.common.fullMap}
+              tag={toMapTag("articles", article, locale) ?? undefined}
+              className="!min-h-10 !py-2"
+            />
           )}
         </div>
       </div>
@@ -105,7 +113,7 @@ export default function ArticleView({ locale, article, bodyMedia, gallery, relat
           <div className="container-um grid gap-12 py-14 lg:grid-cols-2">
             {mapSites.length > 0 && (
               <div>
-                <h2 className="eyebrow border-b border-ink pb-3 text-ink">{t.articles.inThisArticle}</h2>
+                <h2 className="eyebrow border-b hairline pb-3 text-muted">{t.articles.inThisArticle}</h2>
                 <div className="relative mt-5 h-80 border hairline">
                   <MapPreview locale={locale} sites={mapSites} focusId={mapSites.length === 1 ? mapSites[0].id : undefined} />
                 </div>
@@ -122,7 +130,7 @@ export default function ArticleView({ locale, article, bodyMedia, gallery, relat
             )}
             {gallery.length > 0 && (
               <div>
-                <h2 className="eyebrow mb-5 border-b border-ink pb-3 text-ink">{t.common.gallery}</h2>
+                <h2 className="eyebrow mb-5 border-b hairline pb-3 text-muted">{t.common.gallery}</h2>
                 <Gallery items={gallery} locale={locale} labels={{ close: t.nav.close, previous: t.common.previous, next: t.common.next }} />
               </div>
             )}

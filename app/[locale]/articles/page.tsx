@@ -27,8 +27,8 @@ export default async function ArticlesPage({ params, searchParams }: PageProps<"
 
   return (
     <>
-      <PageHeader title={t.articles.title} intro={t.articles.intro} />
-      <div className="container-um pb-20 sm:pb-28">
+      <PageHeader title={t.articles.title} intro={t.articles.intro} alt={{ text: getDictionary(locale === "en" ? "ar" : "en").articles.title, lang: locale === "en" ? "ar" : "en" }} count={all.length} countLabel={t.home.entries} />
+      <div className="container-um pb-20 pt-10 sm:pb-28 sm:pt-14">
         {categories.length > 1 && (
           <nav className="no-scrollbar -mx-4 mb-10 flex gap-2 overflow-x-auto border-y hairline px-4 py-3 sm:mx-0 sm:px-0">
             {[null, ...categories].map((c) => (

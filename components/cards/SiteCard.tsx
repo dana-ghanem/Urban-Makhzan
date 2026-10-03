@@ -5,30 +5,54 @@ import { cn } from "@/lib/utils";
 import Photo from "@/components/ui/Photo";
 import { ConditionDot } from "@/components/ui/ConditionBadge";
 
-export default function SiteCard({ site, locale, className }: { site: Site; locale: Locale; className?: string }) {
+/** A documented place: "lg" for a large feature, "row" for a compact list item, default for grids. */
+export default function SiteCard({ site, locale, className, size = "md" }: { site: Site; locale: Locale; className?: string; size?: "md" | "lg" | "row" }) {
   const t = getDictionary(locale);
+  const href = `/${locale}/sites/${site.slug}`;
+  const meta = (
+    <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
+      <span>{tr(site.locality, locale)}</span>
+      <span aria-hidden>·</span>
+      <span>{t.labels.type[site.type] ?? site.type}</span>
+      <span aria-hidden>·</span>
+      <span className="inline-flex items-center gap-1.5">
+        <ConditionDot condition={site.condition} />
+        {t.labels.condition[site.condition]}
+      </span>
+    </p>
+  );
+
+  if (size === "row") {
+    return (
+      <article className={cn("group relative grid grid-cols-[5.5rem_1fr] items-center gap-4", className)}>
+        <Photo media={site.cover} locale={locale} aspect="aspect-square" sizes="88px" className="img-zoom" />
+        <div className="min-w-0">
+          <h3 className="text-[1.0625rem] font-medium leading-snug">
+            <Link href={href} className="link-underline after:absolute after:inset-0">
+              {tr(site.name, locale)}
+            </Link>
+          </h3>
+          {meta}
+        </div>
+      </article>
+    );
+  }
+
   return (
     <article className={cn("group relative flex flex-col", className)}>
-      <div className="relative">
-        <Photo media={site.cover} locale={locale} aspect="aspect-[4/5]" sizes="(min-width: 1024px) 25vw, (min-width: 640px) 45vw, 80vw" className="img-zoom" />
-        <span className="absolute start-3 top-3 bg-paper/90 px-2 py-1 font-mono text-[0.6875rem] tracking-wider text-ink" dir="ltr">
-          {site.um_id}
-        </span>
-      </div>
-      <p className="eyebrow mt-4 text-olive">{t.labels.type[site.type] ?? site.type}</p>
-      <h3 className="display mt-2 text-xl sm:text-[1.375rem]">
-        <Link href={`/${locale}/sites/${site.slug}`} className="link-underline after:absolute after:inset-0">
+      <Photo
+        media={site.cover}
+        locale={locale}
+        aspect={size === "lg" ? "aspect-[16/10]" : "aspect-[4/5]"}
+        sizes={size === "lg" ? "(min-width: 1024px) 60vw, 100vw" : "(min-width: 1024px) 25vw, (min-width: 640px) 45vw, 85vw"}
+        className="img-zoom"
+      />
+      <h3 className={cn("mt-4 font-medium leading-snug tracking-tight", size === "lg" ? "text-[1.6rem] sm:text-[2rem]" : "text-[1.125rem]")}>
+        <Link href={href} className="link-underline after:absolute after:inset-0">
           {tr(site.name, locale)}
         </Link>
       </h3>
-      <p className="mt-1.5 flex flex-wrap items-center gap-2 text-sm text-muted">
-        {tr(site.locality, locale)}
-        <span className="text-line-strong">·</span>
-        <span className="inline-flex items-center gap-1.5">
-          <ConditionDot condition={site.condition} />
-          {t.labels.condition[site.condition]}
-        </span>
-      </p>
+      {meta}
     </article>
   );
 }

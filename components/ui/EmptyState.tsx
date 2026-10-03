@@ -16,11 +16,11 @@ export default function EmptyState({
   dark?: boolean;
 }) {
   return (
-    <div className={cn("hatch flex flex-col items-start gap-3 border px-6 py-10 sm:px-10 sm:py-14", dark ? "border-paper/15" : "border-line bg-paper", className)}>
-      <p className="display text-2xl sm:text-3xl">{title}</p>
-      {text && <p className={cn("max-w-lg text-[0.9375rem] leading-relaxed", dark ? "text-paper/70" : "text-muted")}>{text}</p>}
+    <div className={cn("rounded-2xl border px-6 py-14 sm:px-12 sm:py-20", dark ? "border-paper/15" : "hairline bg-paper-2/60", className)}>
+      <p className="display max-w-xl text-[1.75rem] sm:text-[2.25rem]">{title}</p>
+      {text && <p className={cn("mt-3 max-w-lg text-[1rem] leading-relaxed", dark ? "text-paper/65" : "text-muted")}>{text}</p>}
       {link && (
-        <Link href={link.href} className={cn("eyebrow link-underline mt-2", dark ? "text-paper" : "text-ink")}>
+        <Link href={link.href} className={cn("btn mt-6", dark ? "btn-ghost-light" : "btn-outline")}>
           {link.label}
         </Link>
       )}

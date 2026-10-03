@@ -9,7 +9,8 @@ import Gallery from "@/components/ui/Gallery";
 import ConditionBadge, { ConditionDot } from "@/components/ui/ConditionBadge";
 import RelatedContent from "@/components/ui/RelatedContent";
 import MapPreview from "@/components/map/MapPreview";
-import { ArrowIcon, MapIcon } from "@/components/ui/Icons";
+import MapModalButton from "@/components/map/MapModalButton";
+import { ArrowIcon } from "@/components/ui/Icons";
 
 export type SiteViewProps = {
   locale: Locale;
@@ -157,9 +158,7 @@ export default function SiteView({ locale, site, media, related, nearby, mapSite
                     <span className="text-xs text-muted">
                       {t.site.approximate} · {t.labels.geometry[mapSite.geometry.type]}
                     </span>
-                    <Link href={`/${locale}/map?site=${site.slug}`} className="btn btn-dark shrink-0 !px-3 !py-2">
-                      <MapIcon size={15} /> {t.common.viewOnMap}
-                    </Link>
+                    <MapModalButton locale={locale} label={t.common.viewOnMap} title={tr(site.name, locale)} closeLabel={t.nav.close} fullMapLabel={t.common.fullMap} site={mapSite} className="shrink-0 !min-h-10 !py-2" />
                   </div>
                 </>
               ) : (
@@ -168,7 +167,7 @@ export default function SiteView({ locale, site, media, related, nearby, mapSite
             </div>
 
             <div>
-              <h2 className="eyebrow border-b border-ink pb-3 text-ink">{t.site.identity}</h2>
+              <h2 className="eyebrow border-b hairline pb-3 text-muted">{t.site.identity}</h2>
               <dl className="divide-y divide-line text-sm">
                 {identity.map(([k, v]) => (
                   <div key={k} className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-4 py-2.5">
@@ -188,7 +187,7 @@ export default function SiteView({ locale, site, media, related, nearby, mapSite
             <RelatedContent locale={locale} related={related} />
             {nearby.length > 0 && (
               <div>
-                <h2 className="eyebrow border-b border-ink pb-3 text-ink">{t.common.nearby}</h2>
+                <h2 className="eyebrow border-b hairline pb-3 text-muted">{t.common.nearby}</h2>
                 <ul className="mt-2 grid gap-x-8 sm:grid-cols-2 lg:grid-cols-4">
                   {nearby.map(({ s, d }) => (
                     <li key={s.id}>

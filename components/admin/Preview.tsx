@@ -134,7 +134,7 @@ export default function Preview() {
 
   return (
     <div lang={locale} dir={locale === "ar" ? "rtl" : "ltr"} className="flex min-h-dvh flex-col bg-paper">
-      <Header locale={locale} t={{ nav: t.nav, lang: t.lang, pillars: t.pillars, tagline: t.footer.tagline }} searchIndex={[]} />
+      <Header locale={locale} t={{ nav: t.nav, lang: t.lang, pillars: t.pillars, tagline: t.footer.tagline, write: t.write }} searchIndex={[]} />
       <main className="flex-1">{content}</main>
       <Footer locale={locale} />
     </div>

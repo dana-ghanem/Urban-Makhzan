@@ -27,7 +27,7 @@ export default function RelatedContent({ locale, related, show = ["sites", "arti
     <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-3">
       {groups.map((k) => (
         <section key={k}>
-          <h2 className="eyebrow border-b border-ink pb-3 text-ink">{titles[k]}</h2>
+          <h2 className="eyebrow border-b hairline pb-3 text-muted">{titles[k]}</h2>
           <ul className="divide-y divide-line">
             {k === "sites" &&
               related.sites.map((s) => (

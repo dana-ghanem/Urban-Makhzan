@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
  * (e.g. the selected site on the map). A full navigation is used so the
  * document direction and fonts switch cleanly.
  */
-export default function LanguageSwitcher({ locale, label, aria, className }: { locale: Locale; label: string; aria: string; className?: string }) {
+export default function LanguageSwitcher({ locale, label, aria, className, tone = "ink" }: { locale: Locale; label: string; aria: string; className?: string; tone?: "ink" | "paper" }) {
   const pathname = usePathname();
   const other: Locale = locale === "en" ? "ar" : "en";
   const target = pathname.replace(new RegExp(`^/${locale}(?=/|$)`), `/${other}`);
@@ -25,8 +25,9 @@ export default function LanguageSwitcher({ locale, label, aria, className }: { l
         window.location.assign(target + window.location.search + window.location.hash);
       }}
       className={cn(
-        "inline-flex h-9 items-center border border-paper/30 px-3 text-sm text-paper/90 transition-colors hover:border-paper hover:text-paper",
-        other === "ar" ? "font-[family-name:var(--font-plex-ar)]" : "font-[family-name:var(--font-inter)] tracking-wide",
+        "inline-flex h-10 items-center rounded-full px-3 text-[0.9375rem] transition-colors",
+        tone === "ink" ? "text-ink hover:bg-paper-2" : "text-paper hover:bg-paper/10",
+        other === "ar" ? "font-[family-name:var(--font-readex)]" : "font-[family-name:var(--font-instrument)]",
         className,
       )}
     >
