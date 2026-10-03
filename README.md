@@ -43,7 +43,7 @@ Work is never lost: every change is written to the computer's disk (IndexedDB) i
 
 Photos and videos are optional and uploaded once — the same file is used on the English and Arabic pages. Videos up to 50 MB (Supabase free plan). If the database was created with an earlier schema, run these once (each is safe to re-run): [`upgrade-video.sql`](supabase/upgrade-video.sql), [`upgrade-username.sql`](supabase/upgrade-username.sql), [`upgrade-map-tags.sql`](supabase/upgrade-map-tags.sql).
 
-Every editor has **Preview** (the page exactly as visitors will see it, English or Arabic, desktop or phone width, updating live) and the dashboard has **View website as a visitor**. Articles are read — and written in the admin — as an open book: English page on the left, Arabic page on the right.
+Every editor has **Preview** (the page exactly as visitors will see it, English or Arabic, desktop or phone width, updating live) and the dashboard has **View website as a visitor**. Articles are written in the admin and read on the website as two pages side by side (like Word): English page on the left, Arabic page on the right.
 
 Articles, publications and projects can optionally be **tagged on the map**; tags appear on the public map and their pages get a “View on map” button.
 

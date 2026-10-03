@@ -373,96 +373,51 @@ body:has(.map-page) > footer {
   --font-sans: var(--font-inter), system-ui, sans-serif;
 }
 
-/* ---------- Bilingual book (articles): English left page, Arabic right page ---------- */
+/* ---------- Two pages side by side, like a word processor (articles) ----------
+ * English page on the left, Arabic page on the right, on a grey canvas.
+ * Rows of text run across both pages so each paragraph sits next to its translation;
+ * the white pages are drawn behind the rows.
+ */
 :root {
-  --book-paper: #fbf9f4;
-  --book-edge: #ddd6c7;
+  --doc-gap: 1.5rem; /* space between the two pages = lg:gap-x-6 on the rows */
 }
 
-/* The "desk" the open book rests on */
-.book-desk {
-  background:
-    radial-gradient(ellipse at 50% 0%, rgb(255 255 255 / 0.35), transparent 60%),
-    #e3dccd;
+.doc-canvas {
+  background: #e6e5e3;
 }
 
-.book {
+.doc-pages {
   position: relative;
   isolation: isolate;
 }
-
-/* Page backgrounds, drawn behind the aligned rows of text */
-.book::before,
-.book::after {
+.doc-pages::before,
+.doc-pages::after {
   content: "";
   position: absolute;
   top: 0;
   bottom: 0;
   z-index: -1;
-  background-color: var(--book-paper);
+  background: #fff;
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.05),
+    0 2px 6px rgb(0 0 0 / 0.12);
 }
-
-/* One page on phones and tablets */
-.book::before {
+/* One page on small screens */
+.doc-pages::before {
   left: 0;
   right: 0;
-  border-radius: 2px;
-  box-shadow:
-    0 1px 0 var(--book-edge),
-    0 3px 0 -1px var(--book-paper),
-    0 4px 0 -1px var(--book-edge),
-    0 24px 40px -24px rgb(30 33 36 / 0.45);
 }
-.book::after {
+.doc-pages::after {
   display: none;
 }
-
 @media (min-width: 1024px) {
-  /* Left page: shading into the spine, stacked page edges on the outer side */
-  .book::before {
-    right: 50%;
-    border-radius: 3px 0 0 3px;
-    background-image: linear-gradient(to left, rgb(30 33 36 / 0.16), rgb(30 33 36 / 0.05) 3%, transparent 9%);
-    box-shadow:
-      -2px 2px 0 -1px var(--book-paper),
-      -2px 2px 0 0 var(--book-edge),
-      -4px 4px 0 -1px var(--book-paper),
-      -4px 4px 0 0 var(--book-edge),
-      -6px 6px 0 -1px var(--book-paper),
-      -6px 6px 0 0 var(--book-edge),
-      -10px 30px 50px -30px rgb(30 33 36 / 0.5);
+  .doc-pages::before {
+    right: calc(50% + var(--doc-gap) / 2);
   }
-  /* Right page */
-  .book::after {
+  .doc-pages::after {
     display: block;
-    left: 50%;
+    left: calc(50% + var(--doc-gap) / 2);
     right: 0;
-    border-radius: 0 3px 3px 0;
-    background-image: linear-gradient(to right, rgb(30 33 36 / 0.18), rgb(30 33 36 / 0.06) 3%, transparent 9%);
-    box-shadow:
-      2px 2px 0 -1px var(--book-paper),
-      2px 2px 0 0 var(--book-edge),
-      4px 4px 0 -1px var(--book-paper),
-      4px 4px 0 0 var(--book-edge),
-      6px 6px 0 -1px var(--book-paper),
-      6px 6px 0 0 var(--book-edge),
-      10px 30px 50px -30px rgb(30 33 36 / 0.5);
-  }
-}
-
-/* A photo spread across both pages, with the fold still visible */
-.book-spread-media {
-  position: relative;
-}
-@media (min-width: 1024px) {
-  .book-spread-media::after {
-    content: "";
-    position: absolute;
-    inset: 0 auto 0 50%;
-    width: 64px;
-    transform: translateX(-50%);
-    background: linear-gradient(to right, transparent, rgb(0 0 0 / 0.16) 48%, rgb(0 0 0 / 0.22) 50%, rgb(0 0 0 / 0.16) 52%, transparent);
-    pointer-events: none;
   }
 }
 

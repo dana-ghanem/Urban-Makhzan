@@ -23,81 +23,17 @@ export type ArticleViewProps = {
   mapSites: MapSite[];
 };
 
-/** Page margins: the same inner and outer margin on each page of the book. */
-const PAGE_PAD = "px-6 sm:px-10 lg:px-12 xl:px-16";
-const pageClass = {
-  en: `page-en min-w-0 ${PAGE_PAD}`,
-  ar: `page-ar min-w-0 ${PAGE_PAD}`,
-};
+/** Page margins, like a document's margins. */
+export const PAGE_PAD = "px-6 sm:px-12 lg:px-14";
+const dict = (lang: Locale) => (lang === "en" ? en : ar);
 
-/** Running header at the top of each page, as in a printed book. */
-function RunningHeads() {
+/** One row across the two pages: the English text on the left page, the Arabic on the right. */
+function Row({ value, render, className }: { value: L10n; render: (text: string, lang: Locale) => React.ReactNode; className?: string }) {
   return (
-    <div className="grid pt-6 sm:pt-8 lg:grid-cols-2" aria-hidden>
-      <p
-        className={cn(
-          pageClass.en,
-          "eyebrow flex justify-between border-b border-line pb-3 text-faint",
-        )}
-        lang="en"
-      >
-        <span>Urban Makhzan</span>
-        <span>English</span>
-      </p>
-      <p
-        className={cn(
-          pageClass.ar,
-          "flex justify-between border-b border-line pb-3 text-xs text-faint",
-        )}
-        lang="ar"
-        dir="rtl"
-      >
-        <span>أوربان مخزن</span>
-        <span>العربية</span>
-      </p>
-    </div>
-  );
-}
-
-/** Folios at the foot of each page. */
-function Folios() {
-  return (
-    <div
-      className="grid pb-6 pt-10 font-serif text-sm text-faint sm:pb-8 lg:grid-cols-2"
-      aria-hidden
-    >
-      <p className={cn(pageClass.en, "text-center")}>1</p>
-      <p className={cn(pageClass.ar, "text-center")}>2</p>
-    </div>
-  );
-}
-
-/** One row of the spread: the English page cell and the Arabic page cell, side by side. */
-function Row({
-  value,
-  render,
-  className,
-}: {
-  value: L10n;
-  render: (text: string, lang: Locale) => React.ReactNode;
-  className?: string;
-}) {
-  return (
-    <div className={cn("grid lg:grid-cols-2", className)}>
+    <div className={cn("grid lg:grid-cols-2 lg:gap-x-6", className)}>
       {(["en", "ar"] as const).map((lang) => (
-        <div
-          key={lang}
-          lang={lang}
-          dir={lang === "ar" ? "rtl" : "ltr"}
-          className={pageClass[lang]}
-        >
-          {value[lang].trim() ? (
-            render(value[lang], lang)
-          ) : (
-            <p className="text-sm italic text-faint">
-              {(lang === "en" ? en : ar).common.translationPending}
-            </p>
-          )}
+        <div key={lang} lang={lang} dir={lang === "ar" ? "rtl" : "ltr"} className={cn(`page-${lang} min-w-0`, PAGE_PAD)}>
+          {value[lang].trim() ? render(value[lang], lang) : <p className="text-sm italic text-faint">{dict(lang).common.translationPending}</p>}
         </div>
       ))}
     </div>
@@ -105,133 +41,77 @@ function Row({
 }
 
 /**
- * The article page as visitors see it: an open book with the English page on
- * the left and the Arabic page on the right. Used by the public page and by
- * the admin preview, so both always look the same.
+ * The article as visitors see it: two pages side by side, English on the left
+ * and Arabic on the right, like a word processor's two-page view. Used by the
+ * public page and by the admin preview, so both always look the same.
  */
-export default function ArticleView({
-  locale,
-  article,
-  bodyMedia,
-  gallery,
-  related,
-  mapSites,
-}: ArticleViewProps) {
+export default function ArticleView({ locale, article, bodyMedia, gallery, related, mapSites }: ArticleViewProps) {
   const t = getDictionary(locale);
   return (
     <article>
       <div className="container-um pt-8 sm:pt-12">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <Link
-            href={`/${locale}/articles`}
-            className="eyebrow group inline-flex items-center gap-2 text-faint hover:text-ink"
-          >
-            <ArrowIcon size={14} className="arrow rotate-180" />{" "}
-            {t.articles.title}
+          <Link href={`/${locale}/articles`} className="eyebrow group inline-flex items-center gap-2 text-faint hover:text-ink">
+            <ArrowIcon size={14} className="arrow rotate-180" /> {t.articles.title}
           </Link>
           {article.location && (
-            <Link
-              href={`/${locale}/map?tag=articles/${article.slug}`}
-              className="btn btn-outline !px-3 !py-2"
-            >
+            <Link href={`/${locale}/map?tag=articles/${article.slug}`} className="btn btn-outline !px-3 !py-2">
               <MapIcon size={15} /> {t.common.viewOnMap}
             </Link>
           )}
         </div>
       </div>
 
-      <SpreadToggleWrapper locale={locale} label={t.common.readIn}>
-        <RunningHeads />
-        {/* Title spread */}
-        <Row
-          value={article.title}
-          className="pt-8 sm:pt-12"
-          render={(text, lang) => (
-            <>
-              <p className="eyebrow text-olive">
-                {(lang === "en" ? en : ar).labels.category[article.category] ??
-                  article.category}
-              </p>
-              <h1 className="display mt-4 text-[2.4rem] sm:text-5xl xl:text-6xl">
-                {text}
-              </h1>
-            </>
-          )}
-        />
-        <Row
-          value={article.excerpt}
-          className="mt-5"
-          render={(text) => (
-            <p className="max-w-xl text-lg leading-relaxed text-muted">
-              {text}
-            </p>
-          )}
-        />
-        <Row
-          value={article.author}
-          className="mt-6 pb-8"
-          render={(text, lang) => (
-            <p className="text-sm text-ink-2">
-              {(lang === "en" ? en : ar).common.by}{" "}
-              <span className="font-semibold">{text}</span>
-              {article.published_at && (
-                <span className="text-faint">
-                  {" "}
-                  · {formatDate(article.published_at, lang)}
-                </span>
-              )}
-            </p>
-          )}
-        />
+      <div className="doc-canvas mt-6 py-6 sm:mt-8 sm:py-10 lg:py-12">
+        <div className="container-um">
+          <SpreadToggle initial={locale} label={t.common.readIn}>
+            <div className="doc-pages mx-auto max-w-[1180px] pb-14 pt-10 sm:pb-16 sm:pt-14 lg:min-h-[52rem]">
+              <Row
+                value={article.title}
+                render={(text, lang) => (
+                  <>
+                    <p className="eyebrow text-olive">{dict(lang).labels.category[article.category] ?? article.category}</p>
+                    <h1 className="display mt-4 text-[2.25rem] sm:text-5xl">{text}</h1>
+                  </>
+                )}
+              />
+              <Row
+                value={article.author}
+                className="mt-5"
+                render={(text, lang) => (
+                  <p className="text-sm text-ink-2">
+                    {dict(lang).common.by} <span className="font-semibold">{text}</span>
+                    {article.published_at && <span className="text-faint"> · {formatDate(article.published_at, lang)}</span>}
+                  </p>
+                )}
+              />
+              <Row value={article.excerpt} className="mt-5" render={(text) => <p className="text-lg leading-relaxed text-muted">{text}</p>} />
 
-        {article.cover && (
-          <div className={cn("my-10", PAGE_PAD)}>
-            <SharedFigure
-              media={article.cover}
-              sizes="(min-width: 1320px) 1240px, 100vw"
-              aspect="aspect-[4/3] sm:aspect-[16/8]"
-              preload
-            />
-          </div>
-        )}
+              {article.cover && <FigureRow media={article.cover} className="mt-10" preload />}
 
-        {/* Body: text blocks pair both languages; images are shared by both pages */}
-        <div className="space-y-6">
-          {article.body.map((block, i) => (
-            <BodyBlock
-              key={i}
-              block={block}
-              media={
-                block.type === "image" ? bodyMedia[block.media_id] : undefined
-              }
-            />
-          ))}
+              <div className="mt-8 space-y-5">
+                {article.body.map((block, i) => (
+                  <BodyBlock key={i} block={block} media={block.type === "image" ? bodyMedia[block.media_id] : undefined} />
+                ))}
+              </div>
+            </div>
+          </SpreadToggle>
         </div>
-        <Folios />
-      </SpreadToggleWrapper>
+      </div>
 
       {(mapSites.length > 0 || gallery.length > 0) && (
         <section className="border-t hairline bg-paper-2">
           <div className="container-um grid gap-12 py-14 lg:grid-cols-2">
             {mapSites.length > 0 && (
               <div>
-                <h2 className="eyebrow border-b border-ink pb-3 text-ink">
-                  {t.articles.inThisArticle}
-                </h2>
+                <h2 className="eyebrow border-b border-ink pb-3 text-ink">{t.articles.inThisArticle}</h2>
                 <div className="relative mt-5 h-80 border hairline">
-                  <MapPreview
-                    locale={locale}
-                    sites={mapSites}
-                    focusId={mapSites.length === 1 ? mapSites[0].id : undefined}
-                  />
+                  <MapPreview locale={locale} sites={mapSites} focusId={mapSites.length === 1 ? mapSites[0].id : undefined} />
                 </div>
                 <ul className="mt-4 flex flex-wrap gap-2">
                   {mapSites.map((s) => (
                     <li key={s.id}>
-                      <Link
-                        href={`/${locale}/map?site=${s.slug}`}
-                        className="btn btn-outline !px-3 !py-2"
-                      >
+                      <Link href={`/${locale}/map?site=${s.slug}`} className="btn btn-outline !px-3 !py-2">
                         <MapIcon size={15} /> {s.name}
                       </Link>
                     </li>
@@ -241,87 +121,35 @@ export default function ArticleView({
             )}
             {gallery.length > 0 && (
               <div>
-                <h2 className="eyebrow mb-5 border-b border-ink pb-3 text-ink">
-                  {t.common.gallery}
-                </h2>
-                <Gallery
-                  items={gallery}
-                  locale={locale}
-                  labels={{
-                    close: t.nav.close,
-                    previous: t.common.previous,
-                    next: t.common.next,
-                  }}
-                />
+                <h2 className="eyebrow mb-5 border-b border-ink pb-3 text-ink">{t.common.gallery}</h2>
+                <Gallery items={gallery} locale={locale} labels={{ close: t.nav.close, previous: t.common.previous, next: t.common.next }} />
               </div>
             )}
           </div>
         </section>
       )}
 
-      {related.articles.length +
-        related.publications.length +
-        related.projects.length >
-        0 && (
+      {related.articles.length + related.publications.length + related.projects.length > 0 && (
         <section className="container-um py-14">
-          <RelatedContent
-            locale={locale}
-            related={related}
-            show={["articles", "publications", "projects"]}
-          />
+          <RelatedContent locale={locale} related={related} show={["articles", "publications", "projects"]} />
         </section>
       )}
     </article>
   );
 }
 
-/** The open book on its desk: English page on the left, Arabic page on the right. */
-function SpreadToggleWrapper({
-  locale,
-  label,
-  children,
-}: {
-  locale: Locale;
-  label: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="book-desk mt-6 py-6 sm:mt-8 sm:py-12 lg:py-16">
-      <div className="container-um">
-        <SpreadToggle initial={locale} label={label}>
-          <div className="book mx-auto max-w-[1180px]">{children}</div>
-        </SpreadToggle>
-      </div>
-    </div>
-  );
-}
-
 function BodyBlock({ block, media }: { block: Block; media?: Media }) {
-  if (block.type === "image") {
-    if (!media) return null;
-    return (
-      <div className={cn("py-4", PAGE_PAD)}>
-        <SharedFigure media={media} sizes="(min-width: 1320px) 1240px, 100vw" />
-      </div>
-    );
-  }
+  if (block.type === "image") return media ? <FigureRow media={media} className="py-3" /> : null;
   const value = { en: block.en, ar: block.ar };
-  if (block.type === "h2")
-    return (
-      <Row
-        value={value}
-        className="pt-6"
-        render={(text) => (
-          <h2 className="display text-[1.75rem] sm:text-3xl">{text}</h2>
-        )}
-      />
-    );
+  if (block.type === "h2") return <Row value={value} className="pt-5" render={(text) => <h2 className="display text-[1.75rem] sm:text-3xl">{text}</h2>} />;
   if (block.type === "quote")
     return (
       <Row
         value={value}
-        className="py-4"
-        render={(text, lang) => <blockquote className="border-s-2 border-sand ps-5 font-serif text-[1.375rem] leading-snug text-ink-2 sm:text-2xl">{lang === "ar" ? `«${text}»` : `“${text}”`}</blockquote>}
+        className="py-3"
+        render={(text, lang) => (
+          <blockquote className="border-s-2 border-sand ps-5 font-serif text-[1.375rem] leading-snug text-ink-2 sm:text-2xl">{lang === "ar" ? `«${text}»` : `“${text}”`}</blockquote>
+        )}
       />
     );
   return (
@@ -338,52 +166,25 @@ function BodyBlock({ block, media }: { block: Block; media?: Media }) {
   );
 }
 
-/** A photo or video shared by both pages, with its caption in each language beneath its page. */
-function SharedFigure({
-  media,
-  sizes,
-  aspect = "aspect-[16/9]",
-  preload,
-}: {
-  media: Media;
-  sizes: string;
-  aspect?: string;
-  preload?: boolean;
-}) {
+/** A photo or video uploaded once and shown on both pages, each with its caption in that page's language. */
+function FigureRow({ media, className, preload }: { media: Media; className?: string; preload?: boolean }) {
   return (
-    <figure>
-      <div className="book-spread-media">
-        {media.type === "video" ? (
-          <video
-            src={media.url}
-            controls
-            playsInline
-            preload="metadata"
-            className="w-full bg-ink"
-          />
-        ) : (
-          <Photo
-            media={media}
-            locale="en"
-            sizes={sizes}
-            aspect={aspect}
-            preload={preload}
-          />
-        )}
-      </div>
-      {(media.caption.en || media.caption.ar || media.credit) && (
-        <figcaption className="mt-2.5 grid gap-1 text-[0.8125rem] text-muted lg:grid-cols-2 lg:gap-24 xl:gap-32">
-          <span className="page-en" lang="en">
-            {media.caption.en}
-            {media.credit && (
-              <span className="ms-2 text-xs text-faint">© {media.credit}</span>
-            )}
-          </span>
-          <span className="page-ar" lang="ar" dir="rtl">
-            {media.caption.ar}
-          </span>
-        </figcaption>
-      )}
-    </figure>
+    <div className={cn("grid lg:grid-cols-2 lg:gap-x-6", className)}>
+      {(["en", "ar"] as const).map((lang) => (
+        <figure key={lang} lang={lang} dir={lang === "ar" ? "rtl" : "ltr"} className={cn(`page-${lang} min-w-0`, PAGE_PAD)}>
+          {media.type === "video" ? (
+            <video src={media.url} controls playsInline preload="metadata" className="w-full bg-ink" />
+          ) : (
+            <Photo media={media} locale={lang} sizes="(min-width: 1024px) 540px, 100vw" aspect="aspect-[4/3]" preload={preload && lang === "en"} />
+          )}
+          {(media.caption[lang] || media.credit) && (
+            <figcaption className="mt-2 text-[0.8125rem] text-muted">
+              {media.caption[lang]}
+              {media.credit && <span className="ms-2 text-xs text-faint">© {media.credit}</span>}
+            </figcaption>
+          )}
+        </figure>
+      ))}
+    </div>
   );
 }
