@@ -18,7 +18,7 @@ function checklist(table: ContentTable, row: Record<string, unknown>, hasGeometr
   if (!String(row[`${tf}_en`] ?? "").trim()) out.push(`No English ${tf}`);
   if (!String(row[`${tf}_ar`] ?? "").trim()) out.push(`No Arabic ${tf}`);
   if (!row.cover_media_id) out.push("No cover photo");
-  if (table === "sites" && !hasGeometry) out.push("No location on the map — the site will not appear on the map");
+  if (table === "sites" && !hasGeometry) out.push("No location on the map, so the site will not appear on the map");
   if (table === "sites" && !String(row.summary_en ?? "").trim() && !String(row.summary_ar ?? "").trim()) out.push("No summary");
   if (table === "articles" && !(row.body as { en?: string; ar?: string }[]).some((b) => b.en?.trim() || b.ar?.trim())) out.push("The article body is empty");
   if (table === "publications" && !row.pdf_file_id) out.push("No PDF to download");
@@ -114,7 +114,7 @@ export default function EditorFrame<T extends ContentTable>({ table, editor, chi
             )}
           </div>
         </div>
-        {!online && <p className="border-t border-line bg-[#c48a2c]/10 px-4 py-2 text-xs text-[#8a5f17] sm:px-6">You are offline. Keep working — everything is saved on this computer and uploads automatically when the connection returns.</p>}
+        {!online && <p className="border-t border-line bg-[#c48a2c]/10 px-4 py-2 text-xs text-[#8a5f17] sm:px-6">You are offline. Keep working: everything is saved on this computer and uploads automatically when the connection returns.</p>}
         {online && hasUnpublishedChanges && <p className="border-t border-line bg-[#c48a2c]/10 px-4 py-2 text-xs text-[#8a5f17] sm:px-6">These changes are saved on this device but not on the website yet. Click “Publish changes” when ready.</p>}
       </div>
 
@@ -190,7 +190,7 @@ function PreviewPanel({ table, id, published, onClose }: { table: ContentTable; 
       <div className="flex flex-wrap items-center gap-2 border-b border-paper/15 px-3 py-2 text-paper sm:px-4">
         <p className="me-auto text-sm">
           <strong className="font-semibold">Preview</strong>
-          <span className="ms-2 text-paper/60">{published ? "How visitors see this page (including your unpublished changes)" : "Not published yet — only you can see this"}</span>
+          <span className="ms-2 text-paper/60">{published ? "How visitors see this page (including your unpublished changes)" : "Not published yet. Only you can see this"}</span>
         </p>
         <div className="flex border border-paper/30">
           <button onClick={() => setLang("en")} className={seg(lang === "en")}>

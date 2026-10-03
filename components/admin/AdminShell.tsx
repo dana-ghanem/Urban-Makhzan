@@ -102,7 +102,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
         <p className="truncate text-paper">{admin.name || admin.email}</p>
         <p className="mt-0.5 flex items-center gap-1.5 text-xs text-paper/50">
           <span className={cn("size-1.5 rounded-full", online ? "bg-[#7fae86]" : "bg-[#e0a84a]")} />
-          {online ? "Online" : "Offline — work is saved on this computer"}
+          {online ? "Online" : "Offline. Work is saved on this computer"}
         </p>
         <div className="mt-3 flex gap-4 text-xs">
           <a href="/en" target="_blank" rel="noreferrer" className="text-paper/70 hover:text-paper">

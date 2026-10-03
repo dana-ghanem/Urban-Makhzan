@@ -466,7 +466,7 @@ function MediaRowView({
           ) : (
             <span className="hatch grid size-full place-items-center text-sm text-muted">{id ? "…" : ""}</span>
           )}
-          {pending && <span className="absolute inset-x-0 bottom-0 bg-[#c48a2c]/90 px-2 py-1 text-xs text-paper">Saved on this computer — uploads when online</span>}
+          {pending && <span className="absolute inset-x-0 bottom-0 bg-[#c48a2c]/90 px-2 py-1 text-xs text-paper">Saved on this computer. Uploads when online</span>}
           {isCover && <span className="absolute start-2 top-2 bg-ink px-1.5 py-0.5 text-[0.625rem] font-semibold uppercase tracking-wider text-paper">Cover</span>}
         </button>
         {media && (

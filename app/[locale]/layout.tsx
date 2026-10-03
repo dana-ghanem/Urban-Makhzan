@@ -4,6 +4,7 @@ import { IBM_Plex_Sans_Arabic, Inter, Noto_Naskh_Arabic, Playfair_Display } from
 import "../globals.css";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
+import VisitTracker from "@/components/layout/VisitTracker";
 import { dirOf, isLocale, locales } from "@/lib/i18n/config";
 import { getDictionary, tr } from "@/lib/i18n";
 import { getArticles, getProjects, getPublications, getSites } from "@/lib/content/repository";
@@ -23,7 +24,7 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Pr
   if (!isLocale(locale)) return {};
   const t = getDictionary(locale);
   return {
-    title: { default: t.meta.title, template: `%s — ${locale === "ar" ? "أوربان مخزن" : "Urban Makhzan"}` },
+    title: { default: t.meta.title, template: `%s · ${locale === "ar" ? "أوربان مخزن" : "Urban Makhzan"}` },
     description: t.meta.description,
     icons: { icon: "/brand/icon.png" },
     alternates: { languages: { en: "/en", ar: "/ar" } },
@@ -66,6 +67,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
           {children}
         </main>
         <Footer locale={locale} />
+        <VisitTracker />
       </body>
     </html>
   );

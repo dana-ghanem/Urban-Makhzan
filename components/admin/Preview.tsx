@@ -69,7 +69,7 @@ export default function Preview() {
       let geometry = local?.geometry ?? null;
       if (!row) {
         const rec = await getRecord(table, id);
-        if (!rec) throw new Error("Nothing to preview yet — start typing in the editor.");
+        if (!rec) throw new Error("Nothing to preview yet. Start typing in the editor.");
         geometry = (rec as { geojson?: Site["geometry"] }).geojson ?? null;
         row = rec as unknown as Record<string, unknown>;
       }

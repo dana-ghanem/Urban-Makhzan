@@ -23,7 +23,7 @@ export default function ProjectForm({ id }: { id: string }) {
             <Bilingual label="Title" en={r.title_en} ar={r.title_ar} onChange={bi("title")} />
             <div className="grid gap-5 md:grid-cols-2">
               <SlugField value={r.slug} onChange={(v) => update({ slug: v })} path="projects" onTouch={() => editor.setSlugTouched(true)} />
-              <TextInput label="Years" value={r.years} onChange={(years) => update({ years })} placeholder="e.g. 2025 – ongoing" />
+              <TextInput label="Years" value={r.years} onChange={(years) => update({ years })} placeholder="e.g. 2025 to now" />
             </div>
             <Bilingual label="Location" en={r.location_text_en} ar={r.location_text_ar} onChange={bi("location_text")} hint="e.g. Nabatieh, Lebanon" />
             <Bilingual label="Phase" en={r.phase_en} ar={r.phase_ar} onChange={bi("phase")} hint="e.g. Ongoing, Completed" />
@@ -36,7 +36,7 @@ export default function ProjectForm({ id }: { id: string }) {
             <TeamEditor value={r.team} onChange={(team) => update({ team })} />
           </Panel>
 
-          <Panel title="Photos, videos & drawings" description="Tick “Drawing” for plans, sections and elevations — they appear in their own section.">
+          <Panel title="Photos, videos & drawings" description="Tick “Drawing” for plans, sections and elevations. They appear in their own section.">
             <MediaManager table="projects" ownerId={r.id} coverId={r.cover_media_id} onCoverChange={(cover_media_id) => update({ cover_media_id })} allowDrawings />
           </Panel>
 

@@ -174,7 +174,7 @@ export default function MediaManager({ table, ownerId, coverId, onCoverChange, o
       {pending.length > 0 && (
         <div className="border border-[#c48a2c] bg-[#c48a2c]/10 p-3">
           <p className="text-sm font-medium text-[#8a5f17]">
-            {pending.length} file{pending.length > 1 ? "s" : ""} saved on this computer — {online ? "uploading…" : "will upload when you are back online"}
+            {pending.length} file{pending.length > 1 ? "s" : ""} saved on this computer, {online ? "uploading…" : "will upload when you are back online"}
           </p>
           <ul className="mt-2 flex flex-wrap gap-2">
             {pending.map((p) => (
@@ -224,14 +224,14 @@ export default function MediaManager({ table, ownerId, coverId, onCoverChange, o
                       value={m.caption_en}
                       onChange={(e) => patch(m.id, { caption_en: e.target.value })}
                       onBlur={(e) => persist(m.id, { caption_en: e.target.value })}
-                      placeholder="Caption (English) — optional"
+                      placeholder="Caption in English (optional)"
                       className="h-9 w-full border border-line-strong px-2.5 text-sm outline-none focus:border-ink"
                     />
                     <input
                       value={m.caption_ar}
                       onChange={(e) => patch(m.id, { caption_ar: e.target.value })}
                       onBlur={(e) => persist(m.id, { caption_ar: e.target.value })}
-                      placeholder="التعليق (عربي) — اختياري"
+                      placeholder="التعليق بالعربية (اختياري)"
                       dir="rtl"
                       lang="ar"
                       className="h-9 w-full border border-line-strong px-2.5 font-[family-name:var(--font-plex-ar)] text-sm outline-none focus:border-ink"
@@ -241,7 +241,7 @@ export default function MediaManager({ table, ownerId, coverId, onCoverChange, o
                     value={m.credit}
                     onChange={(e) => patch(m.id, { credit: e.target.value })}
                     onBlur={(e) => persist(m.id, { credit: e.target.value })}
-                    placeholder="Credit (photographer / source) — optional"
+                    placeholder="Credit: photographer or source (optional)"
                     className="h-9 w-full border border-line-strong px-2.5 text-sm outline-none focus:border-ink"
                   />
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">

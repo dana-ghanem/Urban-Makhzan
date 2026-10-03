@@ -63,7 +63,7 @@ export default function Header({ locale, t, searchIndex }: Props) {
     <>
       <header className="sticky top-0 z-50 h-[var(--header-h)] bg-ink text-paper">
         <div className="container-um flex h-full items-center justify-between gap-4">
-          <Link href={`/${locale}`} className="flex shrink-0 items-center" aria-label="Urban Makhzan — home">
+          <Link href={`/${locale}`} className="flex shrink-0 items-center" aria-label="Urban Makhzan home page">
             <Image src="/brand/logo-light.png" alt="Urban Makhzan" width={784} height={332} className="h-8 w-auto sm:h-9" preload />
           </Link>
 

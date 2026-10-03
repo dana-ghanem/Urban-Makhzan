@@ -160,7 +160,7 @@ export function PdfField({ table, ownerId, value, onChange }: { table: ContentTa
           </button>
         </div>
       ) : (
-        <p className="text-sm text-muted">No PDF yet — visitors see “PDF not available yet”.</p>
+        <p className="text-sm text-muted">No PDF yet. Visitors see “PDF not available yet”.</p>
       )}
       <button type="button" disabled={busy} onClick={() => input.current?.click()} className="h-9 border border-line-strong bg-paper px-3 text-sm hover:border-ink disabled:opacity-50">
         {busy ? "Uploading…" : file ? "Replace PDF" : "Upload PDF"}

@@ -28,7 +28,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const slides = sites
     .filter((s) => s.cover)
     .slice(0, 3)
-    .map((s) => ({ src: s.cover!.url, place: `${tr(s.name, locale)} — ${tr(s.locality, locale)}`, href: `/${locale}/sites/${s.slug}` }));
+    .map((s) => ({ src: s.cover!.url, place: `${tr(s.name, locale)}, ${tr(s.locality, locale)}`, href: `/${locale}/sites/${s.slug}` }));
 
   const featuredSites = sites.slice(0, 4);
   const [leadArticle, ...moreArticles] = articles;

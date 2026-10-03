@@ -130,11 +130,11 @@ export function SyncIndicator({ state, online, lastSynced, inDatabase, published
   let text: string;
   let dot: string;
   if (state === "syncing") [text, dot] = ["Uploading…", "bg-[#c48a2c] animate-pulse"];
-  else if (state === "error") [text, dot] = ["Not saved online — see message", "bg-rust"];
+  else if (state === "error") [text, dot] = ["Not saved online, see the message", "bg-rust"];
   else if (state === "local" && !online) [text, dot] = ["Offline · saved on this computer", "bg-[#c48a2c]"];
   else if (state === "local" && published) [text, dot] = ["Unpublished changes · saved on this computer", "bg-[#c48a2c]"];
   else if (state === "local") [text, dot] = ["Saved on this computer · uploading…", "bg-[#c48a2c]"];
-  else if (!inDatabase) [text, dot] = ["Not saved yet — start typing", "bg-line-strong"];
+  else if (!inDatabase) [text, dot] = ["Not saved yet. Start typing", "bg-line-strong"];
   else [text, dot] = [lastSynced ? `Saved online · ${time(lastSynced)}` : "Saved online", "bg-[#4f7a55]"];
   return (
     <span className="inline-flex items-center gap-2 text-xs text-muted" role="status" aria-live="polite">

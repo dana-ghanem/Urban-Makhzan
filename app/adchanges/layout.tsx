@@ -9,7 +9,7 @@ const naskh = Noto_Naskh_Arabic({ subsets: ["arabic"], variable: "--font-naskh",
 const plexArabic = IBM_Plex_Sans_Arabic({ subsets: ["arabic"], variable: "--font-plex-ar", weight: ["400", "500", "600"], display: "swap" });
 
 export const metadata: Metadata = {
-  title: { default: "Admin — Urban Makhzan", template: "%s — Urban Makhzan admin" },
+  title: { default: "Admin · Urban Makhzan", template: "%s · Urban Makhzan admin" },
   robots: { index: false, follow: false },
   icons: { icon: "/brand/icon.png" },
 };

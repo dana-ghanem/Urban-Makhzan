@@ -49,7 +49,7 @@ export default function ArticleForm({ id }: { id: string }) {
 
             <Side title="Cover photo">
               {photos.length === 0 ? (
-                <p className="text-xs leading-relaxed text-muted">Shown on article cards. Add a photo in the text with “+ Photo / video” — the first one becomes the cover.</p>
+                <p className="text-xs leading-relaxed text-muted">Shown on article cards. Add a photo in the text with “+ Photo / video”. The first one becomes the cover.</p>
               ) : (
                 <div className="grid grid-cols-3 gap-2">
                   {photos.map((m) => (

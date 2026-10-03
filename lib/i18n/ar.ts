@@ -2,7 +2,7 @@ import type { Dictionary } from "./en";
 
 const ar: Dictionary = {
   meta: {
-    title: "أوربان مخزن — أرشيف تراث لبنان",
+    title: "أوربان مخزن · أرشيف تراث لبنان",
     description: "منصّة للبحث والتوثيق تُعنى بالتراث المعماري والأثري والعمراني والثقافي في لبنان.",
   },
   nav: {

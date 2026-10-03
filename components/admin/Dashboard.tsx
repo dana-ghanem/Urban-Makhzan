@@ -8,6 +8,8 @@ import { editHref, newHref, tableLabel, titleField } from "@/lib/admin/defaults"
 import { allDrafts, allPending, type LocalDraft } from "@/lib/admin/localStore";
 import { useAdmin } from "./AdminShell";
 import { StatusBadge } from "./fields";
+import { InfoIcon } from "@/components/ui/Icons";
+import Analytics from "./Analytics";
 
 export default function Dashboard() {
   const admin = useAdmin();
@@ -58,7 +60,7 @@ export default function Dashboard() {
         {(device.length > 0 || pendingFiles > 0) && (
           <section className="border border-[#c48a2c] bg-paper">
             <header className="border-b border-line bg-[#c48a2c]/10 px-5 py-3">
-              <h2 className="text-sm font-semibold">Saved on this computer — not uploaded yet</h2>
+              <h2 className="text-sm font-semibold">Saved on this computer, not uploaded yet</h2>
               <p className="mt-0.5 text-xs text-muted">
                 Created or edited while offline (or not published yet). They upload automatically when you open them online.
                 {pendingFiles > 0 && ` ${pendingFiles} photo/video file${pendingFiles > 1 ? "s" : ""} waiting to upload.`}
@@ -88,11 +90,13 @@ export default function Dashboard() {
           {TABLES.map((t) => (
             <Link key={t} href={`/adchanges/${t}`} className="bg-paper p-4 hover:bg-paper-2 sm:p-5">
               <p className="text-xs font-semibold uppercase tracking-wider text-faint">{tableLabel[t].many}</p>
-              <p className="display mt-2 text-4xl">{items ? by(t) : "–"}</p>
+              <p className="display mt-2 text-4xl">{items ? by(t) : "…"}</p>
               <p className="mt-2 text-xs text-muted">{items ? `${by(t, "published")} published · ${by(t, "draft")} draft` : "Loading…"}</p>
             </Link>
           ))}
         </div>
+
+        <Analytics />
 
         <div className="flex flex-wrap gap-2">
           {TABLES.map((t) => (
@@ -102,45 +106,50 @@ export default function Dashboard() {
           ))}
         </div>
 
-        <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
-          <section className="border border-line bg-paper">
-            <header className="border-b border-line px-5 py-3">
-              <h2 className="text-sm font-semibold">Recently edited</h2>
-            </header>
-            {items && recent.length === 0 ? (
-              <p className="px-5 py-6 text-sm text-muted">Nothing yet. Start by adding a site — it appears on the map once published.</p>
-            ) : (
-              <ul className="divide-y divide-line">
-                {recent.map((i) => (
-                  <li key={`${i.table}:${i.id}`}>
-                    <Link href={editHref(i.table, i.id)} className="flex items-center gap-3 px-5 py-3 text-sm hover:bg-paper-2">
-                      <span className="w-24 shrink-0 text-xs uppercase tracking-wider text-faint">{tableLabel[i.table].one}</span>
-                      <span className="min-w-0 flex-1 truncate" dir="auto">
-                        {i.title_en || i.title_ar || "(untitled)"}
-                      </span>
-                      <StatusBadge status={i.status} />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
+        <section className="border border-line bg-paper">
+          <header className="border-b border-line px-5 py-3">
+            <h2 className="text-sm font-semibold">Recently edited</h2>
+          </header>
+          {items && recent.length === 0 ? (
+            <p className="px-5 py-6 text-sm text-muted">Nothing yet. Start by adding a site. It appears on the map once published.</p>
+          ) : (
+            <ul className="divide-y divide-line">
+              {recent.map((i) => (
+                <li key={`${i.table}:${i.id}`}>
+                  <Link href={editHref(i.table, i.id)} className="flex items-center gap-3 px-5 py-3 text-sm hover:bg-paper-2">
+                    <span className="w-24 shrink-0 text-xs uppercase tracking-wider text-faint">{tableLabel[i.table].one}</span>
+                    <span className="min-w-0 flex-1 truncate" dir="auto">
+                      {i.title_en || i.title_ar || "(untitled)"}
+                    </span>
+                    <StatusBadge status={i.status} />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
 
-          <section className="border border-line bg-paper p-5 text-sm leading-relaxed text-ink-2">
-            <h2 className="font-semibold">How it works</h2>
-            <ol className="mt-2 list-decimal space-y-1.5 ps-5">
-              <li>
-                Everything you type is saved on this computer instantly — even without wifi, and even if the browser or computer crashes.
-              </li>
-              <li>When online, drafts are also saved to the database every few seconds.</li>
-              <li>
-                <strong>Save draft</strong> keeps it private. <strong>Publish</strong> asks you to confirm, then shows it on the website in English and Arabic.
-              </li>
-              <li>Published items can be edited any time; changes go live when you click <strong>Publish changes</strong>.</li>
-              <li>Photos and videos are optional, uploaded once, and shown on both language versions.</li>
-            </ol>
-          </section>
-        </div>
+
+        {/* How it works: a button at the bottom; the explanation opens when pressed */}
+        <details className="group border-t border-line pt-4 text-xs leading-relaxed text-muted">
+          <summary className="inline-flex h-8 cursor-pointer list-none items-center gap-2 border border-line-strong bg-paper px-3 text-sm text-ink-2 hover:border-ink [&::-webkit-details-marker]:hidden">
+            <InfoIcon size={16} />
+            How it works
+            <span className="text-faint transition-transform group-open:rotate-180">▾</span>
+          </summary>
+          <ul className="mt-3 max-w-3xl list-disc space-y-1 ps-5">
+            <li>Everything you type is saved on this computer instantly, even without wifi or after a crash.</li>
+            <li>When online, drafts are also saved to the database every few seconds.</li>
+            <li>
+              <strong className="font-semibold text-ink-2">Save draft</strong> keeps it private. <strong className="font-semibold text-ink-2">Publish</strong> asks you to confirm, then shows it on the
+              website in English and Arabic.
+            </li>
+            <li>
+              Published items can be edited at any time. Changes go live when you click <strong className="font-semibold text-ink-2">Publish changes</strong>.
+            </li>
+            <li>Photos and videos are optional, uploaded once and shown in both languages.</li>
+          </ul>
+        </details>
       </div>
     </div>
   );

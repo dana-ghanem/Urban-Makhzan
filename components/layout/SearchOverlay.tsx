@@ -73,7 +73,7 @@ export default function SearchOverlay({
               </Link>
             </li>
           ))}
-          {results.length === 0 && <li className="py-8 text-center text-muted">—</li>}
+          {results.length === 0 && <li className="py-8 text-center text-muted">{locale === "ar" ? "لا نتائج" : "No results"}</li>}
         </ul>
       </div>
     </div>

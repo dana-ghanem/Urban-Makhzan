@@ -281,7 +281,7 @@ export default function GeometryEditor({ value, onChange }: { value: Geometry | 
 
       <div className="flex flex-wrap items-start justify-between gap-2 text-xs text-muted">
         <p>{modeHelp[mode]}</p>
-        <p className={geometry ? "text-[#3b5f40]" : "text-rust"}>{geometry ? `${modeLabel[mode]} with ${vertices.length} point${vertices.length > 1 ? "s" : ""} — saved with the record` : "No location yet — this site won't appear on the map"}</p>
+        <p className={geometry ? "text-[#3b5f40]" : "text-rust"}>{geometry ? `${modeLabel[mode]} with ${vertices.length} point${vertices.length > 1 ? "s" : ""}, saved with the record` : "No location yet, so this site won't appear on the map"}</p>
       </div>
       {message && <p className="text-sm text-ink-2">{message}</p>}
     </div>

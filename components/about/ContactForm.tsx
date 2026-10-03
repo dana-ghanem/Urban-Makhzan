@@ -15,7 +15,7 @@ export default function ContactForm({ t }: { t: Dictionary["about"]["form"] }) {
       onSubmit={(e) => {
         e.preventDefault();
         const f = new FormData(e.currentTarget);
-        const body = `${f.get("message")}\n\n— ${f.get("name")} (${f.get("email")})`;
+        const body = `${f.get("message")}\n\n${f.get("name")} (${f.get("email")})`;
         window.location.href = `mailto:${TO}?subject=${encodeURIComponent(`[Urban Makhzan] ${f.get("subject")}`)}&body=${encodeURIComponent(body)}`;
         setSent(true);
       }}

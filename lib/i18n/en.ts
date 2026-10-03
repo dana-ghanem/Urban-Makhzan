@@ -1,6 +1,6 @@
 const en = {
   meta: {
-    title: "Urban Makhzan — Lebanon's heritage archive",
+    title: "Urban Makhzan · Lebanon's heritage archive",
     description:
       "A research and documentation platform for Lebanon's architectural, archaeological, urban and cultural heritage.",
   },
@@ -86,7 +86,7 @@ const en = {
     aboutKicker: "About Urban Makhzan",
     aboutTitle: "Our past informs a more resilient tomorrow.",
     aboutText:
-      "Urban Makhzan — makhzan means storehouse — is a research and documentation platform. We record buildings, sites and landscapes across Lebanon, study how they came to be, and work with communities to keep them alive.",
+      "Urban Makhzan is a research and documentation platform. Makhzan means storehouse. We record buildings, sites and landscapes across Lebanon, study how they came to be, and work with communities to keep them alive.",
     aboutCta: "About us",
   },
   map: {
@@ -120,7 +120,7 @@ const en = {
   site: {
     approximate: "Approximate location",
     notOnMap: "This place has not been mapped yet.",
-    emptyMap: "No places published yet. The map is ready — places appear here as soon as the team publishes them.",
+    emptyMap: "No places published yet. The map is ready, and places appear here as soon as the team publishes them.",
     identity: "Identity",
     tabs: {
       overview: "Overview",
@@ -144,7 +144,7 @@ const en = {
     empty: "No articles published yet",
     emptyText: "Field notes, essays and stories will appear here once the team publishes them.",
     title: "Articles",
-    intro: "Field notes, essays and stories about the places in the archive — and the people who keep them alive.",
+    intro: "Field notes, essays and stories about the places in the archive, and the people who keep them alive.",
     all: "All",
     inThisArticle: "Places in this article",
   },
@@ -178,10 +178,10 @@ const en = {
   about: {
     title: "About Urban Makhzan",
     intro:
-      "Makhzan (مخزن) means storehouse. Urban Makhzan is a storehouse of knowledge about Lebanon's built heritage — open, growing and shared.",
+      "Makhzan (مخزن) means storehouse. Urban Makhzan is a storehouse of knowledge about Lebanon's built heritage: open, growing and shared.",
     vision: "Vision",
     visionText:
-      "A Lebanon where every community can see, understand and care for the places that shaped it — and where that knowledge informs how cities and villages grow next.",
+      "A Lebanon where every community can see, understand and care for the places that shaped it, and where that knowledge informs how cities and villages grow next.",
     mission: "Mission",
     missionText:
       "We document architectural, archaeological, urban and cultural heritage across Lebanon, share our research openly, and turn documentation into projects that keep places in use.",
@@ -202,7 +202,7 @@ const en = {
       subject: "Subject",
       message: "Message",
       send: "Send message",
-      sent: "Thank you — your message has been received. We usually reply within a few days.",
+      sent: "Thank you, your message has been received. We usually reply within a few days.",
       subjects: ["Suggest a place", "Share archival material", "Collaboration", "Press", "Other"],
     },
   },
