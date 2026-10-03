@@ -22,8 +22,8 @@ function visitorId() {
 
 /**
  * Records one anonymous page view per page shown, for the admin dashboard's
- * visitor analytics. Skipped for signed-in admins and when the browser asks
- * not to be tracked.
+ * visitor analytics. Skipped for signed-in admins, when the browser asks not
+ * to be tracked, and everywhere except the published website.
  */
 export default function VisitTracker() {
   const pathname = usePathname();
@@ -31,6 +31,8 @@ export default function VisitTracker() {
 
   useEffect(() => {
     if (!isSupabaseConfigured || navigator.doNotTrack === "1") return;
+    // Only the published website counts: never development or tests on this computer.
+    if (process.env.NODE_ENV !== "production" || ["localhost", "127.0.0.1", "[::1]", "0.0.0.0"].includes(location.hostname) || location.hostname.endsWith(".local")) return;
     try {
       if (localStorage.getItem("um:admin")) return; // admins' own visits are not counted
     } catch {
