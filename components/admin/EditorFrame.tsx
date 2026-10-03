@@ -29,6 +29,7 @@ function checklist(table: ContentTable, row: Record<string, unknown>, hasGeometr
 export default function EditorFrame<T extends ContentTable>({ table, editor, children }: { table: T; editor: RecordEditor<T>; children: React.ReactNode }) {
   const router = useRouter();
   const [confirm, setConfirm] = useState<Confirm>(null);
+  const [previewOpen, setPreviewOpen] = useState(false);
   const [working, setWorking] = useState(false);
   const { row, sync, online, lastSynced, error, inDatabase, publishedStatus, hasUnpublishedChanges, localNotice } = editor;
   const labels = tableLabel[table];
@@ -102,6 +103,9 @@ export default function EditorFrame<T extends ContentTable>({ table, editor, chi
                 </button>
               </>
             )}
+            <button onClick={() => setPreviewOpen(true)} className="h-9 border border-line-strong bg-paper px-3 text-sm hover:border-ink">
+              Preview
+            </button>
             {isPublished && (
               <a href={`/en/${labels.publicPath}/${row.slug}`} target="_blank" rel="noreferrer" className="h-9 px-2 text-sm leading-9 text-muted hover:text-ink">
                 View ↗
@@ -135,6 +139,8 @@ export default function EditorFrame<T extends ContentTable>({ table, editor, chi
         </div>
       </div>
 
+      {previewOpen && <PreviewPanel table={table} id={row.id} published={isPublished} onClose={() => setPreviewOpen(false)} />}
+
       {confirm && (
         <ConfirmDialog
           kind={confirm}
@@ -156,6 +162,66 @@ export default function EditorFrame<T extends ContentTable>({ table, editor, chi
           error={error}
         />
       )}
+    </div>
+  );
+}
+
+/** Live preview of the record as visitors will see it, in either language, at desktop or phone width. */
+function PreviewPanel({ table, id, published, onClose }: { table: ContentTable; id: string; published: boolean; onClose: () => void }) {
+  const [lang, setLang] = useState<"en" | "ar">("en");
+  const [device, setDevice] = useState<"desktop" | "phone">("desktop");
+  const src = `/adchanges/preview?table=${table}&id=${id}&lang=${lang}`;
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    document.documentElement.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.documentElement.style.overflow = "";
+    };
+  }, [onClose]);
+
+  const seg = (active: boolean) => cn("h-8 px-3 text-sm", active ? "bg-paper text-ink" : "text-paper/80 hover:text-paper");
+
+  return (
+    <div className="fixed inset-0 z-[60] flex flex-col bg-ink" role="dialog" aria-modal="true" aria-label="Preview">
+      <div className="flex flex-wrap items-center gap-2 border-b border-paper/15 px-3 py-2 text-paper sm:px-4">
+        <p className="me-auto text-sm">
+          <strong className="font-semibold">Preview</strong>
+          <span className="ms-2 text-paper/60">{published ? "How visitors see this page (including your unpublished changes)" : "Not published yet — only you can see this"}</span>
+        </p>
+        <div className="flex border border-paper/30">
+          <button onClick={() => setLang("en")} className={seg(lang === "en")}>
+            English
+          </button>
+          <button onClick={() => setLang("ar")} className={cn(seg(lang === "ar"), "font-[family-name:var(--font-plex-ar)]")}>
+            العربية
+          </button>
+        </div>
+        <div className="hidden border border-paper/30 sm:flex">
+          <button onClick={() => setDevice("desktop")} className={seg(device === "desktop")}>
+            Desktop
+          </button>
+          <button onClick={() => setDevice("phone")} className={seg(device === "phone")}>
+            Phone
+          </button>
+        </div>
+        <a href={src} target="_blank" rel="noreferrer" className="hidden h-8 px-2 text-sm leading-8 text-paper/80 hover:text-paper sm:block">
+          New tab ↗
+        </a>
+        <button onClick={onClose} className="h-8 bg-paper px-3 text-sm text-ink">
+          Close
+        </button>
+      </div>
+      <div className="flex min-h-0 flex-1 justify-center overflow-auto bg-[#2b2f32] p-0 sm:p-4">
+        <iframe
+          key={src}
+          src={src}
+          title="Preview"
+          className={cn("h-full bg-paper", device === "phone" ? "w-[390px] max-w-full border-[10px] border-black sm:rounded-[28px]" : "w-full")}
+        />
+      </div>
     </div>
   );
 }

@@ -33,13 +33,22 @@ export default function BlockEditor({ value, onChange, media }: { value: Block[]
 
   return (
     <div className="space-y-3">
-      <div className="hidden grid-cols-2 gap-2 px-3 text-xs font-semibold uppercase tracking-wider text-faint md:grid">
-        <span>English page</span>
-        <span className="text-end">الصفحة العربية</span>
+      {/* Written as an open book: English page on the left, Arabic page on the right — like the website. */}
+      <div className="book-desk -mx-4 px-2 py-4 sm:-mx-5 sm:px-4 sm:py-6">
+      <div className="book">
+      <div className="grid pt-5 lg:grid-cols-2" aria-hidden>
+        <p className="mx-4 flex justify-between border-b border-line pb-2 text-[0.6875rem] font-semibold uppercase tracking-[0.16em] text-faint lg:mx-8">
+          <span>Urban Makhzan</span>
+          <span>English page</span>
+        </p>
+        <p className="mx-4 hidden justify-between border-b border-line pb-2 font-[family-name:var(--font-plex-ar)] text-xs text-faint lg:mx-8 lg:flex" dir="rtl">
+          <span>أوربان مخزن</span>
+          <span>الصفحة العربية</span>
+        </p>
       </div>
       {value.map((b, i) => (
-        <div key={i} className="border border-line bg-paper">
-          <div className="flex flex-wrap items-center gap-2 border-b border-line bg-paper-2/60 px-3 py-1.5 text-xs">
+        <div key={i} className="group/block relative py-2">
+          <div className="mx-4 flex flex-wrap items-center gap-2 py-1 text-xs text-faint opacity-70 transition-opacity focus-within:opacity-100 group-hover/block:opacity-100 lg:mx-8">
             <select value={b.type} onChange={(e) => changeType(i, e.target.value as Block["type"])} className="h-7 border border-line-strong bg-paper px-1.5">
               {(Object.keys(typeLabel) as Block["type"][]).map((t) => (
                 <option key={t} value={t}>
@@ -63,7 +72,7 @@ export default function BlockEditor({ value, onChange, media }: { value: Block[]
           </div>
 
           {b.type === "image" ? (
-            <div className="p-3">
+            <div className="mx-4 border border-dashed border-line-strong bg-paper/60 p-3 lg:mx-8">
               {photos.length === 0 ? (
                 <p className="text-sm text-muted">Upload photos or videos in the “Photos & videos” section below, then choose one here.</p>
               ) : (
@@ -84,7 +93,7 @@ export default function BlockEditor({ value, onChange, media }: { value: Block[]
               <p className="mt-2 text-xs text-faint">Added once, shown on both the English and Arabic pages. Captions are edited with the file below.</p>
             </div>
           ) : (
-            <div className="grid gap-2 p-2 md:grid-cols-2">
+            <div className="grid gap-2 lg:grid-cols-2 lg:gap-0">
               {(["en", "ar"] as const).map((lang) => (
                 <textarea
                   key={lang}
@@ -95,7 +104,7 @@ export default function BlockEditor({ value, onChange, media }: { value: Block[]
                   lang={lang}
                   placeholder={lang === "en" ? `${typeLabel[b.type as TextType]} (English)` : `${typeLabel[b.type as TextType]} (عربي)`}
                   className={cn(
-                    "w-full resize-y border border-line px-3 py-2 outline-none focus:border-ink",
+                    "mx-4 block w-[calc(100%-2rem)] resize-y border-0 border-b border-dashed border-line-strong bg-transparent px-1 py-2 leading-relaxed outline-none placeholder:text-faint focus:border-solid focus:border-ink lg:mx-8 lg:w-[calc(100%-4rem)]",
                     lang === "ar" && "font-[family-name:var(--font-plex-ar)] text-base",
                     b.type === "h2" && "font-serif text-lg",
                     b.type === "quote" && "font-serif italic",
@@ -106,6 +115,12 @@ export default function BlockEditor({ value, onChange, media }: { value: Block[]
           )}
         </div>
       ))}
+      <div className="grid pb-5 pt-6 font-serif text-sm text-faint lg:grid-cols-2" aria-hidden>
+        <p className="text-center">1</p>
+        <p className="hidden text-center lg:block">2</p>
+      </div>
+      </div>
+      </div>
 
       <div className="flex flex-wrap gap-2">
         {(["p", "h2", "quote", "image"] as const).map((t) => (

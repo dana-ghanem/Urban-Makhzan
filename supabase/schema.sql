@@ -271,3 +271,7 @@ $$;
 revoke all on function public.admin_login_email(text) from public;
 grant execute on function public.admin_login_email(text) to anon, authenticated;
 
+-- Optional map tag on articles, publications and projects (GeoJSON)
+alter table public.articles add column if not exists map_location jsonb;
+alter table public.publications add column if not exists map_location jsonb;
+alter table public.projects add column if not exists map_location jsonb;

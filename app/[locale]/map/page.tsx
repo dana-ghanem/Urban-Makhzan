@@ -15,7 +15,7 @@ export default async function MapPage({ params, searchParams }: PageProps<"/[loc
   if (!isLocale(locale)) notFound();
   const sp = await searchParams;
   const t = getDictionary(locale);
-  const sites = await getMapData(locale);
+  const { sites, tags } = await getMapData(locale);
 
   return (
     <div className="map-page">
@@ -23,6 +23,8 @@ export default async function MapPage({ params, searchParams }: PageProps<"/[loc
         locale={locale}
         t={t}
         sites={sites}
+        tags={tags}
+        initialTag={typeof sp.tag === "string" ? sp.tag : undefined}
         initialSlug={typeof sp.site === "string" ? sp.site : undefined}
         initialDetails={sp.details === "1"}
       />

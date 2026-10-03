@@ -72,6 +72,8 @@ export interface ArticleRow {
   cover_media_id: string | null;
   published_at: string | null;
   status: StatusRow;
+  /** Optional tag on the public map (GeoJSON) */
+  map_location: GeoJSON.Geometry | null;
   created_at: string;
   updated_at: string;
 }
@@ -95,6 +97,8 @@ export interface PublicationRow {
   tone: string;
   cover_media_id: string | null;
   pdf_file_id: string | null;
+  /** Optional tag on the public map (GeoJSON) */
+  map_location: GeoJSON.Geometry | null;
   published_at: string | null;
   status: StatusRow;
   created_at: string;
@@ -118,6 +122,8 @@ export interface ProjectRow {
   phase_ar: string;
   years: string;
   team: { name_en: string; name_ar: string; role_en: string; role_ar: string }[];
+  /** Optional tag on the public map (GeoJSON) */
+  map_location: GeoJSON.Geometry | null;
   cover_media_id: string | null;
   status: StatusRow;
   created_at: string;

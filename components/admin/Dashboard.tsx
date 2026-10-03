@@ -37,9 +37,20 @@ export default function Dashboard() {
   return (
     <div className="px-4 py-6 sm:px-6 sm:py-8">
       <div className="mx-auto max-w-6xl space-y-8">
-        <div>
-          <p className="text-sm text-muted">Welcome{admin?.name ? `, ${admin.name}` : ""}</p>
-          <h1 className="display mt-1 text-4xl">Dashboard</h1>
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="text-sm text-muted">Welcome{admin?.name ? `, ${admin.name}` : ""}</p>
+            <h1 className="display mt-1 text-4xl">Dashboard</h1>
+          </div>
+          {/* Opens the public website: only published content, exactly as visitors see it. */}
+          <div className="flex flex-wrap gap-2">
+            <a href="/en" target="_blank" rel="noreferrer" className="btn btn-dark">
+              View website as a visitor ↗
+            </a>
+            <a href="/ar" target="_blank" rel="noreferrer" className="btn btn-outline font-[family-name:var(--font-plex-ar)] normal-case tracking-normal">
+              الموقع بالعربية ↗
+            </a>
+          </div>
         </div>
 
         {error && <p className="border-s-2 border-[#c48a2c] bg-paper px-4 py-3 text-sm text-ink-2">{error}</p>}

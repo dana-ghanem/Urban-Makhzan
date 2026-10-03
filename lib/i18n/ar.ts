@@ -90,6 +90,9 @@ const ar: Dictionary = {
     aboutCta: "تعرّف إلينا",
   },
   map: {
+    tagsLegend: "مقالات ومنشورات ومشاريع",
+    tagKind: { articles: "مقال", publications: "منشور", projects: "مشروع" },
+    openTag: { articles: "اقرأ المقال", publications: "عرض المنشور", projects: "عرض المشروع" },
     title: "استكشف تراث لبنان",
     searchPlaceholder: "ابحث عن مكان أو بلدة أو مرجع…",
     detailsToggle: "الأماكن والتفاصيل",

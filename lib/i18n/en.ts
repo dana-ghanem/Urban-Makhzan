@@ -90,6 +90,9 @@ const en = {
     aboutCta: "About us",
   },
   map: {
+    tagsLegend: "Articles, publications & projects",
+    tagKind: { articles: "Article", publications: "Publication", projects: "Project" },
+    openTag: { articles: "Read the article", publications: "View the publication", projects: "View the project" },
     title: "Explore Lebanon's heritage",
     searchPlaceholder: "Search places, towns, references…",
     detailsToggle: "Places & details",

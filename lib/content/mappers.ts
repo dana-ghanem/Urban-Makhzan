@@ -16,6 +16,9 @@ export function toMedia(r: MediaRow): Media {
 
 const media = (idx: MediaIndex, id: string | null) => (id ? (idx.get(id) ?? null) : null);
 
+const geometry = (g: GeoJSON.Geometry | null | undefined): Geometry | null =>
+  g && (g.type === "Point" || g.type === "LineString" || g.type === "Polygon") ? (g as Geometry) : null;
+
 export function toSite(r: SiteViewRow, idx: MediaIndex): Site {
   const g = r.geojson as Geometry | null;
   return {
@@ -53,6 +56,7 @@ export function toArticle(r: ArticleRow, idx: MediaIndex): Article {
     category: r.category as ArticleCategory,
     cover: media(idx, r.cover_media_id),
     body: Array.isArray(r.body) ? r.body : [],
+    location: geometry(r.map_location),
     published_at: r.published_at,
     status: r.status,
     updated_at: r.updated_at,
@@ -73,6 +77,7 @@ export function toPublication(r: PublicationRow, idx: MediaIndex): Publication {
     cover: media(idx, r.cover_media_id),
     tone: (["ink", "olive", "rust", "sand"].includes(r.tone) ? r.tone : "ink") as Publication["tone"],
     pdf: media(idx, r.pdf_file_id),
+    location: geometry(r.map_location),
     published_at: r.published_at,
     status: r.status,
     updated_at: r.updated_at,
@@ -92,6 +97,7 @@ export function toProject(r: ProjectRow, idx: MediaIndex): Project {
     years: r.years,
     team: (Array.isArray(r.team) ? r.team : []).map((m) => ({ name: { en: m.name_en ?? "", ar: m.name_ar ?? "" }, role: { en: m.role_en ?? "", ar: m.role_ar ?? "" } })),
     cover: media(idx, r.cover_media_id),
+    location: geometry(r.map_location),
     status: r.status,
     updated_at: r.updated_at,
   };

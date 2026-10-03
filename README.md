@@ -31,7 +31,7 @@ Open http://localhost:3000.
    NEXT_PUBLIC_SUPABASE_URL=https://xxxx.supabase.co
    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
    ```
-5. Restart `npm run dev` and sign in at `/admin`.
+5. Restart `npm run dev`, then press **Ctrl+Alt+A** on the website (or open `/adchanges`) and sign in with the admin username.
 
 Until Supabase is connected, the public pages show empty states and the admin shows setup instructions.
 
@@ -39,9 +39,13 @@ Until Supabase is connected, the public pages show empty states and the admin sh
 
 Every record is **Save draft** or **Publish** (publishing asks for confirmation). Only published records appear on the website; published records can be edited and the changes go live with **Publish changes**.
 
-Work is never lost: every change is written to the computer's disk (IndexedDB) instantly, and drafts upload to the database every few seconds when online. Photos and videos chosen while offline are kept on the computer and uploaded when the connection returns. In production, a service worker (`public/admin-sw.js`) lets the admin open without internet.
+Work is never lost: every change is written to the computer's disk (IndexedDB) instantly, and drafts upload to the database every few seconds when online. Photos and videos chosen while offline are kept on the computer and uploaded when the connection returns. In production, a service worker (`public/ac-sw.js`) lets the admin open without internet.
 
-Photos and videos are optional and uploaded once — the same file is used on the English and Arabic pages. Videos up to 50 MB (Supabase free plan). If the database was created before video support, run [`supabase/upgrade-video.sql`](supabase/upgrade-video.sql) once.
+Photos and videos are optional and uploaded once — the same file is used on the English and Arabic pages. Videos up to 50 MB (Supabase free plan). If the database was created with an earlier schema, run these once (each is safe to re-run): [`upgrade-video.sql`](supabase/upgrade-video.sql), [`upgrade-username.sql`](supabase/upgrade-username.sql), [`upgrade-map-tags.sql`](supabase/upgrade-map-tags.sql).
+
+Every editor has **Preview** (the page exactly as visitors will see it, English or Arabic, desktop or phone width, updating live) and the dashboard has **View website as a visitor**. Articles are read — and written in the admin — as an open book: English page on the left, Arabic page on the right.
+
+Articles, publications and projects can optionally be **tagged on the map**; tags appear on the public map and their pages get a “View on map” button.
 
 Site locations are drawn on the map in the admin (point, line or area), or imported as a GeoJSON file — e.g. an AutoCAD survey aligned in QGIS and exported with CRS EPSG:4326.
 

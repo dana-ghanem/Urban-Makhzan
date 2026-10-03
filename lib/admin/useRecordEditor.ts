@@ -18,6 +18,17 @@ export type SyncState = "local" | "syncing" | "synced" | "error";
 const LOCAL_DELAY = 300;
 const CLOUD_DELAY = 3000;
 
+/** Tells an open preview window that this record changed. */
+function notifyPreview(id: string) {
+  try {
+    const c = new BroadcastChannel("um-preview");
+    c.postMessage({ id });
+    c.close();
+  } catch {
+    /* BroadcastChannel unavailable: the preview refreshes when reopened */
+  }
+}
+
 const isNetworkError = (m: string) => /fetch|network|load failed|timeout|offline/i.test(m);
 
 export function useOnline() {
@@ -164,7 +175,9 @@ export function useRecordEditor<T extends ContentTable>(table: T, id: string) {
   useEffect(() => {
     if (!row || version.current === syncedVersion.current) return;
     const t = window.setTimeout(() => {
-      putDraft({ key: `${table}:${row.id}`, table, id: row.id, row, geometry, links, savedAt: Date.now(), synced: false }).catch(() =>
+      putDraft({ key: `${table}:${row.id}`, table, id: row.id, row, geometry, links, savedAt: Date.now(), synced: false })
+        .then(() => notifyPreview(row.id))
+        .catch(() =>
         setError("This browser refused to store a copy on the device (private window or full disk?). Stay online until it is saved."),
       );
     }, LOCAL_DELAY);

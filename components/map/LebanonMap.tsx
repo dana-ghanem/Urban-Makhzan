@@ -4,7 +4,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import { useEffect, useRef, useState } from "react";
 import type { FilterSpecification, GeoJSONSource, LngLatBoundsLike, Map as MLMap, MapGeoJSONFeature, PaddingOptions, Popup } from "maplibre-gl";
 import type { Locale, PoiCategory } from "@/types/content";
-import type { MapSite } from "@/lib/map/types";
+import type { MapSite, MapTag } from "@/lib/map/types";
 import { regions } from "@/lib/content/geography";
 import { buildStyle, LEBANON_BOUNDS, MAX_BOUNDS, palette } from "@/lib/map/style";
 import { poiCategories, poiSvg, svgToImage } from "@/lib/map/icons";
@@ -21,6 +21,9 @@ export type MapController = {
 type Props = {
   locale: Locale;
   sites: MapSite[];
+  /** Articles, publications and projects tagged on the map */
+  tags?: MapTag[];
+  tagLabels?: Record<MapTag["kind"], string>;
   /** Only these site ids are shown (filters). Undefined = all. */
   visibleIds?: string[];
   selectedId?: string | null;
@@ -59,7 +62,19 @@ const cooperativeText = {
   },
 };
 
-function siteBounds(site: MapSite): LngLatBoundsLike {
+const NO_TAGS: MapTag[] = [];
+
+/** Sites and tags in one shape, for drawing and lookups. */
+type Item = { id: string; geometry: MapSite["geometry"]; anchor: [number, number]; name: string; sub: string; color: string; tag: boolean };
+
+function toItems(sites: MapSite[], tags: MapTag[], tagLabels?: Record<MapTag["kind"], string>): Item[] {
+  return [
+    ...sites.map((s) => ({ id: s.id, geometry: s.geometry, anchor: s.anchor, name: s.name, sub: `${s.locality} · ${s.um_id}`, color: conditionColor[s.condition], tag: false })),
+    ...tags.map((t) => ({ id: t.id, geometry: t.geometry, anchor: t.anchor, name: t.title, sub: tagLabels?.[t.kind] ?? "", color: "#1e2124", tag: true })),
+  ];
+}
+
+function siteBounds(site: Item): LngLatBoundsLike {
   const g = site.geometry;
   const pts = g.type === "Point" ? [g.coordinates] : g.type === "LineString" ? g.coordinates : g.coordinates[0];
   const lngs = pts.map((p) => p[0]);
@@ -73,6 +88,8 @@ function siteBounds(site: MapSite): LngLatBoundsLike {
 export default function LebanonMap({
   locale,
   sites,
+  tags = NO_TAGS,
+  tagLabels,
   visibleIds,
   selectedId = null,
   onSelect,
@@ -90,9 +107,10 @@ export default function LebanonMap({
   const [ready, setReady] = useState(false);
 
   // Keep the latest props reachable from map event handlers without re-creating the map.
-  const latest = useRef({ sites, onSelect, selectPadding, framePadding, variant, poiLabels });
+  const items = toItems(sites, tags, tagLabels);
+  const latest = useRef({ items, onSelect, selectPadding, framePadding, variant, poiLabels });
   useEffect(() => {
-    latest.current = { sites, onSelect, selectPadding, framePadding, variant, poiLabels };
+    latest.current = { items, onSelect, selectPadding, framePadding, variant, poiLabels };
   });
 
   /* ---------- Create the map once ---------- */
@@ -136,7 +154,7 @@ export default function LebanonMap({
       const m = map;
       m.on("load", async () => {
         if (cancelled) return;
-        const { sites: allSites } = latest.current;
+        const { items: allItems } = latest.current;
 
         // Lebanon focus: dim everything outside the border, outline the country, draw cazas.
         m.addSource("mask", { type: "geojson", data: "/geo/lebanon-mask.geojson" });
@@ -147,8 +165,8 @@ export default function LebanonMap({
         m.addLayer({ id: "outline", type: "line", source: "outline", paint: { "line-color": "#34383b", "line-width": ["interpolate", ["linear"], ["zoom"], 7, 1, 12, 2] } });
 
         // Archive geometries
-        m.addSource("um-shapes", { type: "geojson", promoteId: "id", data: shapesData(allSites) });
-        m.addSource("um-anchors", { type: "geojson", promoteId: "id", data: anchorsData(allSites) });
+        m.addSource("um-shapes", { type: "geojson", promoteId: "id", data: shapesData(allItems) });
+        m.addSource("um-anchors", { type: "geojson", promoteId: "id", data: anchorsData(allItems) });
 
         const selected: ["boolean", ["feature-state", string], boolean] = ["boolean", ["feature-state", "selected"], false];
         const hovered: ["boolean", ["feature-state", string], boolean] = ["boolean", ["feature-state", "hover"], false];
@@ -312,7 +330,8 @@ export default function LebanonMap({
             "circle-radius": ["interpolate", ["linear"], ["zoom"], 7, ["case", hovered, 7.5, 5.5], 14, ["case", hovered, 11, 9]],
             "circle-color": ["get", "color"],
             "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 7, 1.5, 14, 2.5],
-            "circle-stroke-color": "#f7f4ee",
+            // Tags on articles, publications and projects get a sand ring.
+            "circle-stroke-color": ["case", ["boolean", ["get", "tag"], false], "#c6b791", "#f7f4ee"],
           },
         });
         m.addLayer({
@@ -354,11 +373,11 @@ export default function LebanonMap({
             const f = e.features?.[0] as MapGeoJSONFeature | undefined;
             const id = f?.properties?.id as string | undefined;
             setHover(id ?? null);
-            const site = latest.current.sites.find((s) => s.id === id);
-            if (canHover && site) {
+            const item = latest.current.items.find((s) => s.id === id);
+            if (canHover && item) {
               hoverPopup!
-                .setLngLat(site.anchor)
-                .setHTML(`<strong>${escapeHtml(site.name)}</strong><span>${escapeHtml(site.locality)} · ${site.um_id}</span>`)
+                .setLngLat(item.anchor)
+                .setHTML(`<strong>${escapeHtml(item.name)}</strong><span>${escapeHtml(item.sub)}</span>`)
                 .addTo(m);
             }
           });
@@ -420,7 +439,7 @@ export default function LebanonMap({
 
   function focus(id: string, animate: boolean) {
     const map = mapRef.current;
-    const site = latest.current.sites.find((s) => s.id === id);
+    const site = latest.current.items.find((s) => s.id === id);
     if (!map || !site) return;
     const pad = { top: 60, bottom: 60, left: 60, right: 60, ...latest.current.selectPadding };
     const maxZoom = latest.current.variant === "mini" ? 14 : 15;
@@ -435,9 +454,10 @@ export default function LebanonMap({
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !ready) return;
-    (map.getSource("um-shapes") as GeoJSONSource | undefined)?.setData(shapesData(sites));
-    (map.getSource("um-anchors") as GeoJSONSource | undefined)?.setData(anchorsData(sites));
-  }, [sites, ready]);
+    const all = toItems(sites, tags, tagLabels);
+    (map.getSource("um-shapes") as GeoJSONSource | undefined)?.setData(shapesData(all));
+    (map.getSource("um-anchors") as GeoJSONSource | undefined)?.setData(anchorsData(all));
+  }, [sites, tags, tagLabels, ready]);
 
   /* ---------- Filters ---------- */
   useEffect(() => {
@@ -516,22 +536,22 @@ function escapeHtml(s: string) {
   return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 }
 
-function shapesData(sites: MapSite[]): GeoJSON.FeatureCollection {
+function shapesData(items: Item[]): GeoJSON.FeatureCollection {
   return {
     type: "FeatureCollection",
-    features: sites
+    features: items
       .filter((s) => s.geometry.type !== "Point")
-      .map((s) => ({ type: "Feature", geometry: s.geometry, properties: { id: s.id, color: conditionColor[s.condition] } })),
+      .map((s) => ({ type: "Feature", geometry: s.geometry, properties: { id: s.id, color: s.color, tag: s.tag } })),
   };
 }
 
-function anchorsData(sites: MapSite[]): GeoJSON.FeatureCollection {
+function anchorsData(items: Item[]): GeoJSON.FeatureCollection {
   return {
     type: "FeatureCollection",
-    features: sites.map((s) => ({
+    features: items.map((s) => ({
       type: "Feature",
       geometry: { type: "Point", coordinates: s.anchor },
-      properties: { id: s.id, name: s.name, color: conditionColor[s.condition], shape: s.geometry.type },
+      properties: { id: s.id, name: s.name, color: s.color, shape: s.geometry.type, tag: s.tag },
     })),
   };
 }

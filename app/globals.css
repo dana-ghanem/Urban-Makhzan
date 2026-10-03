@@ -373,24 +373,100 @@ body:has(.map-page) > footer {
   --font-sans: var(--font-inter), system-ui, sans-serif;
 }
 
-/* ---------- Bilingual reading spread (articles) ---------- */
-.spread {
+/* ---------- Bilingual book (articles): English left page, Arabic right page ---------- */
+:root {
+  --book-paper: #fbf9f4;
+  --book-edge: #ddd6c7;
+}
+
+/* The "desk" the open book rests on */
+.book-desk {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgb(255 255 255 / 0.35), transparent 60%),
+    #e3dccd;
+}
+
+.book {
+  position: relative;
+  isolation: isolate;
+}
+
+/* Page backgrounds, drawn behind the aligned rows of text */
+.book::before,
+.book::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: -1;
+  background-color: var(--book-paper);
+}
+
+/* One page on phones and tablets */
+.book::before {
+  left: 0;
+  right: 0;
+  border-radius: 2px;
+  box-shadow:
+    0 1px 0 var(--book-edge),
+    0 3px 0 -1px var(--book-paper),
+    0 4px 0 -1px var(--book-edge),
+    0 24px 40px -24px rgb(30 33 36 / 0.45);
+}
+.book::after {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  /* Left page: shading into the spine, stacked page edges on the outer side */
+  .book::before {
+    right: 50%;
+    border-radius: 3px 0 0 3px;
+    background-image: linear-gradient(to left, rgb(30 33 36 / 0.16), rgb(30 33 36 / 0.05) 3%, transparent 9%);
+    box-shadow:
+      -2px 2px 0 -1px var(--book-paper),
+      -2px 2px 0 0 var(--book-edge),
+      -4px 4px 0 -1px var(--book-paper),
+      -4px 4px 0 0 var(--book-edge),
+      -6px 6px 0 -1px var(--book-paper),
+      -6px 6px 0 0 var(--book-edge),
+      -10px 30px 50px -30px rgb(30 33 36 / 0.5);
+  }
+  /* Right page */
+  .book::after {
+    display: block;
+    left: 50%;
+    right: 0;
+    border-radius: 0 3px 3px 0;
+    background-image: linear-gradient(to right, rgb(30 33 36 / 0.18), rgb(30 33 36 / 0.06) 3%, transparent 9%);
+    box-shadow:
+      2px 2px 0 -1px var(--book-paper),
+      2px 2px 0 0 var(--book-edge),
+      4px 4px 0 -1px var(--book-paper),
+      4px 4px 0 0 var(--book-edge),
+      6px 6px 0 -1px var(--book-paper),
+      6px 6px 0 0 var(--book-edge),
+      10px 30px 50px -30px rgb(30 33 36 / 0.5);
+  }
+}
+
+/* A photo spread across both pages, with the fold still visible */
+.book-spread-media {
   position: relative;
 }
 @media (min-width: 1024px) {
-  /* The book's spine */
-  .spread::before {
+  .book-spread-media::after {
     content: "";
     position: absolute;
-    top: 0;
-    bottom: 0;
-    left: 50%;
-    width: 48px;
+    inset: 0 auto 0 50%;
+    width: 64px;
     transform: translateX(-50%);
-    background: linear-gradient(90deg, transparent, rgb(30 33 36 / 0.05) 45%, rgb(30 33 36 / 0.12) 50%, rgb(30 33 36 / 0.05) 55%, transparent);
+    background: linear-gradient(to right, transparent, rgb(0 0 0 / 0.16) 48%, rgb(0 0 0 / 0.22) 50%, rgb(0 0 0 / 0.16) 52%, transparent);
     pointer-events: none;
   }
 }
+
+/* On small screens, show only the chosen language's page */
 @media (max-width: 1023.98px) {
   .spread[data-lang="en"] .page-ar,
   .spread[data-lang="ar"] .page-en {

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { Condition, Locale, SiteType } from "@/types/content";
 import type { Dictionary } from "@/lib/i18n/en";
-import type { MapSite } from "@/lib/map/types";
+import type { MapSite, MapTag } from "@/lib/map/types";
 import { cn, normalize } from "@/lib/utils";
 import { conditionColor, ConditionDot } from "@/components/ui/ConditionBadge";
 import { ArrowIcon, CloseIcon, FilterIcon, LayersIcon, ListIcon, MapIcon, SearchIcon, TargetIcon } from "@/components/ui/Icons";
@@ -17,7 +17,10 @@ type Props = {
   locale: Locale;
   t: Dictionary;
   sites: MapSite[];
+  tags?: MapTag[];
   initialSlug?: string;
+  /** "articles/slug" — opens a tagged item */
+  initialTag?: string;
   initialDetails?: boolean;
 };
 
@@ -34,13 +37,15 @@ function useIsDesktop() {
   );
 }
 
-export default function MapExplorer({ locale, t, sites, initialSlug, initialDetails = false }: Props) {
+export default function MapExplorer({ locale, t, sites, tags = [], initialSlug, initialTag, initialDetails = false }: Props) {
   const isDesktop = useIsDesktop();
   const rtl = locale === "ar";
   const [filters, setFilters] = useState<FilterState>(emptyFilters);
   const [view, setView] = useState<"map" | "list">("map");
   const [details, setDetails] = useState(initialDetails);
-  const [selectedId, setSelectedId] = useState<string | null>(() => sites.find((s) => s.slug === initialSlug)?.id ?? null);
+  const [selectedId, setSelectedId] = useState<string | null>(
+    () => sites.find((s) => s.slug === initialSlug)?.id ?? tags.find((x) => `${x.kind}/${x.slug}` === initialTag)?.id ?? null,
+  );
   const [sheetOpen, setSheetOpen] = useState(false);
   const [legendOpen, setLegendOpen] = useState(false);
   const controller = useRef<MapController | null>(null);
@@ -58,10 +63,17 @@ export default function MapExplorer({ locale, t, sites, initialSlug, initialDeta
     );
   }, [sites, filters.types, filters.conditions, filters.governorate, filters.period, q]);
 
-  const visibleIds = useMemo(() => filtered.map((s) => s.id), [filtered]);
+  // Tags follow the search box; heritage filters (type, condition, period, place) apply to sites only.
+  const visibleTags = useMemo(() => {
+    if (activeFilterCount(filters) > 0) return [];
+    const n = normalize(q.trim());
+    return tags.filter((x) => !n || normalize(`${x.title} ${x.titleAlt}`).includes(n));
+  }, [tags, filters, q]);
+  const visibleIds = useMemo(() => [...filtered.map((s) => s.id), ...visibleTags.map((x) => x.id)], [filtered, visibleTags]);
   const typeCounts = useMemo(() => countBy(sites, (s) => s.type), [sites]) as Partial<Record<SiteType, number>>;
   const conditionCounts = useMemo(() => countBy(sites, (s) => s.condition), [sites]) as Partial<Record<Condition, number>>;
   const selected = sites.find((s) => s.id === selectedId) ?? null;
+  const selectedTag = tags.find((x) => x.id === selectedId) ?? null;
   const nActive = activeFilterCount(filters);
 
   // Keep the URL shareable (?site=slug&details=1) without adding history entries.
@@ -69,10 +81,12 @@ export default function MapExplorer({ locale, t, sites, initialSlug, initialDeta
     const url = new URL(window.location.href);
     if (selected) url.searchParams.set("site", selected.slug);
     else url.searchParams.delete("site");
+    if (selectedTag) url.searchParams.set("tag", `${selectedTag.kind}/${selectedTag.slug}`);
+    else url.searchParams.delete("tag");
     if (details) url.searchParams.set("details", "1");
     else url.searchParams.delete("details");
     window.history.replaceState(window.history.state, "", url);
-  }, [selected, details]);
+  }, [selected, selectedTag, details]);
 
   const select = useCallback(
     (id: string | null) => {
@@ -194,7 +208,28 @@ export default function MapExplorer({ locale, t, sites, initialSlug, initialDeta
                 </button>
               </li>
             ))}
-            {filtered.length === 0 && <EmptyState t={t} onReset={() => setFilters(emptyFilters)} />}
+            {filtered.length === 0 && visibleTags.length === 0 && <EmptyState t={t} onReset={() => setFilters(emptyFilters)} />}
+            {visibleTags.length > 0 && (
+              <>
+                <li className="eyebrow mt-4 border-t hairline px-3 pb-1 pt-4 text-faint">{t.map.tagsLegend}</li>
+                {visibleTags.map((x) => (
+                  <li key={x.id}>
+                    <button
+                      onClick={() => select(x.id)}
+                      className={cn("flex w-full items-center gap-3 px-3 py-2.5 text-start transition-colors hover:bg-paper-2", x.id === selectedId && "bg-paper-2")}
+                    >
+                      <span className="relative size-12 shrink-0 overflow-hidden bg-paper-3">
+                        {x.cover ? <Image src={x.cover} alt="" fill sizes="48px" className="object-cover" quality={70} /> : <span className="hatch absolute inset-0" />}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate font-serif text-[1.0625rem] leading-tight">{x.title}</span>
+                        <span className="mt-1 block text-xs text-muted">{t.map.tagKind[x.kind]}</span>
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </>
+            )}
           </ul>
         </aside>
       )}
@@ -204,6 +239,8 @@ export default function MapExplorer({ locale, t, sites, initialSlug, initialDeta
         <LebanonMap
           locale={locale}
           sites={sites}
+          tags={tags}
+          tagLabels={t.map.tagKind}
           visibleIds={visibleIds}
           selectedId={selectedId}
           onSelect={select}
@@ -247,7 +284,7 @@ export default function MapExplorer({ locale, t, sites, initialSlug, initialDeta
 
         {/* Zoom & reset */}
         {view === "map" && (
-          <div className={cn("absolute end-3 z-10 flex flex-col border border-line-strong bg-paper shadow-[0_6px_20px_rgb(30_33_36/0.12)]", isDesktop ? "bottom-10" : selected ? "hidden" : "bottom-10")}>
+          <div className={cn("absolute end-3 z-10 flex flex-col border border-line-strong bg-paper shadow-[0_6px_20px_rgb(30_33_36/0.12)]", isDesktop ? "bottom-10" : selected || selectedTag ? "hidden" : "bottom-10")}>
             <MapBtn label="+" onClick={() => controller.current?.zoomIn()} aria="Zoom in" />
             <MapBtn label="−" onClick={() => controller.current?.zoomOut()} aria="Zoom out" />
             <MapBtn label={<TargetIcon size={17} />} onClick={() => controller.current?.resetView()} aria={t.map.resetView} />
@@ -255,7 +292,7 @@ export default function MapExplorer({ locale, t, sites, initialSlug, initialDeta
         )}
 
         {/* Legend */}
-        {view === "map" && (isDesktop || !selected) && (
+        {view === "map" && (isDesktop || (!selected && !selectedTag)) && (
           <div className="absolute bottom-10 start-3 z-10 max-w-[calc(100%-5rem)]">
             {legendOpen ? (
               <div className="fade-up w-64 border border-line-strong bg-paper p-4 shadow-[0_6px_20px_rgb(30_33_36/0.12)]">
@@ -284,6 +321,11 @@ export default function MapExplorer({ locale, t, sites, initialSlug, initialDeta
                   <li className="flex items-center gap-2">
                     <span className="h-3 w-4 border border-dashed border-ink-2 bg-ink-2/15" /> {t.map.shapes.polygon}
                   </li>
+                  {tags.length > 0 && (
+                    <li className="flex items-center gap-2">
+                      <span className="size-2.5 rounded-full border-2 border-sand bg-ink" /> {t.map.tagsLegend}
+                    </li>
+                  )}
                 </ul>
                 {details && (
                   <>
@@ -320,6 +362,7 @@ export default function MapExplorer({ locale, t, sites, initialSlug, initialDeta
         {selected && view === "map" && (
           <SiteInfoCard key={selected.id} site={selected} locale={locale} t={t} desktop={isDesktop} onClose={() => select(null)} />
         )}
+        {selectedTag && view === "map" && <TagInfoCard key={selectedTag.id} tag={selectedTag} locale={locale} t={t} desktop={isDesktop} onClose={() => select(null)} />}
 
         {/* List view */}
         {view === "list" && (
@@ -462,6 +505,42 @@ function SiteInfoCard({ site, locale, t, desktop, onClose }: { site: MapSite; lo
           {t.common.viewProfile} <ArrowIcon size={16} className="arrow" />
         </Link>
         <div className="mt-3 flex justify-between gap-2 text-[0.6875rem] text-muted">{relations}</div>
+      </div>
+    </article>
+  );
+}
+
+function TagInfoCard({ tag, locale, t, desktop, onClose }: { tag: MapTag; locale: Locale; t: Dictionary; desktop: boolean; onClose: () => void }) {
+  const href = `/${locale}/${tag.kind}/${tag.slug}`;
+  const image = (sizes: string) =>
+    tag.cover ? <Image src={tag.cover} alt={tag.title} fill sizes={sizes} className="object-cover" quality={70} /> : <span className="hatch absolute inset-0" />;
+  return (
+    <article
+      className={cn(
+        "z-30 border-line-strong bg-paper",
+        desktop
+          ? "fade-up absolute end-4 top-4 w-[360px] border shadow-[0_18px_40px_-12px_rgb(30_33_36/0.35)]"
+          : "slide-up absolute inset-x-0 bottom-0 border-t pb-[max(1rem,env(safe-area-inset-bottom))] shadow-[0_-12px_30px_-10px_rgb(30_33_36/0.3)]",
+      )}
+    >
+      {desktop && <div className="relative aspect-[16/10] bg-paper-3">{image("360px")}</div>}
+      <div className={cn("flex gap-3.5", desktop ? "p-5" : "p-4")}>
+        {!desktop && <div className="relative size-20 shrink-0 overflow-hidden bg-paper-3">{image("80px")}</div>}
+        <div className="min-w-0 flex-1">
+          <div className="flex items-start justify-between gap-2">
+            <p className="eyebrow text-olive">{t.map.tagKind[tag.kind]}</p>
+            <button onClick={onClose} className="-me-2 -mt-2 grid size-9 shrink-0 place-items-center text-muted hover:text-ink" aria-label={t.nav.close}>
+              <CloseIcon size={16} />
+            </button>
+          </div>
+          <h2 className={cn("display mt-1.5 leading-tight", desktop ? "text-[1.5rem]" : "text-[1.25rem]")}>{tag.title}</h2>
+          {tag.summary && <p className={cn("mt-2 leading-relaxed text-ink-2", desktop ? "text-[0.9375rem]" : "line-clamp-2 text-sm")}>{tag.summary}</p>}
+        </div>
+      </div>
+      <div className={desktop ? "px-5 pb-5" : "px-4"}>
+        <Link href={href} className="btn btn-dark group w-full justify-center">
+          {t.map.openTag[tag.kind]} <ArrowIcon size={16} className="arrow" />
+        </Link>
       </div>
     </article>
   );

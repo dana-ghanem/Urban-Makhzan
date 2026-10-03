@@ -7,6 +7,7 @@ import { Bilingual, Panel, Select, TextInput } from "../fields";
 import { DateField, PdfField, SlugField } from "../formParts";
 import MediaManager from "../MediaManager";
 import RelatedPicker from "../RelatedPicker";
+import MapTagField from "../MapTagField";
 
 export default function PublicationForm({ id }: { id: string }) {
   const editor = useRecordEditor("publications", id);
@@ -49,6 +50,10 @@ export default function PublicationForm({ id }: { id: string }) {
               ]}
             />
             <MediaManager table="publications" ownerId={r.id} coverId={r.cover_media_id} onCoverChange={(cover_media_id) => update({ cover_media_id })} />
+          </Panel>
+
+          <Panel title="Tag on the map" description="Optional. Visitors tapping the tag on the map open this page, and the page gets a “View on map” button.">
+            <MapTagField value={r.map_location} onChange={(map_location) => update({ map_location })} />
           </Panel>
 
           <Panel title="Related content" description="Sites and projects covered by this publication.">

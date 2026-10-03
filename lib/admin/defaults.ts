@@ -43,6 +43,7 @@ export function emptyRecord<T extends ContentTable>(table: T, id: string): Table
       body: [{ type: "p", en: "", ar: "" }],
       cover_media_id: null,
       published_at: null,
+      map_location: null,
     } satisfies ArticleRow,
     publications: {
       ...base,
@@ -63,6 +64,7 @@ export function emptyRecord<T extends ContentTable>(table: T, id: string): Table
       cover_media_id: null,
       pdf_file_id: null,
       published_at: null,
+      map_location: null,
     } satisfies PublicationRow,
     projects: {
       ...base,
@@ -81,6 +83,7 @@ export function emptyRecord<T extends ContentTable>(table: T, id: string): Table
       years: "",
       team: [],
       cover_media_id: null,
+      map_location: null,
     } satisfies ProjectRow,
   };
   return records[table] as TableRow[T];

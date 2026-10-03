@@ -100,6 +100,8 @@ export interface Article {
   published_at: string | null;
   status: Status;
   updated_at: string;
+  /** Optional tag on the public map */
+  location: Geometry | null;
 }
 
 export interface Publication {
@@ -119,6 +121,8 @@ export interface Publication {
   published_at: string | null;
   status: Status;
   updated_at: string;
+  /** Optional tag on the public map */
+  location: Geometry | null;
 }
 
 export interface TeamMember {
@@ -140,6 +144,8 @@ export interface Project {
   cover: Media | null;
   status: Status;
   updated_at: string;
+  /** Optional tag on the public map */
+  location: Geometry | null;
 }
 
 /** related_links junction table — every cross-content connection is one row. */
