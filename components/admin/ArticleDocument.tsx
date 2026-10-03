@@ -71,7 +71,7 @@ function PageText({
       onKeyDown={onKeyDown}
       onFocus={onFocus}
       className={cn(
-        "block w-full resize-none overflow-hidden border-0 bg-transparent p-0 outline-none placeholder:text-[#b5b0a6] focus:bg-[#f7f5f0]",
+        "block w-full resize-none overflow-hidden border-0 bg-transparent p-0 outline-none placeholder:text-faint focus:bg-paper-2/60",
         lang === "ar" && "font-[family-name:var(--font-plex-ar)]",
         className,
       )}

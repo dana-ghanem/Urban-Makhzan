@@ -380,10 +380,13 @@ body:has(.map-page) > footer {
  */
 :root {
   --doc-gap: 1.5rem; /* space between the two pages = lg:gap-x-6 on the rows */
+  /* Urban Makhzan colours: light paper pages on a sand-stone desk */
+  --doc-page: #fbf9f4;
+  --doc-canvas: var(--color-paper-3);
 }
 
 .doc-canvas {
-  background: #e6e5e3;
+  background: var(--doc-canvas);
 }
 
 .doc-pages {
@@ -397,10 +400,10 @@ body:has(.map-page) > footer {
   top: 0;
   bottom: 0;
   z-index: -1;
-  background: #fff;
+  background: var(--doc-page);
   box-shadow:
-    0 0 0 1px rgb(0 0 0 / 0.05),
-    0 2px 6px rgb(0 0 0 / 0.12);
+    0 0 0 1px rgb(30 33 36 / 0.06),
+    0 2px 8px rgb(30 33 36 / 0.12);
 }
 /* One page on small screens */
 .doc-pages::before {
