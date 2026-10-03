@@ -53,7 +53,7 @@ export function ChipSelect({ label, options, value, onChange }: { label: string;
 export function DateField({ label, value, onChange }: { label: string; value: string | null; onChange: (v: string | null) => void }) {
   return (
     <label className="block">
-      <Label hint="Set automatically when first published">{label}</Label>
+      <Label hint="Auto on publish">{label}</Label>
       <input
         type="date"
         value={value ? value.slice(0, 10) : ""}

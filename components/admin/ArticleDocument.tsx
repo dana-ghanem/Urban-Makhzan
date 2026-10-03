@@ -1,17 +1,20 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { ArticleRow, MediaRow } from "@/types/database.types";
+import { deleteMedia, isNetworkError, listMedia, MAX_UPLOAD_BYTES, updateMedia, uploadMedia } from "@/lib/admin/api";
+import { addPending, deletePending, listPending, type PendingFile } from "@/lib/admin/localStore";
+import { useOnline } from "@/lib/admin/useRecordEditor";
 import { cn } from "@/lib/utils";
 
 type Block = ArticleRow["body"][number];
 type Lang = "en" | "ar";
 type TextStyle = "p" | "h2" | "quote";
-/** Which field has the cursor: a header field, or a body block */
-type Focus = { field: "title" | "author" | "excerpt" } | { block: number };
 
 const PAGE_PAD = "px-6 sm:px-12 lg:px-14";
+/** Body blocks can point at a file still waiting on this computer: "pending:<key>" */
+const PENDING = "pending:";
 
 const styleLabel: Record<TextStyle, string> = { p: "Normal text", h2: "Heading", quote: "Quote" };
 
@@ -33,6 +36,7 @@ function PageText({
   className,
   onKeyDown,
   onFocus,
+  onBlur,
   inputRef,
 }: {
   value: string;
@@ -42,6 +46,7 @@ function PageText({
   className?: string;
   onKeyDown?: (e: React.KeyboardEvent<HTMLTextAreaElement>) => void;
   onFocus?: () => void;
+  onBlur?: (v: string) => void;
   inputRef?: (el: HTMLTextAreaElement | null) => void;
 }) {
   const ref = useRef<HTMLTextAreaElement | null>(null);
@@ -70,6 +75,7 @@ function PageText({
       onChange={(e) => onChange(e.target.value)}
       onKeyDown={onKeyDown}
       onFocus={onFocus}
+      onBlur={(e) => onBlur?.(e.target.value)}
       className={cn(
         "block w-full resize-none overflow-hidden border-0 bg-transparent p-0 outline-none placeholder:text-faint focus:bg-paper-2/60",
         lang === "ar" && "font-[family-name:var(--font-plex-ar)]",
@@ -82,21 +88,88 @@ function PageText({
 type Props = {
   row: ArticleRow;
   update: (patch: Partial<ArticleRow>) => void;
-  media: MediaRow[];
+  /** Reports the article's uploaded photos and videos (for the cover picker) */
+  onMediaChange?: (media: MediaRow[]) => void;
 };
 
 /**
  * Article editor laid out like a word processor's two-page view: the English
  * article is typed on the left page and the Arabic article on the right page.
- * Each paragraph sits next to its translation, exactly as on the website.
+ * Photos and videos are added from the toolbar, straight into the text; each
+ * is uploaded once and shown on both pages with a caption per language.
  */
-export default function ArticleDocument({ row, update, media }: Props) {
+export default function ArticleDocument({ row, update, onMediaChange }: Props) {
   const body = row.body.length ? row.body : [{ type: "p" as const, en: "", ar: "" }];
-  const [focus, setFocus] = useState<Focus | null>(null);
+  const online = useOnline();
+  const [current, setCurrent] = useState<number | null>(null);
   const [lang, setLang] = useState<Lang>("en");
+  const [media, setMedia] = useState<MediaRow[]>([]);
+  const [pending, setPending] = useState<Record<string, { url: string; type: string }>>({});
+  const [busy, setBusy] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
   const refs = useRef(new Map<string, HTMLTextAreaElement>());
+  const fileInput = useRef<HTMLInputElement>(null);
+  const insertTarget = useRef<{ index: number; replace: boolean }>({ index: 0, replace: false });
   const [pendingFocus, setPendingFocus] = useState<{ key: string; atEnd: boolean } | null>(null);
-  const visuals = media.filter((m) => m.file_type === "photo" || m.file_type === "video" || m.file_type === "drawing");
+
+  // Latest values for async callbacks (uploads finish after other edits).
+  const latest = useRef({ row, update, onMediaChange });
+  useLayoutEffect(() => {
+    latest.current = { row, update, onMediaChange };
+  });
+  const bodyNow = () => (latest.current.row.body.length ? latest.current.row.body : [{ type: "p" as const, en: "", ar: "" }]);
+
+  const setMediaList = useCallback((fn: (prev: MediaRow[]) => MediaRow[]) => {
+    setMedia((prev) => {
+      const next = fn(prev);
+      queueMicrotask(() => latest.current.onMediaChange?.(next));
+      return next;
+    });
+  }, []);
+
+  /* Load this article's files, and files still waiting on this computer */
+  const loadPending = useCallback(async () => {
+    const list: PendingFile[] = await listPending("articles", row.id).catch(() => []);
+    setPending((old) => {
+      Object.values(old).forEach((p) => URL.revokeObjectURL(p.url));
+      return Object.fromEntries(list.map((p) => [p.key, { url: URL.createObjectURL(p.blob), type: p.type }]));
+    });
+    return list;
+  }, [row.id]);
+
+  useEffect(() => {
+    let cancelled = false;
+    listMedia("articles", row.id)
+      .then((m) => !cancelled && setMediaList(() => m))
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [row.id, setMediaList]);
+
+  /* Upload waiting files when online, and swap them into the text */
+  const flush = useCallback(async () => {
+    const list = await loadPending();
+    if (!navigator.onLine || !list.length) return;
+    for (const p of list) {
+      try {
+        const m = await uploadMedia(new File([p.blob], p.name, { type: p.type }), { table: "articles", id: row.id });
+        await deletePending(p.key);
+        setMediaList((prev) => [...prev, m]);
+        const next = bodyNow().map((b) => (b.type === "image" && b.media_id === PENDING + p.key ? { ...b, media_id: m.id } : b));
+        latest.current.update({ body: next, ...(!latest.current.row.cover_media_id && m.file_type === "photo" ? { cover_media_id: m.id } : {}) });
+      } catch (e) {
+        if (isNetworkError(e)) break;
+        setError(`${p.name}: ${(e as Error).message}`);
+      }
+    }
+    await loadPending();
+  }, [row.id, loadPending, setMediaList]);
+
+  useEffect(() => {
+    const t = window.setTimeout(() => void flush(), 0);
+    return () => window.clearTimeout(t);
+  }, [online, flush]);
 
   useEffect(() => {
     if (!pendingFocus) return;
@@ -110,17 +183,32 @@ export default function ArticleDocument({ row, update, media }: Props) {
     return () => window.clearTimeout(t);
   }, [pendingFocus]);
 
+  /* ---------- Editing the text ---------- */
   const setBody = (next: Block[]) => update({ body: next });
   const setBlock = (i: number, b: Block) => setBody(body.map((x, j) => (j === i ? b : x)));
   const insertAt = (i: number, b: Block, focusLang: Lang = lang) => {
     setBody([...body.slice(0, i), b, ...body.slice(i)]);
-    setFocus({ block: i });
+    setCurrent(i);
     if (b.type !== "image") setPendingFocus({ key: `${i}-${focusLang}`, atEnd: false });
   };
-  const removeAt = (i: number) => {
+  const removeAt = async (i: number) => {
+    const b = body[i];
     const next = body.filter((_, j) => j !== i);
     setBody(next.length ? next : [{ type: "p", en: "", ar: "" }]);
-    setFocus(null);
+    setCurrent(null);
+    // A removed photo is deleted too, unless it is still used elsewhere.
+    if (b.type === "image" && !next.some((x) => x.type === "image" && x.media_id === b.media_id)) {
+      if (b.media_id.startsWith(PENDING)) {
+        await deletePending(b.media_id.slice(PENDING.length)).catch(() => {});
+        await loadPending();
+      } else {
+        const m = media.find((x) => x.id === b.media_id);
+        if (m && row.cover_media_id !== m.id) {
+          await deleteMedia(m).catch(() => {});
+          setMediaList((prev) => prev.filter((x) => x.id !== m.id));
+        }
+      }
+    }
   };
   const move = (i: number, d: number) => {
     const j = i + d;
@@ -128,10 +216,9 @@ export default function ArticleDocument({ row, update, media }: Props) {
     const next = [...body];
     [next[i], next[j]] = [next[j], next[i]];
     setBody(next);
-    setFocus({ block: j });
+    setCurrent(j);
   };
 
-  const current = focus && "block" in focus ? focus.block : null;
   const currentBlock = current !== null ? body[current] : null;
   const insertIndex = current !== null ? current + 1 : body.length;
 
@@ -147,10 +234,54 @@ export default function ArticleDocument({ row, update, media }: Props) {
     }
     if (e.key === "Backspace" && !b.en && !b.ar && body.length > 1) {
       e.preventDefault();
-      removeAt(i);
+      void removeAt(i);
       if (i > 0) setPendingFocus({ key: `${i - 1}-${l}`, atEnd: true });
     }
   };
+
+  /* ---------- Photos and videos ---------- */
+  const pickFiles = (index: number, replace = false) => {
+    insertTarget.current = { index, replace };
+    fileInput.current?.click();
+  };
+
+  async function onFiles(files: FileList | null) {
+    if (!files?.length) return;
+    setError(null);
+    const { index, replace } = insertTarget.current;
+    const ids: string[] = [];
+    for (const f of [...files].filter((x) => x.type.startsWith("image/") || x.type.startsWith("video/"))) {
+      if (f.type.startsWith("video/") && f.size > MAX_UPLOAD_BYTES) {
+        setError(`${f.name} is larger than 50 MB. Compress the video or use a shorter clip.`);
+        continue;
+      }
+      setBusy(`Uploading ${f.name}…`);
+      try {
+        if (!navigator.onLine) throw new Error("offline");
+        const m = await uploadMedia(f, { table: "articles", id: row.id });
+        setMediaList((prev) => [...prev, m]);
+        ids.push(m.id);
+        if (!latest.current.row.cover_media_id && m.file_type === "photo") latest.current.update({ cover_media_id: m.id });
+      } catch (e) {
+        if (!isNetworkError(e)) {
+          setError(`${f.name}: ${(e as Error).message}`);
+          continue;
+        }
+        // Offline: keep the file on this computer; it uploads when the connection returns.
+        const key = await addPending({ table: "articles", ownerId: row.id, fileType: f.type.startsWith("video/") ? "video" : "photo", name: f.name, type: f.type, blob: f });
+        ids.push(PENDING + key);
+      }
+    }
+    setBusy(null);
+    await loadPending();
+    if (!ids.length) return;
+    const now = bodyNow();
+    const blocks: Block[] = ids.map((media_id) => ({ type: "image", media_id }));
+    const next = replace ? [...now.slice(0, index), ...blocks, ...now.slice(index + 1)] : [...now.slice(0, index), ...blocks, ...now.slice(index)];
+    latest.current.update({ body: next });
+    setCurrent(index);
+    if (fileInput.current) fileInput.current.value = "";
+  }
 
   const header = (field: "title" | "author" | "excerpt", className: string) => (
     <div className="grid lg:grid-cols-2 lg:gap-x-6">
@@ -163,7 +294,7 @@ export default function ArticleDocument({ row, update, media }: Props) {
             placeholder={placeholders[field][l]}
             className={className}
             onFocus={() => {
-              setFocus({ field });
+              setCurrent(null);
               setLang(l);
             }}
           />
@@ -201,25 +332,26 @@ export default function ArticleDocument({ row, update, media }: Props) {
         <button type="button" className={toolBtn} onClick={() => insertAt(insertIndex, { type: "h2", en: "", ar: "" })}>
           + Heading
         </button>
-        <button type="button" className={toolBtn} onClick={() => insertAt(insertIndex, { type: "image", media_id: visuals[0]?.id ?? "" })}>
+        <button type="button" className={cn(toolBtn, "font-medium text-ink")} onClick={() => pickFiles(insertIndex)} disabled={Boolean(busy)}>
           + Photo / video
         </button>
         <span className="mx-1 h-5 w-px bg-line" />
-        <button type="button" className={toolBtn} disabled={current === null || current === 0} onClick={() => current !== null && move(current, -1)} aria-label="Move block up">
+        <button type="button" className={toolBtn} disabled={current === null || current === 0} onClick={() => current !== null && move(current, -1)} aria-label="Move up">
           ↑
         </button>
-        <button type="button" className={toolBtn} disabled={current === null || current === body.length - 1} onClick={() => current !== null && move(current, 1)} aria-label="Move block down">
+        <button type="button" className={toolBtn} disabled={current === null || current === body.length - 1} onClick={() => current !== null && move(current, 1)} aria-label="Move down">
           ↓
         </button>
-        <button type="button" className={cn(toolBtn, "text-rust")} disabled={current === null} onClick={() => current !== null && removeAt(current)}>
-          Delete block
+        <button type="button" className={cn(toolBtn, "text-rust")} disabled={current === null} onClick={() => current !== null && void removeAt(current)}>
+          Delete
         </button>
-        <span className="ms-auto hidden text-xs text-faint xl:block">Enter = new paragraph · Shift+Enter = new line</span>
+        <span className="ms-auto hidden text-xs text-faint 2xl:block">Enter = new paragraph · Shift+Enter = new line</span>
+        <input ref={fileInput} type="file" accept="image/*,video/mp4,video/webm,video/quicktime" multiple hidden onChange={(e) => void onFiles(e.target.files)} />
       </div>
+      {(busy || error) && <p className={cn("mt-2 text-sm", error ? "text-rust" : "text-muted")}>{error ?? busy}</p>}
 
       {/* Canvas with the two pages */}
-      <div className="doc-canvas -mx-4 mt-3 px-3 py-5 sm:-mx-5 sm:px-6 sm:py-8">
-        {/* Phones and tablets: one page at a time */}
+      <div className="doc-canvas mt-3 px-3 py-5 sm:px-6 sm:py-8">
         <div className="mb-3 flex justify-end lg:hidden">
           <div className="flex border border-line-strong bg-paper">
             {(["en", "ar"] as const).map((l) => (
@@ -232,7 +364,6 @@ export default function ArticleDocument({ row, update, media }: Props) {
 
         <div className="spread" data-lang={lang} dir="ltr">
           <div className="doc-pages mx-auto max-w-[1180px] pb-14 pt-10 sm:pb-16 sm:pt-14 lg:min-h-[52rem]">
-            {/* Page labels, outside the text */}
             <div className="grid pb-6 lg:grid-cols-2 lg:gap-x-6" aria-hidden>
               <p className={cn("page-en text-[0.6875rem] font-semibold uppercase tracking-[0.16em] text-faint", PAGE_PAD)}>English</p>
               <p className={cn("page-ar font-[family-name:var(--font-plex-ar)] text-xs text-faint", PAGE_PAD)} dir="rtl">
@@ -246,14 +377,20 @@ export default function ArticleDocument({ row, update, media }: Props) {
 
             <div className="mt-8 space-y-4">
               {body.map((b, i) => (
-                <div key={i} className={cn("relative", current === i && "outline outline-1 -outline-offset-1 outline-[#c6b791]/60")} onFocusCapture={() => setFocus({ block: i })}>
+                <div key={i} className={cn("relative", current === i && "outline outline-1 -outline-offset-1 outline-sand")} onFocusCapture={() => setCurrent(i)}>
                   {b.type === "image" ? (
-                    <ImageRow
-                      block={b}
-                      visuals={visuals}
-                      selected={current === i}
-                      onSelect={() => setFocus({ block: i })}
-                      onPick={(media_id) => setBlock(i, { type: "image", media_id })}
+                    <MediaRowView
+                      id={b.media_id}
+                      media={media.find((m) => m.id === b.media_id)}
+                      pending={b.media_id.startsWith(PENDING) ? pending[b.media_id.slice(PENDING.length)] : undefined}
+                      isCover={row.cover_media_id === b.media_id}
+                      onSelect={() => setCurrent(i)}
+                      onReplace={() => pickFiles(i, true)}
+                      onMakeCover={() => update({ cover_media_id: b.media_id })}
+                      onCaption={(patch) => {
+                        setMediaList((prev) => prev.map((m) => (m.id === b.media_id ? { ...m, ...patch } : m)));
+                      }}
+                      onSaveCaption={(patch) => void updateMedia(b.media_id, patch).catch((e) => setError((e as Error).message))}
                     />
                   ) : (
                     <div className="grid lg:grid-cols-2 lg:gap-x-6">
@@ -287,53 +424,83 @@ export default function ArticleDocument({ row, update, media }: Props) {
   );
 }
 
-/** A photo or video placed in the text: chosen once, shown on both pages. */
-function ImageRow({ block, visuals, selected, onSelect, onPick }: { block: { type: "image"; media_id: string }; visuals: MediaRow[]; selected: boolean; onSelect: () => void; onPick: (id: string) => void }) {
-  const m = visuals.find((v) => v.id === block.media_id);
-  const preview = (l: Lang) => (
-    <div key={l} className={cn(`page-${l} min-w-0`, PAGE_PAD)}>
-      {m ? (
-        <button type="button" onClick={onSelect} className="relative block aspect-[4/3] w-full overflow-hidden bg-paper-3" aria-label="Select this photo">
-          {m.file_type === "video" ? <video src={m.file_url} muted preload="metadata" className="size-full object-cover" /> : <Image src={m.file_url} alt="" fill sizes="540px" className="object-cover" />}
-        </button>
-      ) : (
-        <button type="button" onClick={onSelect} className="hatch grid aspect-[4/3] w-full place-items-center border border-dashed border-line-strong text-sm text-muted">
-          {l === "en" ? "Choose a photo or video below" : "اختر صورة أو فيديو أدناه"}
-        </button>
-      )}
-      {m && (m[l === "en" ? "caption_en" : "caption_ar"] || m.credit) && (
-        <p className="mt-2 text-[0.8125rem] text-muted" dir={l === "ar" ? "rtl" : "ltr"}>
-          {m[l === "en" ? "caption_en" : "caption_ar"]}
-        </p>
-      )}
-    </div>
-  );
+/** A photo or video in the text: one file, shown on both pages, with a caption typed under each page's copy. */
+function MediaRowView({
+  id,
+  media,
+  pending,
+  isCover,
+  onSelect,
+  onReplace,
+  onMakeCover,
+  onCaption,
+  onSaveCaption,
+}: {
+  id: string;
+  media?: MediaRow;
+  pending?: { url: string; type: string };
+  isCover: boolean;
+  onSelect: () => void;
+  onReplace: () => void;
+  onMakeCover: () => void;
+  onCaption: (patch: Partial<MediaRow>) => void;
+  onSaveCaption: (patch: Partial<MediaRow>) => void;
+}) {
+  const url = media?.file_url ?? pending?.url;
+  const isVideo = media ? media.file_type === "video" : pending?.type.startsWith("video/");
 
-  return (
-    <div>
-      <div className="grid lg:grid-cols-2 lg:gap-x-6">{(["en", "ar"] as const).map(preview)}</div>
-      {(selected || !m) && (
-        <div className={cn("mt-3", PAGE_PAD)}>
-          {visuals.length === 0 ? (
-            <p className="text-sm text-muted">Upload photos or videos in the “Photos & videos” section below, then choose one here.</p>
+  const page = (l: Lang) => {
+    const field = l === "en" ? "caption_en" : "caption_ar";
+    return (
+      <div key={l} className={cn(`page-${l} min-w-0`, PAGE_PAD)}>
+        <button type="button" onClick={onSelect} className="relative block aspect-[4/3] w-full overflow-hidden bg-paper-3" aria-label="Select">
+          {url ? (
+            isVideo ? (
+              <video src={url} muted controls={l === "en"} preload="metadata" className="size-full object-cover" />
+            ) : media ? (
+              <Image src={url} alt="" fill sizes="540px" className="object-cover" />
+            ) : (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={url} alt="" className="size-full object-cover" />
+            )
           ) : (
-            <div className="flex gap-2 overflow-x-auto pb-1">
-              {visuals.map((v) => (
-                <button
-                  key={v.id}
-                  type="button"
-                  onClick={() => onPick(v.id)}
-                  className={cn("relative h-16 w-24 shrink-0 border-2 bg-paper-3", v.id === block.media_id ? "border-ink" : "border-transparent opacity-70 hover:opacity-100")}
-                  aria-pressed={v.id === block.media_id}
-                >
-                  {v.file_type === "video" ? <video src={v.file_url} muted preload="metadata" className="size-full object-cover" /> : <Image src={v.file_url} alt="" fill sizes="96px" className="object-cover" />}
-                </button>
-              ))}
-            </div>
+            <span className="hatch grid size-full place-items-center text-sm text-muted">{id ? "…" : ""}</span>
           )}
-          <p className="mt-1 text-xs text-faint">Uploaded once, shown on both the English and Arabic pages. Captions are edited with the photo below.</p>
-        </div>
-      )}
-    </div>
-  );
+          {pending && <span className="absolute inset-x-0 bottom-0 bg-[#c48a2c]/90 px-2 py-1 text-xs text-paper">Saved on this computer — uploads when online</span>}
+          {isCover && <span className="absolute start-2 top-2 bg-ink px-1.5 py-0.5 text-[0.625rem] font-semibold uppercase tracking-wider text-paper">Cover</span>}
+        </button>
+        {media && (
+          <input
+            value={media[field]}
+            onChange={(e) => onCaption({ [field]: e.target.value })}
+            onBlur={(e) => onSaveCaption({ [field]: e.target.value })}
+            placeholder={l === "en" ? "Caption (optional)" : "التعليق (اختياري)"}
+            dir={l === "ar" ? "rtl" : "ltr"}
+            className={cn("mt-2 h-8 w-full border-0 border-b border-dashed border-line-strong bg-transparent text-[0.8125rem] text-muted outline-none focus:border-solid focus:border-ink", l === "ar" && "font-[family-name:var(--font-plex-ar)]")}
+          />
+        )}
+        {media && l === "en" && (
+          <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+            <input
+              value={media.credit}
+              onChange={(e) => onCaption({ credit: e.target.value })}
+              onBlur={(e) => onSaveCaption({ credit: e.target.value })}
+              placeholder="Credit (optional)"
+              className="h-7 min-w-0 flex-1 border-0 border-b border-dashed border-line-strong bg-transparent text-faint outline-none focus:border-ink"
+            />
+            <button type="button" onClick={onReplace} className="text-muted underline hover:text-ink">
+              Replace
+            </button>
+            {!isCover && !isVideo && (
+              <button type="button" onClick={onMakeCover} className="text-muted underline hover:text-ink">
+                Use as cover
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  return <div className="grid lg:grid-cols-2 lg:gap-x-6">{(["en", "ar"] as const).map(page)}</div>;
 }

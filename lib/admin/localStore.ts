@@ -74,7 +74,12 @@ export const putDraft = (d: LocalDraft) => run<IDBValidKey>("drafts", "readwrite
 export const deleteDraft = (table: ContentTable, id: string) => run<undefined>("drafts", "readwrite", (s) => s.delete(draftKey(table, id)));
 export const allDrafts = () => run<LocalDraft[]>("drafts", "readonly", (s) => s.getAll());
 
-export const addPending = (p: Omit<PendingFile, "key" | "addedAt">) => run<IDBValidKey>("pending", "readwrite", (s) => s.put({ ...p, key: crypto.randomUUID(), addedAt: Date.now() }));
+/** Keep a file on this computer until it can be uploaded. Returns its key. */
+export async function addPending(p: Omit<PendingFile, "key" | "addedAt"> & { key?: string }) {
+  const key = p.key ?? crypto.randomUUID();
+  await run<IDBValidKey>("pending", "readwrite", (s) => s.put({ ...p, key, addedAt: Date.now() }));
+  return key;
+}
 export const listPending = (table: ContentTable, ownerId: string) => run<PendingFile[]>("pending", "readonly", (s) => s.index("owner").getAll([table, ownerId]));
 export const allPending = () => run<PendingFile[]>("pending", "readonly", (s) => s.getAll());
 export const deletePending = (key: string) => run<undefined>("pending", "readwrite", (s) => s.delete(key));

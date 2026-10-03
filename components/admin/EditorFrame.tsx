@@ -26,7 +26,8 @@ function checklist(table: ContentTable, row: Record<string, unknown>, hasGeometr
 }
 
 /** Shared chrome for every editor: Save draft / Publish (with confirmation), sync state, notices. */
-export default function EditorFrame<T extends ContentTable>({ table, editor, children }: { table: T; editor: RecordEditor<T>; children: React.ReactNode }) {
+export default function EditorFrame<T extends ContentTable>({ table, editor, children, wide }: { table: T; editor: RecordEditor<T>; children: React.ReactNode; wide?: boolean }) {
+  const width = wide ? "max-w-[1640px]" : "max-w-6xl";
   const router = useRouter();
   const [confirm, setConfirm] = useState<Confirm>(null);
   const [previewOpen, setPreviewOpen] = useState(false);
@@ -130,9 +131,9 @@ export default function EditorFrame<T extends ContentTable>({ table, editor, chi
         )}
         {error && <p className="border-s-2 border-rust bg-paper px-4 py-3 text-sm text-rust">{error}</p>}
 
-        <div className="mx-auto max-w-6xl space-y-6">{children}</div>
+        <div className={cn("mx-auto space-y-6", width)}>{children}</div>
 
-        <div className="mx-auto max-w-6xl border-t border-line pt-6">
+        <div className={cn("mx-auto border-t border-line pt-6", width)}>
           <button onClick={() => setConfirm("delete")} className="text-sm text-rust hover:underline">
             Delete this {labels.one.toLowerCase()}
           </button>

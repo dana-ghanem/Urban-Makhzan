@@ -87,7 +87,8 @@ export default function ArticleView({ locale, article, bodyMedia, gallery, relat
               />
               <Row value={article.excerpt} className="mt-5" render={(text) => <p className="text-lg leading-relaxed text-muted">{text}</p>} />
 
-              {article.cover && <FigureRow media={article.cover} className="mt-10" preload />}
+              {/* The cover, unless it is already placed in the text */}
+              {article.cover && !article.body.some((b) => b.type === "image" && b.media_id === article.cover!.id) && <FigureRow media={article.cover} className="mt-10" preload />}
 
               <div className="mt-8 space-y-5">
                 {article.body.map((block, i) => (
