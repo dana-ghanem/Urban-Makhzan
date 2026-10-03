@@ -1,13 +1,13 @@
-import { IBM_Plex_Sans_Arabic, Instrument_Sans, Readex_Pro } from "next/font/google";
+import localFont from "next/font/local";
 
 /**
- * Type system: one clean, modern sans-serif per language.
- *  - Instrument Sans: English, headlines and text
- *  - Readex Pro: Arabic, headlines and text
- *  - IBM Plex Sans Arabic: Arabic fallback in the admin's form fields
+ * Type system: one clean, modern sans-serif per language, served from this
+ * project (lib/font-files), so pages never depend on Google Fonts being reachable.
+ *  - Instrument Sans: English
+ *  - Readex Pro: Arabic (its Latin file covers Latin text inside Arabic pages)
  */
-export const instrument = Instrument_Sans({ subsets: ["latin"], variable: "--font-instrument", display: "swap" });
-export const readex = Readex_Pro({ subsets: ["arabic", "latin"], variable: "--font-readex", display: "swap" });
-export const plexArabic = IBM_Plex_Sans_Arabic({ subsets: ["arabic"], variable: "--font-plex-ar", weight: ["400", "500", "600"], display: "swap" });
+const instrument = localFont({ src: "./font-files/instrument-sans-latin.woff2", weight: "400 700", variable: "--font-instrument", display: "swap" });
+const readexArabic = localFont({ src: "./font-files/readex-pro-arabic.woff2", weight: "160 700", variable: "--font-readex-ar", display: "swap" });
+const readexLatin = localFont({ src: "./font-files/readex-pro-latin.woff2", weight: "160 700", variable: "--font-readex-latin", display: "swap" });
 
-export const fontVariables = `${instrument.variable} ${readex.variable} ${plexArabic.variable}`;
+export const fontVariables = `${instrument.variable} ${readexArabic.variable} ${readexLatin.variable}`;

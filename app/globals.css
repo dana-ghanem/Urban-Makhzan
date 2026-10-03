@@ -36,6 +36,9 @@
 
 :root {
   --header-h: 68px;
+  /* Arabic: Readex Pro (Arabic letters first, then its Latin letters) */
+  --font-readex: var(--font-readex-ar), var(--font-readex-latin);
+  --font-plex-ar: var(--font-readex);
 }
 
 [dir="rtl"] {
