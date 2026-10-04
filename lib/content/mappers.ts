@@ -57,6 +57,7 @@ export function toArticle(r: ArticleRow, idx: MediaIndex): Article {
     cover: media(idx, r.cover_media_id),
     body: Array.isArray(r.body) ? r.body : [],
     location: geometry(r.map_location),
+    keywords: Array.isArray(r.keywords) ? r.keywords : [],
     published_at: r.published_at,
     status: r.status,
     updated_at: r.updated_at,
@@ -78,6 +79,7 @@ export function toPublication(r: PublicationRow, idx: MediaIndex): Publication {
     tone: (["ink", "olive", "rust", "sand"].includes(r.tone) ? r.tone : "ink") as Publication["tone"],
     pdf: media(idx, r.pdf_file_id),
     location: geometry(r.map_location),
+    keywords: Array.isArray(r.keywords) ? r.keywords : [],
     published_at: r.published_at,
     status: r.status,
     updated_at: r.updated_at,
@@ -98,6 +100,7 @@ export function toProject(r: ProjectRow, idx: MediaIndex): Project {
     team: (Array.isArray(r.team) ? r.team : []).map((m) => ({ name: { en: m.name_en ?? "", ar: m.name_ar ?? "" }, role: { en: m.role_en ?? "", ar: m.role_ar ?? "" } })),
     cover: media(idx, r.cover_media_id),
     location: geometry(r.map_location),
+    keywords: Array.isArray(r.keywords) ? r.keywords : [],
     status: r.status,
     updated_at: r.updated_at,
   };

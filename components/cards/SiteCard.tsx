@@ -47,7 +47,7 @@ export default function SiteCard({ site, locale, className, size = "md" }: { sit
         sizes={size === "lg" ? "(min-width: 1024px) 60vw, 100vw" : "(min-width: 1024px) 25vw, (min-width: 640px) 45vw, 85vw"}
         className="img-zoom"
       />
-      <h3 className={cn("mt-4 font-medium leading-snug tracking-tight", size === "lg" ? "text-[1.6rem] sm:text-[2rem]" : "text-[1.125rem]")}>
+      <h3 className={cn("display mt-4", size === "lg" ? "text-[1.6rem] sm:text-[2rem]" : "text-[1.375rem]")}>
         <Link href={href} className="link-underline after:absolute after:inset-0">
           {tr(site.name, locale)}
         </Link>

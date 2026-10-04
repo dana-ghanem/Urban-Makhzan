@@ -8,6 +8,7 @@ import { DateField, PdfField, SlugField } from "../formParts";
 import MediaManager from "../MediaManager";
 import RelatedPicker from "../RelatedPicker";
 import MapTagField from "../MapTagField";
+import KeywordsField from "../KeywordsField";
 
 export default function PublicationForm({ id }: { id: string }) {
   const editor = useRecordEditor("publications", id);
@@ -50,6 +51,10 @@ export default function PublicationForm({ id }: { id: string }) {
               ]}
             />
             <MediaManager table="publications" ownerId={r.id} coverId={r.cover_media_id} onCoverChange={(cover_media_id) => update({ cover_media_id })} />
+          </Panel>
+
+          <Panel title="Keywords" description="Articles, publications and projects sharing keywords are shown to visitors as related.">
+            <KeywordsField value={r.keywords ?? []} onChange={(keywords) => update({ keywords })} />
           </Panel>
 
           <Panel title="Tag on the map" description="Optional. Visitors tapping the tag on the map open this page, and the page gets a “View on map” button.">

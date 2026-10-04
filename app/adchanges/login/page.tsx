@@ -8,6 +8,7 @@ import { currentAdmin } from "@/lib/admin/api";
 import { getBrowserClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import SetupNotice from "@/components/admin/SetupNotice";
+import LineArt from "@/components/ui/LineArt";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -63,20 +64,32 @@ export default function LoginPage() {
 
   return (
     <div className="grid min-h-dvh lg:grid-cols-2">
-      <div className="relative hidden flex-col justify-between bg-ink p-12 text-paper lg:flex">
-        <Image src="/brand/logo-light.png" alt="Urban Makhzan" width={784} height={332} className="h-12 w-auto self-start" />
-        <div>
-          <p className="display max-w-md text-5xl">The archive starts here.</p>
-          <p className="mt-5 max-w-sm text-paper/65">Add places, articles, publications and projects. Everything you publish appears on the website in English and Arabic.</p>
+      <div className="relative hidden flex-col justify-between overflow-hidden bg-ink p-12 text-paper lg:flex">
+        <LineArt className="pointer-events-none absolute -bottom-10 -end-16 h-[70%] w-auto text-paper/[0.07]" />
+        <div className="relative">
+          <Image src="/brand/logo-light.png" alt="Urban Makhzan" width={784} height={332} className="h-12 w-auto" />
+          <p className="eyebrow mt-6 !text-[0.625rem] text-paper/45">Write · Publish · Connect</p>
         </div>
-        <p className="eyebrow text-paper/40">People · Places · Heritage · Future</p>
+        <div className="relative">
+          <p className="display max-w-md text-5xl">
+            The archive <em>starts here.</em>
+          </p>
+          <span className="accent-rule mt-6" />
+          <p className="mt-6 max-w-sm text-paper/65">Add places, articles, publications and projects. Everything you publish appears on the website in English and Arabic.</p>
+        </div>
+        <p className="eyebrow relative flex items-center gap-2.5 text-paper/40">
+          <span className="size-1.5 rounded-full bg-red" aria-hidden />
+          People · Places · Heritage · Future
+        </p>
       </div>
 
       <div className="flex flex-col justify-center px-5 py-12 sm:px-12">
         <div className="mx-auto w-full max-w-sm">
           <Image src="/brand/logo-dark.png" alt="Urban Makhzan" width={784} height={332} className="mb-10 h-10 w-auto lg:hidden" />
-          <h1 className="display text-4xl">Sign in</h1>
-          <p className="mt-2 text-sm text-muted">Urban Makhzan content administration</p>
+          <p className="eyebrow text-muted">Welcome back,</p>
+          <h1 className="display mt-3 text-4xl">Sign in</h1>
+          <span className="accent-rule mt-4" />
+          <p className="mt-4 text-sm text-muted">Urban Makhzan content administration</p>
 
           {!isSupabaseConfigured ? (
             <SetupNotice className="mt-8" />
@@ -84,11 +97,11 @@ export default function LoginPage() {
             <form onSubmit={submit} className="mt-8 space-y-5">
               <label className="block">
                 <span className="eyebrow mb-2 block text-faint">Username</span>
-                <input type="text" required autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} value={username} onChange={(e) => setUsername(e.target.value)} className="input bg-paper" />
+                <input type="text" required autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} value={username} onChange={(e) => setUsername(e.target.value)} className="input rounded-md bg-card" />
               </label>
               <label className="block">
                 <span className="eyebrow mb-2 block text-faint">Password</span>
-                <input type="password" required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} className="input bg-paper" />
+                <input type="password" required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} className="input rounded-md bg-card" />
               </label>
               {error && <p className="border-s-2 border-rust bg-paper px-3 py-2 text-sm text-rust">{error}</p>}
               <button disabled={busy} className="btn btn-dark w-full justify-center disabled:opacity-60">

@@ -41,13 +41,14 @@ export default function Messages() {
   const visible = (items ?? []).filter((m) => showHandled || !m.handled);
 
   return (
-    <section className="border border-line bg-paper">
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-3">
+    <section className="card overflow-hidden">
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b hairline px-5 py-4 sm:px-6">
         <div>
-          <h2 className="text-sm font-semibold">
-            Messages {newCount > 0 && <span className="ms-1 rounded-full bg-ink px-2 py-0.5 text-xs text-paper">{newCount} new</span>}
+          <h2 className="eyebrow flex items-center gap-2.5 text-ink">
+            <span className="size-1.5 rounded-full bg-red" aria-hidden />
+            Messages {newCount > 0 && <span className="rounded-full bg-red px-2 py-0.5 text-[0.625rem] tracking-wider text-paper">{newCount} new</span>}
           </h2>
-          <p className="text-xs text-muted">Sent from “Write to us” on the website</p>
+          <p className="mt-1 text-xs text-muted">Sent from “Write to us” on the website</p>
         </div>
         <label className="flex items-center gap-2 text-xs text-muted">
           <input type="checkbox" checked={showHandled} onChange={(e) => setShowHandled(e.target.checked)} />
@@ -56,20 +57,20 @@ export default function Messages() {
       </header>
 
       {error ? (
-        <p className="px-5 py-5 text-sm text-muted">
+        <p className="px-6 py-5 text-sm text-muted">
           {/contact_messages|schema cache|does not exist/i.test(error) ? "The inbox is not set up yet: run supabase/upgrade-messages.sql once in Supabase → SQL Editor." : `Could not load messages (${error}).`}
         </p>
       ) : !items ? (
-        <p className="px-5 py-5 text-sm text-muted">Loading…</p>
+        <p className="px-6 py-5 text-sm text-muted">Loading…</p>
       ) : visible.length === 0 ? (
-        <p className="px-5 py-5 text-sm text-muted">{items.length ? "No new messages." : "No messages yet."}</p>
+        <p className="px-6 py-5 text-sm text-muted">{items.length ? "No new messages." : "No messages yet."}</p>
       ) : (
         <ul className="divide-y divide-line">
           {visible.map((m) => (
-            <li key={m.id} className={cn("px-5 py-4", m.handled && "opacity-60")}>
+            <li key={m.id} className={cn("px-5 py-4 sm:px-6", m.handled && "opacity-60")}>
               <button type="button" onClick={() => setOpenId(openId === m.id ? null : m.id)} className="flex w-full flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-start">
                 <span className="min-w-0">
-                  <span className="font-medium">{m.name}</span>
+                  <span className="font-serif text-[1.0625rem]">{m.name}</span>
                   <span className="ms-2 text-sm text-muted">{m.subject}</span>
                 </span>
                 <span className="text-xs text-faint">{new Date(m.created_at).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}</span>
@@ -87,7 +88,7 @@ export default function Messages() {
                 <button type="button" onClick={() => update(m, !m.handled)} className="underline underline-offset-4 hover:no-underline">
                   {m.handled ? "Mark as new" : "Mark as answered"}
                 </button>
-                <button type="button" onClick={() => remove(m)} className="text-rust underline underline-offset-4 hover:no-underline">
+                <button type="button" onClick={() => remove(m)} className="text-red underline underline-offset-4 hover:no-underline">
                   Delete
                 </button>
               </div>

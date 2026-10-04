@@ -12,6 +12,7 @@ import { DateField, SlugField } from "../formParts";
 import ArticleDocument from "../ArticleDocument";
 import RelatedPicker from "../RelatedPicker";
 import MapTagField from "../MapTagField";
+import KeywordsField from "../KeywordsField";
 
 /** A small titled box in the settings column. */
 function Side({ title, children }: { title: string; children: React.ReactNode }) {
@@ -45,6 +46,10 @@ export default function ArticleForm({ id }: { id: string }) {
               <SlugField value={r.slug} onChange={(v) => update({ slug: v })} path="articles" onTouch={() => editor.setSlugTouched(true)} />
               <Select label="Category" value={r.category} onChange={(v) => update({ category: v })} options={Object.entries(en.labels.category) as [string, string][]} />
               <DateField label="Publication date" value={r.published_at} onChange={(published_at) => update({ published_at })} />
+            </Side>
+
+            <Side title="Keywords">
+              <KeywordsField value={r.keywords ?? []} onChange={(keywords) => update({ keywords })} hint="Tip: select a word or phrase in the text and press “# Mark as keyword”. Articles, publications and projects sharing keywords are shown as related." />
             </Side>
 
             <Side title="Cover photo">

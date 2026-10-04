@@ -18,16 +18,17 @@ export default async function ArticlesPage({ params, searchParams }: PageProps<"
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const t = getDictionary(locale);
-  const { category } = await searchParams;
+  const { category, keyword } = await searchParams;
   const all = await getArticles();
   const categories = [...new Set(all.map((a) => a.category))];
   const active = typeof category === "string" && categories.includes(category as never) ? category : null;
-  const articles = active ? all.filter((a) => a.category === active) : all;
+  const kw = typeof keyword === "string" && keyword.trim() ? keyword.trim().toLowerCase() : null;
+  const articles = all.filter((a) => (!active || a.category === active) && (!kw || a.keywords.includes(kw)));
   const [lead, ...rest] = articles;
 
   return (
     <>
-      <PageHeader title={t.articles.title} intro={t.articles.intro} alt={{ text: getDictionary(locale === "en" ? "ar" : "en").articles.title, lang: locale === "en" ? "ar" : "en" }} count={all.length} countLabel={t.home.entries} />
+      <PageHeader title={t.articles.title} intro={t.articles.intro} alt={{ text: getDictionary(locale === "en" ? "ar" : "en").articles.title, lang: locale === "en" ? "ar" : "en" }} count={all.length} countLabel={t.home.entries} kicker={t.pillars[1].question} />
       <div className="container-um pb-20 pt-10 sm:pb-28 sm:pt-14">
         {categories.length > 1 && (
           <nav className="no-scrollbar -mx-4 mb-10 flex gap-2 overflow-x-auto border-y hairline px-4 py-3 sm:mx-0 sm:px-0">
@@ -42,6 +43,16 @@ export default async function ArticlesPage({ params, searchParams }: PageProps<"
               </Link>
             ))}
           </nav>
+        )}
+
+        {kw && (
+          <div className="mb-10 flex flex-wrap items-center gap-3">
+            <span className="eyebrow text-muted">{t.common.keyword}</span>
+            <span className="chip border-ink bg-ink text-paper"># {kw}</span>
+            <Link href={`/${locale}/articles`} className="link-underline text-sm text-muted hover:text-ink" scroll={false}>
+              {t.common.clearFilters}
+            </Link>
+          </div>
         )}
 
         {!lead ? (

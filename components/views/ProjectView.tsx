@@ -30,7 +30,8 @@ export default function ProjectView({ locale, project, media, related, mapSites 
           <ArrowIcon size={14} className="arrow rotate-180" /> {t.projects.title}
         </Link>
         <h1 className="display mt-6 max-w-4xl text-[2.6rem] sm:text-6xl lg:text-7xl">{tr(project.title, locale)}</h1>
-        <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-muted">
+        <span className="accent-rule mt-6" />
+        <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-muted">
           {tr(project.location_text, locale) && (
             <span className="inline-flex items-center gap-1.5">
               <PinIcon size={16} /> {tr(project.location_text, locale)}
@@ -60,7 +61,7 @@ export default function ProjectView({ locale, project, media, related, mapSites 
 
       <div className="container-um grid gap-12 py-12 sm:py-16 lg:grid-cols-12 lg:gap-14">
         <div className="min-w-0 space-y-12 lg:col-span-8">
-          {has(project.summary) && <p className="font-serif text-2xl leading-snug text-ink-2 sm:text-[1.75rem]">{tr(project.summary, locale)}</p>}
+          {has(project.summary) && <p className="quote text-2xl text-ink-2 sm:text-[1.75rem]">{tr(project.summary, locale)}</p>}
           {has(project.context) && (
             <section>
               <h2 className="eyebrow border-b hairline pb-3 text-muted">{t.projects.context}</h2>
@@ -104,7 +105,7 @@ export default function ProjectView({ locale, project, media, related, mapSites 
           {mapSites.length > 0 && (
             <section>
               <h2 className="eyebrow border-b hairline pb-3 text-muted">{t.common.location}</h2>
-              <div className="relative mt-4 h-64 border hairline">
+              <div className="relative mt-4 h-64 overflow-hidden rounded-md border hairline">
                 <MapPreview locale={locale} sites={mapSites} focusId={mapSites.length === 1 ? mapSites[0].id : undefined} />
               </div>
               <MapModalButton locale={locale} label={t.common.viewOnMap} title={mapSites[0].name} closeLabel={t.nav.close} fullMapLabel={t.common.fullMap} site={mapSites[0]} className="mt-3 w-full justify-center" />
@@ -113,13 +114,7 @@ export default function ProjectView({ locale, project, media, related, mapSites 
         </aside>
       </div>
 
-      {related.sites.length + related.publications.length + related.articles.length > 0 && (
-        <section className="bg-paper-2">
-          <div className="container-um py-14">
-            <RelatedContent locale={locale} related={related} show={["sites", "publications", "articles"]} />
-          </div>
-        </section>
-      )}
+      <RelatedContent locale={locale} related={related} show={["projects", "articles", "publications", "sites"]} />
     </article>
   );
 }

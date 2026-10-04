@@ -378,7 +378,7 @@ export default function MapExplorer({ locale, t, sites, tags = [], initialSlug, 
                         {s.um_id}
                       </span>
                     </Link>
-                    <p className="eyebrow mt-3 text-olive">{t.labels.type[s.type]}</p>
+                    <p className="eyebrow mt-3 text-red">{t.labels.type[s.type]}</p>
                     <h2 className="display mt-1.5 text-xl">
                       <Link href={`/${locale}/sites/${s.slug}`} className="link-underline">
                         {s.name}
@@ -388,7 +388,7 @@ export default function MapExplorer({ locale, t, sites, tags = [], initialSlug, 
                       {s.locality} · <ConditionDot condition={s.condition} /> {t.labels.condition[s.condition]}
                     </p>
                     <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-muted">{s.summary}</p>
-                    <button onClick={() => select(s.id)} className="eyebrow mt-3 inline-flex items-center gap-1.5 self-start text-ink hover:text-olive">
+                    <button onClick={() => select(s.id)} className="eyebrow mt-3 inline-flex items-center gap-1.5 self-start text-ink hover:text-red">
                       <MapIcon size={14} /> {t.common.viewOnMap}
                     </button>
                   </li>
@@ -528,7 +528,7 @@ function TagInfoCard({ tag, locale, t, desktop, onClose }: { tag: MapTag; locale
         {!desktop && <div className="relative size-20 shrink-0 overflow-hidden bg-paper-3">{image("80px")}</div>}
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-2">
-            <p className="eyebrow text-olive">{t.map.tagKind[tag.kind]}</p>
+            <p className="eyebrow text-red">{t.map.tagKind[tag.kind]}</p>
             <button onClick={onClose} className="-me-2 -mt-2 grid size-9 shrink-0 place-items-center text-muted hover:text-ink" aria-label={t.nav.close}>
               <CloseIcon size={16} />
             </button>

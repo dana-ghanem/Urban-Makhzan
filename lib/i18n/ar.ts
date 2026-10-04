@@ -39,6 +39,8 @@ const ar: Dictionary = {
     minRead: "دقائق قراءة",
     by: "بقلم",
     related: "ذو صلة",
+    keywords: "كلمات مفتاحية",
+    keyword: "كلمة مفتاحية",
     relatedSites: "مواقع ذات صلة",
     relatedArticles: "مقالات ذات صلة",
     relatedPublications: "منشورات ذات صلة",

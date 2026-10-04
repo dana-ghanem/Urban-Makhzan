@@ -61,12 +61,14 @@ export default function SiteView({ locale, site, media, related, nearby, mapSite
         <Link href={`/${locale}/map?site=${site.slug}`} className="eyebrow group inline-flex items-center gap-2 text-faint hover:text-ink">
           <ArrowIcon size={14} className="arrow rotate-180" /> {t.common.backToMap}
         </Link>
-        <p className="eyebrow mt-6 text-olive">
+        <p className="eyebrow mt-6 flex items-center gap-2.5 text-muted">
+          <span className="size-1.5 rounded-full bg-red" aria-hidden />
           {t.labels.type[site.type] ?? site.type} · <span dir="ltr">{site.um_id}</span>
         </p>
         <h1 className="display mt-3 text-[2.6rem] sm:text-6xl lg:text-7xl">{tr(site.name, locale)}</h1>
+        <span className="accent-rule mt-6" />
         {site.name[other] && site.name[other] !== site.name[locale] && (
-          <p className="mt-2 font-serif text-xl text-muted sm:text-2xl" lang={other} dir={other === "ar" ? "rtl" : "ltr"}>
+          <p className="quote mt-4 text-xl text-muted sm:text-2xl" lang={other} dir={other === "ar" ? "rtl" : "ltr"}>
             {site.name[other]}
           </p>
         )}
@@ -92,7 +94,7 @@ export default function SiteView({ locale, site, media, related, nearby, mapSite
           {/* Section tabs — scroll horizontally on small screens */}
           <nav className="no-scrollbar sticky top-[var(--header-h)] z-20 -mx-4 flex gap-1 overflow-x-auto border-b hairline bg-paper/95 px-4 backdrop-blur sm:mx-0 sm:px-0" aria-label={t.site.identity}>
             {sections.map((s) => (
-              <a key={s.id} href={`#${s.id}`} className="eyebrow shrink-0 border-b-2 border-transparent px-3 py-3.5 text-muted transition-colors first:ps-0 hover:border-ink hover:text-ink">
+              <a key={s.id} href={`#${s.id}`} className="eyebrow shrink-0 border-b-2 border-transparent px-3 py-3.5 text-muted transition-colors first:ps-0 hover:border-red hover:text-ink">
                 {s.title}
               </a>
             ))}
@@ -181,30 +183,29 @@ export default function SiteView({ locale, site, media, related, nearby, mapSite
         </aside>
       </div>
 
-      {(related.articles.length + related.publications.length + related.projects.length + related.sites.length > 0 || nearby.length > 0) && (
-        <section className="bg-paper-2">
-          <div className="container-um space-y-12 py-14 sm:py-16">
-            <RelatedContent locale={locale} related={related} />
-            {nearby.length > 0 && (
-              <div>
-                <h2 className="eyebrow border-b hairline pb-3 text-muted">{t.common.nearby}</h2>
-                <ul className="mt-2 grid gap-x-8 sm:grid-cols-2 lg:grid-cols-4">
-                  {nearby.map(({ s, d }) => (
-                    <li key={s.id}>
-                      <Link href={`/${locale}/sites/${s.slug}`} className="group flex items-center gap-3 border-b hairline py-3.5">
-                        <Photo media={s.cover} locale={locale} sizes="56px" aspect="aspect-square" className="w-14 shrink-0" />
-                        <span className="min-w-0">
-                          <span className="link-underline block truncate font-serif text-lg">{tr(s.name, locale)}</span>
-                          <span className="text-xs text-muted">
-                            {d < 1 ? "<1" : Math.round(d)} {t.common.km}
-                          </span>
-                        </span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
+      <RelatedContent locale={locale} related={related} />
+      {nearby.length > 0 && (
+        <section className="border-t hairline">
+          <div className="container-um py-14 sm:py-16">
+            <h2 className="eyebrow flex items-center gap-2.5 text-muted">
+              <span className="size-1.5 rounded-full bg-red" aria-hidden />
+              {t.common.nearby}
+            </h2>
+            <ul className="mt-4 grid gap-x-8 sm:grid-cols-2 lg:grid-cols-4">
+              {nearby.map(({ s, d }) => (
+                <li key={s.id}>
+                  <Link href={`/${locale}/sites/${s.slug}`} className="group flex items-center gap-3 border-b hairline py-3.5">
+                    <Photo media={s.cover} locale={locale} sizes="56px" aspect="aspect-square" className="w-14 shrink-0 rounded-[3px]" />
+                    <span className="min-w-0">
+                      <span className="link-underline block truncate font-serif text-lg">{tr(s.name, locale)}</span>
+                      <span className="text-xs text-muted">
+                        {d < 1 ? "<1" : Math.round(d)} {t.common.km}
+                      </span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
       )}

@@ -1,25 +1,27 @@
 @import "tailwindcss";
 
 /*
- * Urban Makhzan design system: clean, minimal, modern.
- * Warm white, near-black text, generous space and large photography.
- * Olive is the quiet accent; terracotta is kept for condition and risk.
+ * Urban Makhzan design system.
+ * Warm paper, black, and a red accent used sparingly (the dot, short rules).
+ * Playfair Display headlines, Jost labels and text; black-and-white imagery.
  */
 @theme {
-  --color-paper: #fafaf7;
-  --color-paper-2: #f2f1ec;
-  --color-paper-3: #e7e5de;
+  --color-paper: #f1ede5;
+  --color-paper-2: #e9e4da;
+  --color-paper-3: #ddd6c9;
+  --color-card: #f6f3ed;
   --color-ink: #111111;
-  --color-ink-2: #2a2a28;
-  --color-muted: #6c6b66;
-  --color-faint: #a19f98;
-  --color-line: #e6e4dd;
-  --color-line-strong: #cdcac1;
+  --color-ink-2: #2b2a28;
+  --color-muted: #6c6861;
+  --color-faint: #9d988e;
+  --color-line: #dcd5c8;
+  --color-line-strong: #c6beaf;
+  --color-red: #c8102e;
   --color-olive: #4b563a;
   --color-olive-2: #75805f;
   --color-sand: #d8c9a6;
   --color-stone: #dcd7cc;
-  --color-rust: #b4532f;
+  --color-rust: #c8102e;
   --color-clay: #ebdcc6;
 
   --color-cond-good: #4f7a55;
@@ -28,21 +30,21 @@
   --color-cond-damaged: #b0472c;
   --color-cond-destroyed: #2a2a2a;
 
-  --font-serif: var(--font-instrument), system-ui, sans-serif;
-  --font-sans: var(--font-instrument), system-ui, sans-serif;
+  --font-serif: var(--font-playfair), "Times New Roman", serif;
+  --font-sans: var(--font-jost), system-ui, sans-serif;
 
   --breakpoint-xs: 30rem;
 }
 
 :root {
-  --header-h: 68px;
-  /* Arabic: Readex Pro (Arabic letters first, then its Latin letters) */
+  --header-h: 72px;
+  /* Arabic: Readex Pro text, Noto Naskh headlines */
   --font-readex: var(--font-readex-ar), var(--font-readex-latin);
   --font-plex-ar: var(--font-readex);
 }
 
 [dir="rtl"] {
-  --font-serif: var(--font-readex), system-ui, sans-serif;
+  --font-serif: var(--font-naskh), var(--font-readex), serif;
   --font-sans: var(--font-readex), system-ui, sans-serif;
 }
 
@@ -64,12 +66,12 @@ body {
 }
 
 ::selection {
-  background: var(--color-ink);
-  color: var(--color-paper);
+  background: var(--color-red);
+  color: #fff;
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-olive);
+  outline: 2px solid var(--color-red);
   outline-offset: 2px;
 }
 
@@ -91,53 +93,86 @@ body {
     }
   }
 
-  /* Small label: section names, metadata, navigation */
+  /* Small, widely spaced uppercase label */
   .eyebrow,
   .label {
     font-family: var(--font-sans);
-    font-size: 0.8125rem;
+    font-size: 0.71875rem;
     font-weight: 500;
-    letter-spacing: 0;
-    line-height: 1.3;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    line-height: 1.4;
   }
   [dir="rtl"] .eyebrow,
   [dir="rtl"] .label {
-    font-size: 0.875rem;
+    font-size: 0.8125rem;
+    letter-spacing: 0;
+    text-transform: none;
   }
 
-  /* Numbers: counts and indexes */
   .num {
-    font-family: var(--font-sans);
-    font-weight: 400;
-    letter-spacing: -0.02em;
+    font-family: var(--font-serif);
+    font-weight: 500;
     line-height: 1;
-    font-feature-settings: "tnum";
+    font-feature-settings: "lnum", "tnum";
   }
 
-  /* Headline: large, light and tight */
+  /* Serif headline */
   .display {
-    font-family: var(--font-sans);
+    font-family: var(--font-serif);
     font-weight: 500;
-    letter-spacing: -0.035em;
-    line-height: 1.04;
+    letter-spacing: -0.01em;
+    line-height: 1.08;
+  }
+  .display em {
+    font-style: italic;
   }
   [dir="rtl"] .display {
-    font-weight: 500;
+    font-weight: 600;
     letter-spacing: 0;
-    line-height: 1.3;
+    line-height: 1.4;
+  }
+  [dir="rtl"] .display em {
+    font-style: normal;
   }
 
-  /* Buttons: rounded, quiet, clear */
+  /* Italic serif quote */
+  .quote {
+    font-family: var(--font-serif);
+    font-style: italic;
+    line-height: 1.35;
+  }
+  [dir="rtl"] .quote {
+    font-style: normal;
+  }
+
+  /* Short red rule under headings */
+  .accent-rule {
+    display: block;
+    width: 2.5rem;
+    height: 2px;
+    background: var(--color-red);
+  }
+
+  /* Card: light paper with a thin border */
+  .card {
+    background: var(--color-card);
+    border: 1px solid var(--color-line);
+    border-radius: 6px;
+  }
+
+  /* Buttons */
   .btn {
     display: inline-flex;
     align-items: center;
-    gap: 0.55rem;
+    gap: 0.6rem;
     min-height: 2.75rem;
-    padding: 0.6rem 1.25rem;
+    padding: 0.6rem 1.35rem;
     border-radius: 999px;
     font-family: var(--font-sans);
-    font-size: 0.9375rem;
+    font-size: 0.875rem;
     font-weight: 500;
+    letter-spacing: 0.02em;
     border: 1px solid currentColor;
     transition:
       background-color 0.2s,
@@ -155,21 +190,21 @@ body {
     color: var(--color-paper);
   }
   .btn-ghost-light {
-    color: var(--color-paper);
-    border-color: rgb(250 250 247 / 0.45);
+    color: #fff;
+    border-color: rgb(255 255 255 / 0.35);
   }
   .btn-ghost-light:hover {
-    background: var(--color-paper);
+    background: #fff;
     color: var(--color-ink);
   }
   .btn-dark {
     background: var(--color-ink);
-    color: var(--color-paper);
+    color: #fff;
     border-color: var(--color-ink);
   }
   .btn-dark:hover {
-    background: var(--color-olive);
-    border-color: var(--color-olive);
+    background: var(--color-red);
+    border-color: var(--color-red);
   }
   .btn-outline {
     color: var(--color-ink);
@@ -178,16 +213,35 @@ body {
   .btn-outline:hover {
     border-color: var(--color-ink);
     background: var(--color-ink);
-    color: var(--color-paper);
+    color: #fff;
   }
   .btn-accent {
-    background: var(--color-olive);
-    color: var(--color-paper);
-    border-color: var(--color-olive);
+    background: var(--color-red);
+    color: #fff;
+    border-color: var(--color-red);
   }
   .btn-accent:hover {
     background: var(--color-ink);
     border-color: var(--color-ink);
+  }
+
+  /* Round arrow button used on cards */
+  .arrow-circle {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 999px;
+    border: 1px solid var(--color-line-strong);
+    transition:
+      background-color 0.2s,
+      color 0.2s,
+      border-color 0.2s;
+  }
+  .group:hover .arrow-circle {
+    background: var(--color-ink);
+    border-color: var(--color-ink);
+    color: #fff;
   }
 
   /* Arrow that flips direction in RTL */
@@ -223,16 +277,30 @@ body {
   }
 
   .img-zoom img {
-    transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+    transition:
+      transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1),
+      filter 0.6s ease;
   }
   .group:hover .img-zoom img {
     transform: scale(1.03);
   }
 
+  /* Black-and-white image that returns to its own colours on hover */
+  .bw img,
+  .bw video {
+    filter: grayscale(1) contrast(1.05);
+    transition: filter 0.6s ease;
+  }
+  .group:hover .bw img,
+  .group:hover .bw video,
+  .bw:hover img {
+    filter: none;
+  }
+
   /* Long-form reading text */
   .prose-um {
     font-size: 1.0625rem;
-    line-height: 1.75;
+    line-height: 1.8;
     color: var(--color-ink-2);
   }
   .prose-um p + p {
@@ -243,12 +311,11 @@ body {
     line-height: 1.95;
   }
 
-  /* Small rounded tag */
   .chip {
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
-    padding: 0.25rem 0.75rem;
+    padding: 0.3rem 0.8rem;
     border-radius: 999px;
     border: 1px solid var(--color-line-strong);
     font-family: var(--font-sans);
@@ -279,12 +346,61 @@ body {
   }
 }
 
+/* ---------- Publications as books ---------- */
+.book3d {
+  perspective: 1400px;
+}
+.book3d-inner {
+  position: relative;
+  transform-style: preserve-3d;
+  transform: rotateY(-22deg);
+  transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+  box-shadow: 18px 22px 40px -18px rgb(17 17 17 / 0.55);
+}
+[dir="rtl"] .book3d-inner {
+  transform: rotateY(22deg);
+}
+.group:hover .book3d-inner,
+.book3d:hover .book3d-inner {
+  transform: rotateY(-8deg) translateY(-4px);
+}
+[dir="rtl"] .group:hover .book3d-inner,
+[dir="rtl"] .book3d:hover .book3d-inner {
+  transform: rotateY(8deg) translateY(-4px);
+}
+/* Spine: the fold along the bound edge */
+.book3d-inner::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 7%;
+  z-index: 2;
+  background: linear-gradient(90deg, rgb(0 0 0 / 0.35), rgb(255 255 255 / 0.12) 45%, rgb(0 0 0 / 0.08) 70%, transparent);
+  pointer-events: none;
+}
+/* Pages, seen on the open edge */
+.book3d-inner::after {
+  content: "";
+  position: absolute;
+  top: 2%;
+  bottom: 2%;
+  right: -10px;
+  width: 10px;
+  transform: rotateY(90deg);
+  transform-origin: left;
+  background: repeating-linear-gradient(90deg, #fbf9f4 0 1px, #e8e2d6 1px 2px);
+}
+[dir="rtl"] .book3d-inner::before {
+  inset: 0 0 0 auto;
+  transform: scaleX(-1);
+}
+
 /* MapLibre overrides: keep controls in the Urban Makhzan language */
 .maplibregl-map {
   font-family: var(--font-sans);
 }
 .maplibregl-ctrl-group {
-  border-radius: 0 !important;
+  border-radius: 6px !important;
   box-shadow: 0 1px 0 var(--color-line-strong), 0 6px 20px rgb(30 33 36 / 0.1) !important;
   background: var(--color-paper) !important;
 }
@@ -394,8 +510,8 @@ body:has(.map-page) .masthead-top {
 
 /* Each language keeps its own type, even inside a page in the other language */
 [dir="ltr"] {
-  --font-serif: var(--font-instrument), system-ui, sans-serif;
-  --font-sans: var(--font-instrument), system-ui, sans-serif;
+  --font-serif: var(--font-playfair), "Times New Roman", serif;
+  --font-sans: var(--font-jost), system-ui, sans-serif;
 }
 
 /* ---------- Two pages side by side, like a word processor (articles) ----------

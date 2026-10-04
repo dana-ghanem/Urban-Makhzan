@@ -182,3 +182,38 @@ export async function getSiteRelationCounts(): Promise<Record<string, { articles
   }
   return out;
 }
+
+/* ---------- Related by shared keywords ---------- */
+
+/**
+ * Published articles, publications and projects sharing keywords with an
+ * item, most shared keywords first. Returns nothing until keywords exist.
+ */
+export async function getKeywordMatches(table: ContentTable, id: string, keywords: string[], perKind = 4): Promise<Related> {
+  const empty: Related = { sites: [], articles: [], publications: [], projects: [] };
+  const client = await db();
+  const wanted = [...new Set(keywords.map((k) => k.trim().toLowerCase()).filter(Boolean))];
+  if (!client || !wanted.length) return empty;
+
+  const fetchKind = async <T extends { id: string; keywords?: string[] | null; cover_media_id: string | null }>(t: "articles" | "publications" | "projects") => {
+    const { data, error } = await client.from(t).select("*").eq("status", "published").overlaps("keywords", wanted).neq("id", table === t ? id : "00000000-0000-0000-0000-000000000000").limit(24);
+    if (error || !data) return [] as T[];
+    const score = (r: T) => (r.keywords ?? []).filter((k) => wanted.includes(k)).length;
+    return (data as T[]).sort((a, b) => score(b) - score(a)).slice(0, perKind);
+  };
+  const [a, p, j] = await Promise.all([fetchKind<ArticleRow>("articles"), fetchKind<PublicationRow>("publications"), fetchKind<ProjectRow>("projects")]);
+  const idx = await mediaIndex([...a, ...p, ...j].map((r) => r.cover_media_id));
+  return { sites: [], articles: a.map((r) => toArticle(r, idx)), publications: p.map((r) => toPublication(r, idx)), projects: j.map((r) => toProject(r, idx)) };
+}
+
+/** Hand-made links first, then items sharing keywords, without duplicates. */
+export async function getRelatedWithKeywords(table: ContentTable, id: string, keywords: string[]): Promise<Related> {
+  const [manual, byKeyword] = await Promise.all([getRelated(table, id), getKeywordMatches(table, id, keywords)]);
+  const merge = <T extends { id: string }>(x: T[], y: T[], max = 6) => [...x, ...y.filter((b) => !x.some((a) => a.id === b.id))].slice(0, max);
+  return {
+    sites: manual.sites,
+    articles: merge(manual.articles, byKeyword.articles),
+    publications: merge(manual.publications, byKeyword.publications),
+    projects: merge(manual.projects, byKeyword.projects),
+  };
+}

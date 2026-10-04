@@ -7,6 +7,7 @@ import { deleteMedia, isNetworkError, listMedia, MAX_UPLOAD_BYTES, updateMedia, 
 import { addPending, deletePending, listPending, type PendingFile } from "@/lib/admin/localStore";
 import { useOnline } from "@/lib/admin/useRecordEditor";
 import { cn } from "@/lib/utils";
+import { addKeyword, normalizeKeyword } from "@/lib/admin/keywords";
 
 type Block = ArticleRow["body"][number];
 type Lang = "en" | "ar";
@@ -305,6 +306,28 @@ export default function ArticleDocument({ row, update, onMediaChange }: Props) {
 
   const toolBtn = "h-8 px-2.5 text-sm text-ink-2 hover:bg-paper-2 disabled:opacity-35 disabled:hover:bg-transparent";
 
+  /* "Mark as keyword": takes the text selected in the page being typed in. */
+  const markKeyword = () => {
+    const el = document.activeElement;
+    const selected = el instanceof HTMLTextAreaElement || el instanceof HTMLInputElement ? el.value.slice(el.selectionStart ?? 0, el.selectionEnd ?? 0) : (window.getSelection()?.toString() ?? "");
+    const k = normalizeKeyword(selected);
+    if (!k) {
+      setBusy(null);
+      setError("Select a word or phrase in the text first, then press “Mark as keyword”.");
+      return;
+    }
+    const list = row.keywords ?? [];
+    if (list.includes(k)) {
+      setError(null);
+      setBusy(`“${k}” is already a keyword.`);
+      return;
+    }
+    update({ keywords: addKeyword(list, k) });
+    setError(null);
+    setBusy(`Keyword added: “${k}”`);
+    window.setTimeout(() => setBusy(null), 2500);
+  };
+
   return (
     <div>
       {/* Toolbar, like a word processor's ribbon */}
@@ -334,6 +357,11 @@ export default function ArticleDocument({ row, update, onMediaChange }: Props) {
         </button>
         <button type="button" className={cn(toolBtn, "font-medium text-ink")} onClick={() => pickFiles(insertIndex)} disabled={Boolean(busy)}>
           + Photo / video
+        </button>
+        <span className="mx-1 h-5 w-px bg-line" />
+        {/* onMouseDown keeps the text selection while the button is pressed */}
+        <button type="button" className={cn(toolBtn, "font-medium text-ink")} onMouseDown={(e) => e.preventDefault()} onClick={markKeyword} title="Select a word or phrase, then press to add it to the keywords">
+          # Mark as keyword
         </button>
         <span className="mx-1 h-5 w-px bg-line" />
         <button type="button" className={toolBtn} disabled={current === null || current === 0} onClick={() => current !== null && move(current, -1)} aria-label="Move up">

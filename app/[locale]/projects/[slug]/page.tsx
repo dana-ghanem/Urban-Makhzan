@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { isLocale } from "@/lib/i18n/config";
 import { tr } from "@/lib/i18n";
-import { getAttachedMedia, getProject, getRelated } from "@/lib/content/repository";
+import { getAttachedMedia, getProject, getRelatedWithKeywords } from "@/lib/content/repository";
 import { toMapSite } from "@/lib/map/data";
 import type { MapSite } from "@/lib/map/types";
 import ProjectView from "@/components/views/ProjectView";
@@ -18,7 +18,7 @@ export default async function ProjectPage({ params }: PageProps<"/[locale]/proje
   if (!isLocale(locale)) notFound();
   const project = await getProject(slug);
   if (!project) notFound();
-  const [media, related] = await Promise.all([getAttachedMedia("projects", project.id), getRelated("projects", project.id)]);
+  const [media, related] = await Promise.all([getAttachedMedia("projects", project.id), getRelatedWithKeywords("projects", project.id, project.keywords)]);
   const mapSites = related.sites.map((s) => toMapSite(s, locale)).filter((s): s is MapSite => s !== null);
   return <ProjectView locale={locale} project={project} media={media} related={related} mapSites={mapSites} />;
 }

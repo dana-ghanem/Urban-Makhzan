@@ -20,12 +20,12 @@ export default async function PublicationsPage({ params }: PageProps<"/[locale]/
 
   return (
     <>
-      <PageHeader title={t.publications.title} intro={t.publications.intro} alt={{ text: getDictionary(locale === "en" ? "ar" : "en").publications.title, lang: locale === "en" ? "ar" : "en" }} count={pubs.length} countLabel={t.home.entries} />
+      <PageHeader title={t.publications.title} intro={t.publications.intro} alt={{ text: getDictionary(locale === "en" ? "ar" : "en").publications.title, lang: locale === "en" ? "ar" : "en" }} count={pubs.length} countLabel={t.home.entries} kicker={t.pillars[2].question} />
       <div className="container-um pb-20 pt-10 sm:pb-28 sm:pt-14">
         {pubs.length === 0 ? (
           <EmptyState title={t.publications.empty} text={t.publications.emptyText} />
         ) : (
-          <div className="grid grid-cols-2 gap-x-5 gap-y-12 sm:gap-x-8 md:grid-cols-3 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-x-5 gap-y-14 sm:gap-x-8 md:grid-cols-3 lg:grid-cols-4">
             {pubs.map((p) => (
               <PublicationCard key={p.id} pub={p} locale={locale} />
             ))}

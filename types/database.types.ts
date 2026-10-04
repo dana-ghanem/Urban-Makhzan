@@ -74,6 +74,8 @@ export interface ArticleRow {
   status: StatusRow;
   /** Optional tag on the public map (GeoJSON) */
   map_location: GeoJSON.Geometry | null;
+  /** Lower-case keywords; items sharing keywords are related */
+  keywords: string[];
   created_at: string;
   updated_at: string;
 }
@@ -99,6 +101,8 @@ export interface PublicationRow {
   pdf_file_id: string | null;
   /** Optional tag on the public map (GeoJSON) */
   map_location: GeoJSON.Geometry | null;
+  /** Lower-case keywords; items sharing keywords are related */
+  keywords: string[];
   published_at: string | null;
   status: StatusRow;
   created_at: string;
@@ -124,6 +128,8 @@ export interface ProjectRow {
   team: { name_en: string; name_ar: string; role_en: string; role_ar: string }[];
   /** Optional tag on the public map (GeoJSON) */
   map_location: GeoJSON.Geometry | null;
+  /** Lower-case keywords; items sharing keywords are related */
+  keywords: string[];
   cover_media_id: string | null;
   status: StatusRow;
   created_at: string;

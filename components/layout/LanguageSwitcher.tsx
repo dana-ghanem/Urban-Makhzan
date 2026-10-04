@@ -27,7 +27,7 @@ export default function LanguageSwitcher({ locale, label, aria, className, tone 
       className={cn(
         "inline-flex h-10 items-center rounded-full px-3 text-[0.9375rem] transition-colors",
         tone === "ink" ? "text-ink hover:bg-paper-2" : "text-paper hover:bg-paper/10",
-        other === "ar" ? "font-[family-name:var(--font-readex)]" : "font-[family-name:var(--font-instrument)]",
+        other === "ar" ? "font-[family-name:var(--font-readex)]" : "font-[family-name:var(--font-jost)]",
         className,
       )}
     >

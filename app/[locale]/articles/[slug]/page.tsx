@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import type { Media } from "@/types/content";
 import { isLocale } from "@/lib/i18n/config";
 import { tr } from "@/lib/i18n";
-import { getArticle, getAttachedMedia, getMediaByIds, getRelated } from "@/lib/content/repository";
+import { getArticle, getAttachedMedia, getMediaByIds, getRelatedWithKeywords } from "@/lib/content/repository";
 import { toMapSite } from "@/lib/map/data";
 import type { MapSite } from "@/lib/map/types";
 import ArticleView from "@/components/views/ArticleView";
@@ -22,7 +22,7 @@ export default async function ArticlePage({ params }: PageProps<"/[locale]/artic
   if (!article) notFound();
 
   const bodyMediaIds = article.body.flatMap((b) => (b.type === "image" ? [b.media_id] : []));
-  const [bodyMedia, attached, related] = await Promise.all([getMediaByIds(bodyMediaIds), getAttachedMedia("articles", article.id), getRelated("articles", article.id)]);
+  const [bodyMedia, attached, related] = await Promise.all([getMediaByIds(bodyMediaIds), getAttachedMedia("articles", article.id), getRelatedWithKeywords("articles", article.id, article.keywords)]);
   const gallery = attached.filter((m) => !bodyMediaIds.includes(m.id) && m.id !== article.cover?.id);
   const mapSites = related.sites.map((s) => toMapSite(s, locale)).filter((s): s is MapSite => s !== null);
 

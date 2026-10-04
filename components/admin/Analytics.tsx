@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { ContentTable } from "@/types/content";
 import { db } from "@/lib/admin/api";
 import { cn } from "@/lib/utils";
+import LineArt from "@/components/ui/LineArt";
 
 type Overview = { views: number; visitors: number; arabic: number; mobile: number };
 type TopRow = { kind: string; slug: string | null; path: string; views: number; visitors: number };
@@ -31,8 +32,8 @@ const titleCol: Record<string, { table: ContentTable | "sites_view"; col: string
   projects: { table: "projects", col: "title_en" },
 };
 
-/** One hue, light to dark: the more visits, the darker the olive. */
-const shade = (t: number) => (t <= 0 ? "#efece4" : `color-mix(in oklab, #4a5140 ${Math.round(18 + t * 82)}%, #ece8dc)`);
+/** One hue, light to dark: the more visits, the darker the cell. */
+const shade = (t: number) => (t <= 0 ? "#e9e4da" : `color-mix(in oklab, #111111 ${Math.round(14 + t * 86)}%, #e9e4da)`);
 const hh = (h: number) => `${String(((h % 24) + 24) % 24).padStart(2, "0")}:00`;
 const pct = (part: number, whole: number) => (whole ? Math.round((part / whole) * 100) : 0);
 
@@ -117,27 +118,37 @@ export default function Analytics() {
 
   const maxDay = Math.max(1, ...daily.map((d) => d.views));
   const maxTop = Math.max(1, ...top.map((t) => t.views));
+  // The most read item of each kind, from the most visited list.
+  const topByKind = (["articles", "publications", "projects", "sites"] as const).map((kind) => ({ kind, item: top.find((t) => t.kind === kind && t.slug) }));
 
   if (error) {
     const missing = /analytics_|page_views|function|schema cache/i.test(error);
     return (
-      <section className="border border-line bg-paper p-5 text-sm">
-        <h2 className="font-semibold">Visitors</h2>
+      <section className="card p-6 text-sm">
+        <h2 className="eyebrow text-ink">Visitors</h2>
         <p className="mt-2 text-muted">{missing ? "Analytics is not set up yet: run supabase/upgrade-analytics.sql once in Supabase → SQL Editor." : `Could not load analytics (${error}).`}</p>
       </section>
     );
   }
 
+  const kpis = [
+    { label: "Page views", value: overview?.views ?? 0, unit: "", icon: EyeIcon },
+    { label: "Visitors", value: overview?.visitors ?? 0, unit: "", icon: PeopleIcon },
+    { label: "Read in Arabic", value: pct(overview?.arabic ?? 0, overview?.views ?? 0), unit: "%", icon: LangIcon },
+    { label: "On phones", value: pct(overview?.mobile ?? 0, overview?.views ?? 0), unit: "%", icon: PhoneIcon },
+  ];
+
   return (
-    <section className="border border-line bg-paper" onMouseLeave={() => setTip(null)}>
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-3">
+    <section className="space-y-4" onMouseLeave={() => setTip(null)}>
+      <header className="flex flex-wrap items-end justify-between gap-3 pt-4">
         <div>
-          <h2 className="text-sm font-semibold">Visitors</h2>
-          <p className="text-xs text-muted">Public website only · times in Beirut time · your own visits as admin are not counted</p>
+          <h2 className="display text-[2rem]">Visitors</h2>
+          <span className="accent-rule mt-3" />
+          <p className="mt-3 text-xs text-muted">Public website only · times in Beirut time · your own visits as admin are not counted</p>
         </div>
-        <div className="flex border border-line-strong" role="tablist" aria-label="Period">
+        <div className="flex overflow-hidden rounded-full border border-line-strong" role="tablist" aria-label="Period">
           {PERIODS.map((p) => (
-            <button key={p} role="tab" aria-selected={days === p} onClick={() => setDays(p)} className={cn("h-8 px-3 text-sm", days === p ? "bg-ink text-paper" : "hover:bg-paper-2")}>
+            <button key={p} role="tab" aria-selected={days === p} onClick={() => setDays(p)} className={cn("h-9 px-4 text-[0.8125rem]", days === p ? "bg-ink text-paper" : "hover:bg-paper-2")}>
               {p} days
             </button>
           ))}
@@ -145,61 +156,68 @@ export default function Analytics() {
       </header>
 
       {/* Headline numbers */}
-      <div className="grid grid-cols-2 gap-px bg-line lg:grid-cols-4">
-        {[
-          ["Page views", overview?.views ?? 0, ""],
-          ["Visitors", overview?.visitors ?? 0, ""],
-          ["Read in Arabic", pct(overview?.arabic ?? 0, overview?.views ?? 0), "%"],
-          ["On phones", pct(overview?.mobile ?? 0, overview?.views ?? 0), "%"],
-        ].map(([label, value, unit]) => (
-          <div key={label as string} className="bg-paper px-5 py-4">
-            <p className="text-xs text-muted">{label}</p>
-            <p className="display mt-1 text-3xl tabular-nums">
-              {overview ? Number(value).toLocaleString() : "…"}
-              {overview && unit}
-            </p>
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+        {kpis.map(({ label, value, unit, icon: Icon }) => (
+          <div key={label} className="card flex items-center gap-4 p-5">
+            <span className="grid size-11 shrink-0 place-items-center rounded-full bg-ink text-paper">
+              <Icon />
+            </span>
+            <span className="min-w-0">
+              <span className="eyebrow block !text-[0.625rem] text-muted">{label}</span>
+              <span className="num mt-1.5 block text-[1.875rem]">
+                {overview ? Number(value).toLocaleString() : "…"}
+                {overview && unit}
+              </span>
+            </span>
           </div>
         ))}
       </div>
 
       {/* Best time to post */}
-      <div className="border-t border-line bg-paper-2/60 px-5 py-4">
-        <p className="text-xs font-semibold uppercase tracking-wider text-ink-2">Best time to post</p>
-        {advice ? (
-          <p className="mt-1 text-[0.9375rem] leading-relaxed">
-            Visitors are most active on <strong>{advice.peakDay}s around {hh(advice.peakHour)}</strong>. Publish around <strong>{hh(advice.peakHour - 1)}</strong> that day so new content is up when they arrive.
-            <span className="text-muted">
-              {" "}
-              Busiest day overall: {advice.bestDay}. Busiest hour overall: {hh(advice.bestHour)}.
-            </span>
+      <div className="relative overflow-hidden rounded-md bg-ink px-6 py-5 text-paper sm:px-8">
+        <LineArt className="pointer-events-none absolute -bottom-10 end-4 h-[180%] w-auto text-paper/[0.07]" />
+        <div className="relative flex flex-wrap items-center gap-x-6 gap-y-2">
+          <p className="eyebrow flex shrink-0 items-center gap-2.5 text-paper/60">
+            <span className="size-1.5 rounded-full bg-red" aria-hidden />
+            Best time to post
           </p>
-        ) : (
-          <p className="mt-1 text-sm text-muted">
-            Not enough visits yet to recommend a time ({total} of {MIN_FOR_ADVICE} needed in this period). It appears automatically once the website has had some traffic.
-          </p>
-        )}
+          {advice ? (
+            <p className="min-w-0 flex-1 text-[0.9375rem] leading-relaxed">
+              Visitors are most active on <strong className="font-serif text-[1.125rem] font-medium">{advice.peakDay}s around {hh(advice.peakHour)}</strong>. Publish around{" "}
+              <strong className="font-serif text-[1.125rem] font-medium text-red">{hh(advice.peakHour - 1)}</strong> that day so new content is up when they arrive.
+              <span className="text-paper/55">
+                {" "}
+                Busiest day overall: {advice.bestDay}. Busiest hour overall: {hh(advice.bestHour)}.
+              </span>
+            </p>
+          ) : (
+            <p className="min-w-0 flex-1 text-sm text-paper/65">
+              Not enough visits yet to recommend a time ({total} of {MIN_FOR_ADVICE} needed in this period). It appears automatically once the website has had some traffic.
+            </p>
+          )}
+        </div>
       </div>
 
-      <div className="grid gap-px bg-line xl:grid-cols-2">
+      <div className="grid gap-4 xl:grid-cols-2">
         {/* Most visited */}
-        <div className="bg-paper p-5">
-          <h3 className="text-sm font-semibold">Most visited</h3>
+        <div className="card p-5 sm:p-6">
+          <h3 className="eyebrow text-ink">Most visited</h3>
           {top.length === 0 ? (
-            <p className="mt-3 text-sm text-muted">No visits recorded in this period yet.</p>
+            <p className="mt-4 text-sm text-muted">No visits recorded in this period yet.</p>
           ) : (
-            <ol className="mt-3 space-y-2.5">
+            <ol className="mt-4 space-y-3">
               {top.map((t, i) => (
                 <li key={`${t.kind}/${t.slug ?? ""}`} className="text-sm">
                   <div className="flex items-baseline justify-between gap-3">
                     <a href={t.href} target="_blank" rel="noreferrer" className="min-w-0 truncate hover:underline" dir="auto">
-                      <span className="me-2 text-faint tabular-nums">{i + 1}.</span>
+                      <span className="me-2 text-faint tabular-nums">{String(i + 1).padStart(2, "0")}</span>
                       {t.title}
                       {t.slug && <span className="ms-2 text-xs text-faint">{pageName[t.kind]}</span>}
                     </a>
                     <span className="shrink-0 tabular-nums text-ink-2">{t.views.toLocaleString()}</span>
                   </div>
-                  <div className="mt-1 h-1.5 bg-paper-2" aria-hidden>
-                    <div className="h-full rounded-e-sm bg-olive" style={{ width: `${(t.views / maxTop) * 100}%` }} />
+                  <div className="mt-1.5 h-1 rounded-full bg-paper-2" aria-hidden>
+                    <div className={cn("h-full rounded-full", i === 0 ? "bg-red" : "bg-ink")} style={{ width: `${(t.views / maxTop) * 100}%` }} />
                   </div>
                 </li>
               ))}
@@ -208,20 +226,20 @@ export default function Analytics() {
         </div>
 
         {/* Visits per day */}
-        <div className="bg-paper p-5">
-          <h3 className="text-sm font-semibold">Page views per day</h3>
+        <div className="card p-5 sm:p-6">
+          <h3 className="eyebrow text-ink">Page views per day</h3>
           {daily.length === 0 ? (
-            <p className="mt-3 text-sm text-muted">No visits recorded in this period yet.</p>
+            <p className="mt-4 text-sm text-muted">No visits recorded in this period yet.</p>
           ) : (
-            <div className="mt-4">
-              <div className="flex h-40 items-end gap-[2px] border-b border-line-strong">
+            <div className="mt-5">
+              <div className="flex h-44 items-end gap-[3px] border-b border-line-strong">
                 {daily.map((d) => (
                   <div
                     key={d.day}
                     className="flex h-full flex-1 items-end"
                     onMouseMove={(e) => setTip({ x: e.clientX, y: e.clientY, text: `${new Date(d.day).toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" })} · ${d.views} views · ${d.visitors} visitors` })}
                   >
-                    <div className="w-full rounded-t-[4px] bg-olive transition-opacity hover:opacity-80" style={{ height: `${Math.max(2, (d.views / maxDay) * 100)}%` }} />
+                    <div className={cn("w-full rounded-t-[3px] transition-colors hover:bg-red", d.views === maxDay ? "bg-red" : "bg-ink")} style={{ height: `${Math.max(2, (d.views / maxDay) * 100)}%` }} />
                   </div>
                 ))}
               </div>
@@ -234,85 +252,142 @@ export default function Analytics() {
         </div>
       </div>
 
-      {/* When visitors come */}
-      <div className="border-t border-line p-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h3 className="text-sm font-semibold">When visitors come (Beirut time)</h3>
-          <div className="flex items-center gap-4 text-xs text-muted">
-            <span className="flex items-center gap-1.5">
-              fewer
-              <span className="flex">
-                {[0.05, 0.3, 0.55, 0.8, 1].map((t) => (
-                  <span key={t} className="size-3" style={{ background: shade(t) }} />
-                ))}
-              </span>
-              more
-            </span>
-            <button onClick={() => setAsTable((v) => !v)} className="underline hover:text-ink">
-              {asTable ? "Show chart" : "Show as table"}
-            </button>
-          </div>
-        </div>
-
-        {asTable ? (
-          <div className="mt-3 overflow-x-auto">
-            <table className="w-full text-xs tabular-nums">
-              <thead>
-                <tr>
-                  <th className="p-1 text-start font-semibold">Day</th>
-                  {Array.from({ length: 24 }, (_, h) => (
-                    <th key={h} className="p-1 font-normal text-faint">
-                      {String(h).padStart(2, "0")}
-                    </th>
+      <div className="grid gap-4 xl:grid-cols-12">
+        {/* When visitors come */}
+        <div className="card min-w-0 p-5 sm:p-6 xl:col-span-8">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h3 className="eyebrow text-ink">When visitors come (Beirut time)</h3>
+            <div className="flex items-center gap-4 text-xs text-muted">
+              <span className="flex items-center gap-1.5">
+                fewer
+                <span className="flex gap-[2px]">
+                  {[0.05, 0.3, 0.55, 0.8, 1].map((t) => (
+                    <span key={t} className="size-3 rounded-[2px]" style={{ background: shade(t) }} />
                   ))}
-                </tr>
-              </thead>
-              <tbody>
-                {grid.map((row, d) => (
-                  <tr key={d} className="border-t border-line">
-                    <th className="p-1 text-start font-normal">{DAYS[d]}</th>
-                    {row.map((v, h) => (
-                      <td key={h} className="p-1 text-center text-ink-2">
-                        {v || ""}
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ) : (
-          <div className="mt-3 overflow-x-auto">
-            <div className="grid min-w-[640px] grid-cols-[3rem_repeat(24,minmax(0,1fr))] gap-[2px]" role="img" aria-label="Visits by day of week and hour, Beirut time">
-              <span />
-              {Array.from({ length: 24 }, (_, h) => (
-                <span key={h} className="text-center text-[0.625rem] text-faint">
-                  {h % 3 === 0 ? String(h).padStart(2, "0") : ""}
                 </span>
-              ))}
-              {grid.map((row, d) => (
-                <div key={d} className="contents">
-                  <span className="pe-2 text-end text-xs leading-6 text-muted">{DAYS[d].slice(0, 3)}</span>
-                  {row.map((v, h) => (
-                    <span
-                      key={h}
-                      className="h-6 rounded-[2px] hover:ring-2 hover:ring-ink"
-                      style={{ background: shade(maxCell ? v / maxCell : 0) }}
-                      onMouseMove={(e) => setTip({ x: e.clientX, y: e.clientY, text: `${DAYS[d]} ${hh(h)} to ${hh(h + 1)} · ${v} view${v === 1 ? "" : "s"}` })}
-                    />
-                  ))}
-                </div>
-              ))}
+                more
+              </span>
+              <button onClick={() => setAsTable((v) => !v)} className="underline hover:text-ink">
+                {asTable ? "Show chart" : "Show as table"}
+              </button>
             </div>
           </div>
-        )}
+
+          {asTable ? (
+            <div className="mt-4 overflow-x-auto">
+              <table className="w-full text-xs tabular-nums">
+                <thead>
+                  <tr>
+                    <th className="p-1 text-start font-semibold">Day</th>
+                    {Array.from({ length: 24 }, (_, h) => (
+                      <th key={h} className="p-1 font-normal text-faint">
+                        {String(h).padStart(2, "0")}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {grid.map((row, d) => (
+                    <tr key={d} className="border-t border-line">
+                      <th className="p-1 text-start font-normal">{DAYS[d]}</th>
+                      {row.map((v, h) => (
+                        <td key={h} className="p-1 text-center text-ink-2">
+                          {v || ""}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <div className="mt-4 overflow-x-auto">
+              <div className="grid min-w-[620px] grid-cols-[3rem_repeat(24,minmax(0,1fr))] gap-[3px]" role="img" aria-label="Visits by day of week and hour, Beirut time">
+                <span />
+                {Array.from({ length: 24 }, (_, h) => (
+                  <span key={h} className="text-center text-[0.625rem] text-faint">
+                    {h % 3 === 0 ? String(h).padStart(2, "0") : ""}
+                  </span>
+                ))}
+                {grid.map((row, d) => (
+                  <div key={d} className="contents">
+                    <span className="pe-2 text-end text-xs leading-6 text-muted">{DAYS[d].slice(0, 3)}</span>
+                    {row.map((v, h) => (
+                      <span
+                        key={h}
+                        className="h-6 rounded-[3px] hover:ring-2 hover:ring-red"
+                        style={{ background: shade(maxCell ? v / maxCell : 0) }}
+                        onMouseMove={(e) => setTip({ x: e.clientX, y: e.clientY, text: `${DAYS[d]} ${hh(h)} to ${hh(h + 1)} · ${v} view${v === 1 ? "" : "s"}` })}
+                      />
+                    ))}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Top content by type */}
+        <div className="card p-5 sm:p-6 xl:col-span-4">
+          <h3 className="eyebrow text-ink">Top content</h3>
+          <ul className="mt-4 divide-y divide-line">
+            {topByKind.map(({ kind, item }) => (
+              <li key={kind} className="flex items-center gap-3 py-3">
+                <span className="min-w-0 flex-1">
+                  <span className="eyebrow block !text-[0.625rem] text-faint">{pageName[kind]}</span>
+                  {item ? (
+                    <a href={item.href} target="_blank" rel="noreferrer" className="mt-0.5 block truncate font-serif text-[1.0625rem] hover:underline" dir="auto">
+                      {item.title}
+                    </a>
+                  ) : (
+                    <span className="mt-0.5 block text-sm text-faint">No visits yet</span>
+                  )}
+                </span>
+                {item && <span className="shrink-0 text-sm tabular-nums text-ink-2">{item.views.toLocaleString()}</span>}
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
 
       {tip && (
-        <div className="pointer-events-none fixed z-[70] -translate-x-1/2 -translate-y-full bg-ink px-2.5 py-1.5 text-xs text-paper shadow-lg" style={{ left: tip.x, top: tip.y - 10 }}>
+        <div className="pointer-events-none fixed z-[70] -translate-x-1/2 -translate-y-full rounded-[3px] bg-ink px-2.5 py-1.5 text-xs text-paper shadow-lg" style={{ left: tip.x, top: tip.y - 10 }}>
           {tip.text}
         </div>
       )}
     </section>
+  );
+}
+
+const icon = { width: 20, height: 20, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.5, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true };
+function EyeIcon() {
+  return (
+    <svg {...icon}>
+      <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" />
+      <circle cx="12" cy="12" r="3" />
+    </svg>
+  );
+}
+function PeopleIcon() {
+  return (
+    <svg {...icon}>
+      <circle cx="9" cy="8.5" r="3.5" />
+      <path d="M2.5 19.5c.8-3.4 3.3-5.5 6.5-5.5s5.7 2.1 6.5 5.5M16 5.2a3.5 3.5 0 0 1 0 6.6M18 14.4c1.8.8 3 2.6 3.5 5.1" />
+    </svg>
+  );
+}
+function LangIcon() {
+  return (
+    <svg {...icon}>
+      <path d="M4 5.5h9M8.5 3.5v2M11 5.5c-1 4.5-3.5 7.5-7 9M6.5 9.5c1.2 2 3 3.6 5 4.5M13 20.5l4-9 4 9M14.5 17.5h5" />
+    </svg>
+  );
+}
+function PhoneIcon() {
+  return (
+    <svg {...icon}>
+      <rect x="6.5" y="2.5" width="11" height="19" rx="2" />
+      <path d="M10.5 18.5h3" />
+    </svg>
   );
 }

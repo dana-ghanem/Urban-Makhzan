@@ -102,6 +102,7 @@ export interface Article {
   updated_at: string;
   /** Optional tag on the public map */
   location: Geometry | null;
+  keywords: string[];
 }
 
 export interface Publication {
@@ -123,6 +124,7 @@ export interface Publication {
   updated_at: string;
   /** Optional tag on the public map */
   location: Geometry | null;
+  keywords: string[];
 }
 
 export interface TeamMember {
@@ -146,6 +148,7 @@ export interface Project {
   updated_at: string;
   /** Optional tag on the public map */
   location: Geometry | null;
+  keywords: string[];
 }
 
 /** related_links junction table — every cross-content connection is one row. */

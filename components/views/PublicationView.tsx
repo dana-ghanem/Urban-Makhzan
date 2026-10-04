@@ -32,15 +32,20 @@ export default function PublicationView({ locale, pub, related }: { locale: Loca
 
       <div className="container-um grid gap-10 pb-16 pt-8 sm:pt-12 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20">
         <div className="mx-auto w-full max-w-sm md:mx-0 md:max-w-none">
-          <div className="bg-paper-2 px-[14%] py-[12%] md:sticky md:top-[calc(var(--header-h)+24px)]">
+          <div className="card relative px-[16%] pb-[14%] pt-[12%] md:sticky md:top-[calc(var(--header-h)+24px)]">
             <PublicationCover pub={pub} locale={locale} sizes="(min-width: 768px) 30vw, 80vw" className="text-[clamp(1rem,2.4vw,1.5rem)]" />
+            <span className="absolute inset-x-[8%] bottom-[7%] h-px bg-line-strong" aria-hidden />
           </div>
         </div>
 
         <div className="min-w-0">
-          {tr(pub.kind, locale) && <p className="eyebrow text-olive">{tr(pub.kind, locale)}</p>}
-          <h1 className="display mt-3 text-[2.4rem] sm:text-5xl lg:text-6xl">{tr(pub.title, locale)}</h1>
-          {tr(pub.subtitle, locale) && <p className="mt-4 text-lg text-muted sm:text-xl">{tr(pub.subtitle, locale)}</p>}
+          <p className="eyebrow flex items-center gap-2.5 text-muted">
+            <span className="size-1.5 rounded-full bg-red" aria-hidden />
+            {tr(pub.kind, locale) || t.nav.publications}
+          </p>
+          <h1 className="display mt-4 text-[2.4rem] sm:text-5xl lg:text-6xl">{tr(pub.title, locale)}</h1>
+          <span className="accent-rule mt-6" />
+          {tr(pub.subtitle, locale) && <p className="quote mt-6 text-[1.25rem] text-muted sm:text-[1.5rem]">{tr(pub.subtitle, locale)}</p>}
 
           <div className="mt-8 flex flex-col gap-3 xs:flex-row xs:flex-wrap">
             {pub.location && (
@@ -55,7 +60,7 @@ export default function PublicationView({ locale, pub, related }: { locale: Loca
             />
           )}
             {pub.pdf ? (
-              <a href={pub.pdf.url} target="_blank" rel="noreferrer" download className="btn btn-dark w-full justify-center xs:w-auto">
+              <a href={pub.pdf.url} target="_blank" rel="noreferrer" download className="btn btn-accent w-full justify-center xs:w-auto">
                 <DownloadIcon size={16} /> {t.common.download}
               </a>
             ) : (
@@ -67,7 +72,7 @@ export default function PublicationView({ locale, pub, related }: { locale: Loca
             <dl className="mt-10 divide-y divide-line border-y hairline text-sm">
               {details.map(([k, v]) => (
                 <div key={k} className="grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-4 py-3">
-                  <dt className="text-faint">{k}</dt>
+                  <dt className="eyebrow pt-0.5 text-faint">{k}</dt>
                   <dd className="text-ink-2">{v}</dd>
                 </div>
               ))}
@@ -76,7 +81,8 @@ export default function PublicationView({ locale, pub, related }: { locale: Loca
 
           {has(pub.abstract) && (
             <section className="mt-12">
-              <h2 className="display text-[1.75rem] sm:text-3xl">{t.publications.abstract}</h2>
+              <h2 className="eyebrow text-muted">{t.publications.abstract}</h2>
+              <span className="accent-rule mt-4 !w-6" />
               <div className="prose-um mt-5">
                 {tr(pub.abstract, locale)
                   .split(/\n{2,}/)
@@ -89,13 +95,7 @@ export default function PublicationView({ locale, pub, related }: { locale: Loca
         </div>
       </div>
 
-      {related.sites.length + related.projects.length + related.articles.length > 0 && (
-        <section className="bg-paper-2">
-          <div className="container-um py-14">
-            <RelatedContent locale={locale} related={related} show={["sites", "projects", "articles"]} />
-          </div>
-        </section>
-      )}
+      <RelatedContent locale={locale} related={related} show={["publications", "articles", "projects", "sites"]} />
     </article>
   );
 }

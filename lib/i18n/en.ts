@@ -38,6 +38,8 @@ const en = {
     minRead: "min read",
     by: "By",
     related: "Related",
+    keywords: "Keywords",
+    keyword: "Keyword",
     relatedSites: "Related sites",
     relatedArticles: "Related articles",
     relatedPublications: "Related publications",

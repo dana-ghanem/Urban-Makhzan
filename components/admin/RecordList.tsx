@@ -50,24 +50,31 @@ export default function RecordList({ table }: { table: ContentTable }) {
   const deviceBadge = <span className="border border-[#c48a2c] px-1.5 py-0.5 text-[0.625rem] font-semibold uppercase tracking-wider text-[#8a5f17]">On this computer</span>;
 
   return (
-    <div className="px-4 py-6 sm:px-6 sm:py-8">
-      <div className="mx-auto max-w-6xl">
+    <div className="px-4 py-8 sm:px-6 sm:py-10 xl:px-10">
+      <div className="mx-auto max-w-[1280px]">
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <h1 className="display text-4xl">{labels.many}</h1>
+          <div>
+            <p className="eyebrow flex items-center gap-2.5 text-muted">
+              <span className="size-1.5 rounded-full bg-red" aria-hidden />
+              Write · Publish · Connect
+            </p>
+            <h1 className="display mt-3 text-[2.75rem]">{labels.many}</h1>
+            <span className="accent-rule mt-4" />
+          </div>
           <Link href={newHref(table)} className="btn btn-dark">
             + New {labels.one.toLowerCase()}
           </Link>
         </div>
 
         <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="no-scrollbar flex overflow-x-auto border border-line-strong bg-paper">
+          <div className="no-scrollbar flex overflow-x-auto rounded-full border border-line-strong bg-card">
             {tabs.map((t) => (
               <button key={t} onClick={() => setTab(t)} className={cn("h-9 shrink-0 px-3 text-sm capitalize", tab === t ? "bg-ink text-paper" : "hover:bg-paper-2")}>
                 {t === "draft" ? "Drafts" : t} <span className="text-xs opacity-60">{items ? count(t) : ""}</span>
               </button>
             ))}
           </div>
-          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={`Search ${labels.many.toLowerCase()}…`} className="h-10 w-full border border-line-strong bg-paper px-3 text-sm outline-none focus:border-ink sm:w-72" />
+          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={`Search ${labels.many.toLowerCase()}…`} className="h-10 w-full rounded-full border border-line-strong bg-card px-4 text-sm outline-none focus:border-ink sm:w-72" />
         </div>
 
         {error && <p className="mt-6 border-s-2 border-[#c48a2c] bg-paper px-4 py-3 text-sm text-ink-2">{error}</p>}
@@ -86,8 +93,8 @@ export default function RecordList({ table }: { table: ContentTable }) {
 
         {filtered.length > 0 && (
           <>
-            <table className="mt-6 hidden w-full border border-line bg-paper text-sm md:table">
-              <thead className="border-b border-line text-xs uppercase tracking-wider text-faint">
+            <table className="mt-6 hidden w-full overflow-hidden rounded-md border border-line bg-card text-sm md:table">
+              <thead className="eyebrow border-b border-line !text-[0.625rem] text-faint">
                 <tr>
                   {table === "sites" && <th className="px-4 py-3 text-start font-semibold">Ref.</th>}
                   <th className="px-4 py-3 text-start font-semibold">Title</th>
@@ -101,7 +108,7 @@ export default function RecordList({ table }: { table: ContentTable }) {
                     {table === "sites" && <td className="px-4 py-3 font-mono text-xs">{i.ref}</td>}
                     <td className="px-4 py-3">
                       <Link href={editHref(table, i.id)} className="block">
-                        <span className="font-medium group-hover:underline">{i.title_en || <span className="text-faint">(no English title)</span>}</span>
+                        <span className="font-serif text-[1.0625rem] group-hover:underline">{i.title_en || <span className="text-faint">(no English title)</span>}</span>
                         {i.title_ar && (
                           <span className="ms-3 font-[family-name:var(--font-plex-ar)] text-muted" dir="rtl">
                             {i.title_ar}
@@ -121,7 +128,7 @@ export default function RecordList({ table }: { table: ContentTable }) {
               </tbody>
             </table>
 
-            <ul className="mt-6 divide-y divide-line border border-line bg-paper md:hidden">
+            <ul className="mt-6 divide-y divide-line overflow-hidden rounded-md border border-line bg-card md:hidden">
               {filtered.map((i) => (
                 <li key={i.id}>
                   <Link href={editHref(table, i.id)} className="block px-4 py-3">

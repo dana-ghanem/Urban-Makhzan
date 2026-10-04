@@ -8,6 +8,7 @@ import { SlugField, TeamEditor } from "../formParts";
 import MediaManager from "../MediaManager";
 import RelatedPicker from "../RelatedPicker";
 import MapTagField from "../MapTagField";
+import KeywordsField from "../KeywordsField";
 
 export default function ProjectForm({ id }: { id: string }) {
   const editor = useRecordEditor("projects", id);
@@ -38,6 +39,10 @@ export default function ProjectForm({ id }: { id: string }) {
 
           <Panel title="Photos, videos & drawings" description="Tick “Drawing” for plans, sections and elevations. They appear in their own section.">
             <MediaManager table="projects" ownerId={r.id} coverId={r.cover_media_id} onCoverChange={(cover_media_id) => update({ cover_media_id })} allowDrawings />
+          </Panel>
+
+          <Panel title="Keywords" description="Articles, publications and projects sharing keywords are shown to visitors as related.">
+            <KeywordsField value={r.keywords ?? []} onChange={(keywords) => update({ keywords })} />
           </Panel>
 
           <Panel title="Tag on the map" description="Optional. Visitors tapping the tag on the map open this page, and the page gets a “View on map” button.">

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { isLocale } from "@/lib/i18n/config";
 import { tr } from "@/lib/i18n";
-import { getPublication, getRelated } from "@/lib/content/repository";
+import { getPublication, getRelatedWithKeywords } from "@/lib/content/repository";
 import PublicationView from "@/components/views/PublicationView";
 export async function generateMetadata({ params }: PageProps<"/[locale]/publications/[slug]">): Promise<Metadata> {
   const { locale, slug } = await params;
@@ -16,5 +16,5 @@ export default async function PublicationPage({ params }: PageProps<"/[locale]/p
   if (!isLocale(locale)) notFound();
   const pub = await getPublication(slug);
   if (!pub) notFound();
-  return <PublicationView locale={locale} pub={pub} related={await getRelated("publications", pub.id)} />;
+  return <PublicationView locale={locale} pub={pub} related={await getRelatedWithKeywords("publications", pub.id, pub.keywords)} />;
 }

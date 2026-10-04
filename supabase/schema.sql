@@ -379,3 +379,14 @@ drop policy if exists "admins update messages" on public.contact_messages;
 create policy "admins update messages" on public.contact_messages for update to authenticated using (public.is_admin()) with check (public.is_admin());
 drop policy if exists "admins delete messages" on public.contact_messages;
 create policy "admins delete messages" on public.contact_messages for delete to authenticated using (public.is_admin());
+
+-- ---------------------------------------------------------------------
+-- Keywords (related content)
+-- ---------------------------------------------------------------------
+-- Items sharing keywords are shown to visitors as related content.
+alter table public.articles add column if not exists keywords text[] not null default '{}';
+alter table public.publications add column if not exists keywords text[] not null default '{}';
+alter table public.projects add column if not exists keywords text[] not null default '{}';
+create index if not exists articles_keywords_idx on public.articles using gin (keywords);
+create index if not exists publications_keywords_idx on public.publications using gin (keywords);
+create index if not exists projects_keywords_idx on public.projects using gin (keywords);

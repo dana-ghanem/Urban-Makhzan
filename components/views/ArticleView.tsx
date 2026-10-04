@@ -78,8 +78,12 @@ export default function ArticleView({ locale, article, bodyMedia, gallery, relat
                 value={article.title}
                 render={(text, lang) => (
                   <>
-                    <p className="eyebrow text-olive">{dict(lang).labels.category[article.category] ?? article.category}</p>
+                    <p className="eyebrow flex items-center gap-2.5 text-muted">
+                      <span className="size-1.5 rounded-full bg-red" aria-hidden />
+                      {dict(lang).labels.category[article.category] ?? article.category}
+                    </p>
                     <h1 className="display mt-4 text-[2.25rem] sm:text-5xl">{text}</h1>
+                    <span className="accent-rule mt-5" />
                   </>
                 )}
               />
@@ -93,7 +97,7 @@ export default function ArticleView({ locale, article, bodyMedia, gallery, relat
                   </p>
                 )}
               />
-              <Row value={article.excerpt} className="mt-5" render={(text) => <p className="text-lg leading-relaxed text-muted">{text}</p>} />
+              <Row value={article.excerpt} className="mt-5" render={(text) => <p className="quote text-[1.25rem] text-muted">{text}</p>} />
 
               {/* The cover, unless it is already placed in the text */}
               {article.cover && !article.body.some((b) => b.type === "image" && b.media_id === article.cover!.id) && <FigureRow media={article.cover} className="mt-10" preload />}
@@ -107,6 +111,17 @@ export default function ArticleView({ locale, article, bodyMedia, gallery, relat
           </SpreadToggle>
         </div>
       </div>
+
+      {article.keywords.length > 0 && (
+        <div className="container-um flex flex-wrap items-center gap-2 py-8">
+          <span className="eyebrow me-2 text-muted">{t.common.keywords}</span>
+          {article.keywords.map((k) => (
+            <Link key={k} href={`/${locale}/articles?keyword=${encodeURIComponent(k)}`} className="chip transition-colors hover:border-ink hover:bg-ink hover:text-paper">
+              # {k}
+            </Link>
+          ))}
+        </div>
+      )}
 
       {(mapSites.length > 0 || gallery.length > 0) && (
         <section className="border-t hairline bg-paper-2">
@@ -138,11 +153,7 @@ export default function ArticleView({ locale, article, bodyMedia, gallery, relat
         </section>
       )}
 
-      {related.articles.length + related.publications.length + related.projects.length > 0 && (
-        <section className="container-um py-14">
-          <RelatedContent locale={locale} related={related} show={["articles", "publications", "projects"]} />
-        </section>
-      )}
+      <RelatedContent locale={locale} related={related} show={["articles", "publications", "projects", "sites"]} />
     </article>
   );
 }
@@ -157,7 +168,7 @@ function BodyBlock({ block, media }: { block: Block; media?: Media }) {
         value={value}
         className="py-3"
         render={(text, lang) => (
-          <blockquote className="border-s-2 border-sand ps-5 font-serif text-[1.375rem] leading-snug text-ink-2 sm:text-2xl">{lang === "ar" ? `«${text}»` : `“${text}”`}</blockquote>
+          <blockquote className="quote border-s-2 border-red ps-5 text-[1.375rem] text-ink-2 sm:text-2xl">{lang === "ar" ? `«${text}»` : `“${text}”`}</blockquote>
         )}
       />
     );
