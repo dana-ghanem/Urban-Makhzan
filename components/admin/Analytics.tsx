@@ -176,7 +176,7 @@ export default function Analytics() {
       {/* Best time to post */}
       <div className="relative overflow-hidden rounded-md border hairline bg-paper-2 px-6 py-5 sm:px-8">
         <div className="pointer-events-none absolute inset-y-0 end-0 hidden w-56 sm:block" aria-hidden>
-          <Image src="/dashboard/olive-branch.png" alt="" fill sizes="224px" quality={80} className="object-cover mix-blend-multiply [mask-image:linear-gradient(to_right,transparent,black_45%)] rtl:[mask-image:linear-gradient(to_left,transparent,black_45%)]" />
+          <Image src="/dashboard/olive-branch-cut.png" alt="" fill sizes="224px" quality={80} className="object-cover [mask-image:linear-gradient(to_right,transparent,black_45%)] rtl:[mask-image:linear-gradient(to_left,transparent,black_45%)]" />
         </div>
         <div className="relative flex flex-wrap items-center gap-x-6 gap-y-2 sm:pe-48">
           <p className="eyebrow flex shrink-0 items-center gap-2.5 text-ink">

@@ -53,7 +53,7 @@ export default function Dashboard() {
             <p className="eyebrow mt-5 text-muted">Documenting · Understanding · Preserving</p>
           </div>
           <div className="relative hidden h-56 sm:block lg:col-span-4" aria-hidden>
-            <Image src="/dashboard/hero-city.png" alt="" fill sizes="(min-width: 1024px) 30vw, 90vw" quality={80} className="object-contain mix-blend-multiply" preload />
+            <Image src="/dashboard/hero-city-cut.png" alt="" fill sizes="(min-width: 1024px) 30vw, 90vw" quality={80} className="object-contain" preload />
           </div>
           <figure className="lg:col-span-3 lg:ps-6">
             <blockquote className="quote text-[1.125rem] text-ink-2">“Heritage is not just what we inherit, but what we choose to protect.”</blockquote>

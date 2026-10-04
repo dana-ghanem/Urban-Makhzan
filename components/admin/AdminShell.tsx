@@ -152,7 +152,7 @@ export default function AdminShell({
       </ul>
       {/* Minaret over the old town, from the dashboard design; hidden on short screens */}
       <div className="relative min-h-0 flex-1" aria-hidden>
-        <Image src="/dashboard/sidebar-minaret.png" alt="" fill sizes="264px" quality={80} className="object-contain object-bottom [@media(max-height:760px)]:hidden" />
+        <Image src="/dashboard/sidebar-minaret-cut.png" alt="" fill sizes="264px" quality={80} className="object-contain object-bottom [@media(max-height:760px)]:hidden" />
       </div>
       <div className="space-y-1 border-t border-paper/10 px-4 py-4 text-sm">
         <a
