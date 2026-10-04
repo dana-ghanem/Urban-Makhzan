@@ -233,22 +233,6 @@ export default function AdminShell({
               <span />
               <AdminSearch />
               <div className="flex items-center justify-end gap-3">
-                <a
-                  href="/en"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="btn btn-outline !min-h-9 !py-1.5 text-[0.8125rem]"
-                >
-                  EN ↗
-                </a>
-                <a
-                  href="/ar"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="btn btn-outline !min-h-9 !py-1.5 font-[family-name:var(--font-readex)] text-[0.8125rem]"
-                >
-                  عربي ↗
-                </a>
                 <span
                   className="grid size-9 place-items-center rounded-full bg-ink text-xs font-semibold tracking-wider text-paper"
                   title={admin.name || admin.email}

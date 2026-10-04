@@ -43,31 +43,30 @@ export default function Dashboard() {
   return (
     <div className="px-4 py-8 sm:px-6 sm:py-10 xl:px-10">
       <div className="mx-auto max-w-[1440px] space-y-8">
-        {/* Welcome */}
-        <div className="grid items-center gap-6 lg:grid-cols-12">
-          <div className="lg:col-span-5">
+        {/* Welcome, with the old town drawn into the page behind it */}
+        <div className="relative -mt-8 border-b border-line-strong pb-8 pt-8 sm:-mt-10 sm:pt-10">
+          <div
+            className="pointer-events-none absolute bottom-0 end-0 top-0 hidden w-[64%] sm:block"
+            aria-hidden
+          >
+            <Image src="/dashboard/hero-sketch.png" alt="" fill sizes="(min-width: 1024px) 45vw, 60vw" quality={80} className="object-contain object-right-bottom rtl:-scale-x-100" preload />
+          </div>
+          <div className="relative">
             <p className="eyebrow text-muted">{admin?.name || "Urban Makhzan"}</p>
             <h1 className="display mt-3 text-[2.75rem] sm:text-[3.5rem]">Welcome back</h1>
             <span className="accent-rule mt-5" />
             <p className="eyebrow mt-5 text-muted">Documenting · Understanding · Preserving</p>
-          </div>
-          <div className="relative hidden h-40 sm:block lg:col-span-4" aria-hidden>
-            <Image src="/dashboard/hero-sketch.png" alt="" fill sizes="(min-width: 1024px) 26vw, 60vw" quality={80} className="object-contain" preload />
-          </div>
-          <figure className="lg:col-span-3 lg:ps-6">
-            <blockquote className="quote text-[1.125rem] text-ink-2">“Heritage is not just what we inherit, but what we choose to protect.”</blockquote>
-            <span className="accent-rule mt-4" />
-          </figure>
-          <div className="flex flex-wrap gap-2 lg:col-span-12">
+            <div className="mt-8 flex flex-wrap gap-2">
               {/* Opens the public website: only published content, exactly as visitors see it. */}
               <a href="/en" target="_blank" rel="noreferrer" className="btn btn-dark !min-h-10 !py-2 text-[0.8125rem]">
                 View website as a visitor ↗
               </a>
               {TABLES.map((t) => (
-                <Link key={t} href={newHref(t)} className="btn btn-outline !min-h-10 !py-2 text-[0.8125rem]">
+                <Link key={t} href={newHref(t)} className="btn btn-outline bg-paper/70 !min-h-10 !py-2 text-[0.8125rem] backdrop-blur-[2px]">
                   + New {tableLabel[t].one.toLowerCase()}
                 </Link>
               ))}
+            </div>
           </div>
         </div>
 
