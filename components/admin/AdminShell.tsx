@@ -107,8 +107,12 @@ export default function AdminShell({
   };
 
   const sidebar = (
-    <nav className="flex h-full flex-col">
-      <div className="px-7 pb-6 pt-8">
+    <nav className="relative flex h-full flex-col">
+      {/* Sketch of the minaret and old town, drawn into the sidebar background */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-36 top-[38%] [@media(max-height:700px)]:hidden" aria-hidden>
+        <Image src="/dashboard/sidebar-sketch.png" alt="" fill sizes="264px" quality={80} className="object-contain object-bottom opacity-55" />
+      </div>
+      <div className="relative px-7 pb-6 pt-8">
         <Link href="/adchanges/dashboard" className="block">
           <Image
             src="/brand/logo-light.png"
@@ -122,7 +126,7 @@ export default function AdminShell({
           Write · Publish · Connect
         </p>
       </div>
-      <ul className="space-y-0.5 py-4">
+      <ul className="relative space-y-0.5 py-4">
         {nav.map(({ href, label, icon: Icon }) => {
           const active = pathname.startsWith(href);
           return (
@@ -150,11 +154,8 @@ export default function AdminShell({
           );
         })}
       </ul>
-      {/* Minaret over the old town, from the dashboard design; hidden on short screens */}
-      <div className="relative min-h-0 flex-1" aria-hidden>
-        <Image src="/dashboard/sidebar-minaret-cut.png" alt="" fill sizes="264px" quality={80} className="object-contain object-bottom [@media(max-height:760px)]:hidden" />
-      </div>
-      <div className="space-y-1 border-t border-paper/10 px-4 py-4 text-sm">
+      <div className="flex-1" />
+      <div className="relative space-y-1 border-t border-paper/10 bg-ink px-4 py-4 text-sm">
         <a
           href="/en"
           target="_blank"
@@ -170,7 +171,7 @@ export default function AdminShell({
           <ExitIcon /> Sign out
         </button>
       </div>
-      <div className="flex items-center gap-3 border-t border-paper/10 px-7 py-5">
+      <div className="relative flex items-center gap-3 border-t border-paper/10 bg-ink px-7 py-5">
         <span className="grid size-9 shrink-0 place-items-center rounded-full bg-paper text-xs font-semibold tracking-wider text-ink">
           {initials(admin)}
         </span>

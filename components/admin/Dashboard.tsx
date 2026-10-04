@@ -11,6 +11,7 @@ import { useAdmin } from "./AdminShell";
 import { StatusBadge } from "./fields";
 import { ArrowIcon, ArticleIcon, BookIcon, InfoIcon, MapIcon, ProjectIcon } from "@/components/ui/Icons";
 import Analytics from "./Analytics";
+import CardSketch from "./CardSketches";
 import Messages from "./Messages";
 
 const tableIcon: Record<ContentTable, typeof MapIcon> = { sites: MapIcon, articles: ArticleIcon, publications: BookIcon, projects: ProjectIcon };
@@ -39,7 +40,6 @@ export default function Dashboard() {
 
   const by = (table: ContentTable, status?: string) => (items ?? []).filter((i) => i.table === table && (!status || i.status === status)).length;
   const recent = (items ?? []).slice(0, 8);
-  const firstName = (admin?.name || "").split(/\s+/)[0];
 
   return (
     <div className="px-4 py-8 sm:px-6 sm:py-10 xl:px-10">
@@ -47,8 +47,8 @@ export default function Dashboard() {
         {/* Welcome */}
         <div className="grid items-center gap-6 lg:grid-cols-12">
           <div className="lg:col-span-5">
-            <p className="eyebrow text-ink">Welcome back,</p>
-            <h1 className="display mt-3 text-[2.75rem] sm:text-[3.5rem]">{firstName || "Urban Makhzan"}</h1>
+            <p className="eyebrow text-muted">{admin?.name || "Urban Makhzan"}</p>
+            <h1 className="display mt-3 text-[2.75rem] sm:text-[3.5rem]">Welcome back</h1>
             <span className="accent-rule mt-5" />
             <p className="eyebrow mt-5 text-muted">Documenting · Understanding · Preserving</p>
           </div>
@@ -109,7 +109,8 @@ export default function Dashboard() {
             const Icon = tableIcon[t];
             return (
               <Link key={t} href={`/adchanges/${t}`} className="card group relative overflow-hidden p-5 transition-colors hover:border-line-strong sm:p-6">
-                <span className="flex items-center justify-between">
+                <CardSketch table={t} className="pointer-events-none absolute -bottom-3 -end-3 h-[78%] w-auto text-ink/[0.13] transition-colors duration-500 group-hover:text-ink/25" />
+                <span className="relative flex items-center justify-between">
                   <span className="grid size-10 place-items-center rounded-full border hairline text-ink-2">
                     <Icon size={18} />
                   </span>
@@ -117,9 +118,9 @@ export default function Dashboard() {
                     <ArrowIcon size={14} className="arrow" />
                   </span>
                 </span>
-                <p className="eyebrow mt-6 text-muted">{tableLabel[t].many}</p>
-                <p className="num mt-2 text-[2.75rem]">{items ? by(t) : "…"}</p>
-                <p className="mt-2 text-xs text-muted">{items ? `${by(t, "published")} published · ${by(t, "draft")} draft` : "Loading…"}</p>
+                <p className="eyebrow relative mt-6 text-muted">{tableLabel[t].many}</p>
+                <p className="num relative mt-2 text-[2.75rem]">{items ? by(t) : "…"}</p>
+                <p className="relative mt-2 text-xs text-muted">{items ? `${by(t, "published")} published · ${by(t, "draft")} draft` : "Loading…"}</p>
               </Link>
             );
           })}
