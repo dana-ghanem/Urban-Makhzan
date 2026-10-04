@@ -1,17 +1,14 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isLocale } from "@/lib/i18n/config";
-import { formatNumber, getDictionary } from "@/lib/i18n";
+import { getDictionary } from "@/lib/i18n";
 import { getArticles, getProjects, getPublications, getSites } from "@/lib/content/repository";
-import { toMapSite } from "@/lib/map/data";
-import type { MapSite } from "@/lib/map/types";
-import { LANDMARK_COUNT, PLACE_COUNT } from "@/lib/map/places";
 import EmptyState from "@/components/ui/EmptyState";
 import ArticleCard from "@/components/cards/ArticleCard";
-import MapPreview from "@/components/map/MapPreview";
 import PuzzleMap from "@/components/map/PuzzleMap";
+import SuggestPlace from "@/components/home/SuggestPlace";
 import { ConditionBar, DistrictStrip, FeaturedSite, ProjectRows, PublicationRow } from "@/components/home/HomeSections";
-import { ArrowIcon, ArticleIcon, LayersIcon, MapIcon, PinIcon } from "@/components/ui/Icons";
+import { ArrowIcon } from "@/components/ui/Icons";
 
 export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const { locale } = await params;
@@ -19,25 +16,17 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const t = getDictionary(locale);
 
   const [sites, articles, publications, projects] = await Promise.all([getSites(), getArticles(), getPublications(), getProjects()]);
-  const mapSites = sites.map((s) => toMapSite(s, locale)).filter((s): s is MapSite => s !== null);
   const empty = !sites.length && !articles.length && !publications.length && !projects.length;
-
-  const stats = [
-    { value: PLACE_COUNT, label: t.home.placesNamed, icon: MapIcon, href: `/${locale}/map` },
-    { value: LANDMARK_COUNT, label: t.home.landmarks, icon: LayersIcon, href: `/${locale}/map` },
-    { value: sites.length, label: t.home.mapStats.sites, icon: PinIcon, href: `/${locale}/map` },
-    { value: articles.length + publications.length + projects.length, label: `${t.nav.articles}, ${t.nav.publications}, ${t.nav.projects}`, icon: ArticleIcon, href: `/${locale}/articles` },
-  ];
 
   return (
     <>
       {/* Opening: headline and the puzzle map, side by side on every screen */}
-      <section className="container-um grid grid-cols-[minmax(0,1fr)_minmax(0,40%)] items-start gap-x-4 pb-14 pt-8 sm:gap-x-8 sm:pt-20 lg:grid-cols-12 lg:gap-x-14 lg:pb-20 lg:pt-24">
-        <p className="eyebrow col-span-2 flex items-center gap-2.5 text-muted lg:col-span-8">
+      <section className="container-um grid grid-cols-[minmax(0,1fr)_minmax(0,40%)] items-start gap-x-4 pb-14 pt-6 sm:gap-x-8 sm:pt-10 lg:grid-cols-12 lg:gap-x-12 lg:pb-16 lg:pt-12">
+        <p className="eyebrow col-span-2 flex items-center gap-2.5 text-muted lg:col-span-7">
           <span className="size-1.5 shrink-0 rounded-full bg-red" aria-hidden />
           {t.home.heroKicker}
         </p>
-        <div className="col-start-1 mt-5 sm:mt-6 lg:col-span-8">
+        <div className="col-start-1 mt-5 sm:mt-6 lg:col-span-7">
           <h1 className="display text-[1.9rem] leading-[1.1] xs:text-[2.25rem] sm:text-[4rem] lg:text-[5.5rem]">
             {t.home.heroParts.map((p, i) =>
               p.s === "country" ? (
@@ -58,7 +47,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         {/* Lebanon as a puzzle: the pieces come together when the page opens */}
         <Link
           href={`/${locale}/map`}
-          className="card group relative col-start-2 row-start-2 mt-5 block overflow-hidden p-1.5 transition-colors hover:border-line-strong sm:mt-6 sm:p-4 lg:col-span-4 lg:col-start-9 lg:row-span-3 lg:row-start-1 lg:mt-0 lg:w-full lg:max-w-[380px] lg:self-center lg:justify-self-end lg:p-5"
+          className="card group relative col-start-2 row-start-2 mt-5 block overflow-hidden p-1.5 transition-colors hover:border-line-strong sm:mt-6 sm:p-4 lg:col-span-5 lg:col-start-8 lg:row-span-3 lg:row-start-1 lg:mt-0 lg:w-full lg:max-w-[480px] lg:self-center lg:justify-self-end lg:p-5"
         >
           <PuzzleMap locale={locale} className="block h-auto w-full" />
           <div className="puzzle-after mt-4 hidden items-end justify-between gap-4 border-t hairline pt-4 sm:flex">
@@ -74,7 +63,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
             </span>
           </div>
         </Link>
-        <div className="col-span-2 lg:col-span-8">
+        <div className="col-span-2 lg:col-span-7">
           <p className="mt-6 max-w-xl text-[1rem] leading-relaxed text-ink-2 sm:mt-8 sm:text-[1.1875rem]">{t.home.heroText}</p>
           <div className="mt-7 flex flex-col gap-3 xs:flex-row sm:mt-9">
             <Link href={`/${locale}/map`} className="btn btn-dark group justify-center">
@@ -87,37 +76,8 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         </div>
       </section>
 
-      {/* The map of Lebanon, framed */}
-      <section className="container-um">
-        <div className="relative h-[62vh] min-h-[420px] overflow-hidden rounded-md border hairline bg-paper-2 sm:h-[70vh]">
-          <MapPreview locale={locale} sites={mapSites} />
-          <div className="pointer-events-none absolute start-4 top-4 z-10 hidden rounded-md sm:block bg-paper/92 px-4 py-3 shadow-sm backdrop-blur sm:start-6 sm:top-6">
-            <p className="eyebrow text-muted">{t.nav.map}</p>
-            <p className="display mt-1 text-[1.25rem]">{t.home.mapTitle}</p>
-          </div>
-          <Link href={`/${locale}/map`} className="btn btn-dark group absolute bottom-4 start-4 z-10 shadow-sm sm:bottom-6 sm:start-6">
-            {t.home.openMap} <ArrowIcon size={16} className="arrow" />
-          </Link>
-        </div>
-        <ul className="mt-4 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-          {stats.map(({ value, label, icon: Icon, href }) => (
-            <li key={label}>
-              <Link href={href} className="card group flex h-full flex-col p-4 transition-colors hover:border-line-strong sm:p-6">
-                <span className="flex items-center justify-between">
-                  <span className="grid size-9 place-items-center rounded-full border hairline text-ink-2">
-                    <Icon size={17} />
-                  </span>
-                  <ArrowIcon size={15} className="arrow text-faint group-hover:text-ink" />
-                </span>
-                <span className="num mt-6 block text-[2.25rem] sm:text-[2.75rem]" dir="ltr">
-                  {formatNumber(value, "en")}
-                </span>
-                <span className="mt-2 block text-[0.8125rem] leading-snug text-muted">{label}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
+      {/* Visitors point the team to places that should be documented */}
+      <SuggestPlace locale={locale} />
 
       {/* Lebanon's districts, north to south */}
       <DistrictStrip locale={locale} sites={sites} />

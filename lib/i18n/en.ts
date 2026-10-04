@@ -116,6 +116,14 @@ const en = {
     openRecord: "Open the record",
     stateTitle: "The state of what we found",
     stateText: "Condition of every documented place",
+    suggestKicker: "Help us document",
+    suggestTitle: "Know a place we should document?",
+    suggestText: "A house in your village, a forgotten souk, a building under threat. Tell us where it is and what you know, and the Urban Makhzan team will look into documenting it.",
+    suggestSteps: [
+      { title: "Tell us where", text: "The town or village, and how to find the place." },
+      { title: "Share what you know", text: "Its story, its condition, and any photos or old documents you have." },
+      { title: "We document it", text: "The team reviews every suggestion and adds documented places to the map." },
+    ],
   },
   map: {
     tagsLegend: "Articles, publications & projects",
@@ -170,9 +178,9 @@ const en = {
   },
   articles: {
     empty: "No articles published yet",
-    emptyText: "Field notes, essays and stories will appear here once the team publishes them.",
+    emptyText: "Stories from the field, perspectives and research will appear here once the team publishes them.",
     title: "Articles",
-    intro: "Field notes, essays and stories about the places in the archive, and the people who keep them alive.",
+    intro: "Stories from the field, perspectives and research on the places in the archive, and the people who keep them alive.",
     all: "All",
     inThisArticle: "Places in this article",
   },
@@ -292,8 +300,8 @@ const en = {
       nabatieh: "Nabatieh",
     },
     category: {
-      "field-notes": "Field notes",
-      essay: "Essay",
+      "field-notes": "From the field",
+      essay: "Perspective",
       architecture: "Architecture",
       history: "History",
       community: "Community",

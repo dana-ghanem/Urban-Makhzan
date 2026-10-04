@@ -4,6 +4,9 @@ import MapExplorer from "@/components/map/MapExplorer";
 import { isLocale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n";
 import { getMapData } from "@/lib/map/data";
+import type { Period } from "@/types/content";
+
+const PERIODS: Period[] = ["phoenician", "roman", "umayyad", "crusader", "mamluk", "ottoman", "mandate", "modern"];
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/map">): Promise<Metadata> {
   const { locale } = await params;
@@ -31,6 +34,7 @@ export default async function MapPage({ params, searchParams }: PageProps<"/[loc
         initialSlug={typeof sp.site === "string" ? sp.site : undefined}
         initialDetails={sp.details === "1" || Boolean(initialAt)}
         initialAt={initialAt}
+        initialPeriod={PERIODS.find((p) => p === sp.period)}
       />
     </div>
   );

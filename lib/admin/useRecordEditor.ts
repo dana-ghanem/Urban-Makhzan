@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { ContentTable, Geometry } from "@/types/content";
 import type { StatusRow, TableRow } from "@/types/database.types";
-import { deleteRecord, getLinks, getRecord, saveRecord, slugExists, syncLinks, type LinkRef } from "./api";
+import { check, db, deleteRecord, getLinks, getRecord, saveRecord, slugExists, syncLinks, type LinkRef } from "./api";
 import { emptyRecord, slugify, titleField } from "./defaults";
 import { deleteDraft, deletePending, getDraft, listPending, putDraft, requestPersistentStorage } from "./localStore";
 
@@ -62,6 +62,10 @@ export function useRecordEditor<T extends ContentTable>(table: T, id: string) {
   const [inDatabase, setInDatabase] = useState(false);
   /** Status of the version stored in the database */
   const [publishedStatus, setPublishedStatus] = useState<StatusRow | null>(null);
+  const publishedRef = useRef<StatusRow | null>(null);
+  useLayoutEffect(() => {
+    publishedRef.current = publishedStatus;
+  }, [publishedStatus]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [sync, setSync] = useState<SyncState>("synced");
@@ -147,6 +151,28 @@ export function useRecordEditor<T extends ContentTable>(table: T, id: string) {
     setSync("local");
   };
 
+  /**
+   * Keywords only link records together (for "Related" on the website), so on a
+   * published record they are saved straight away instead of waiting for
+   * "Publish changes". Returns true when they were written to the database.
+   */
+  const saveKeywordsNow = useCallback(
+    async (keywords: string[]) => {
+      const current = latest.current.row;
+      if (!current || publishedRef.current !== "published" || !navigator.onLine) return false;
+      try {
+        check(await db().from(table).update({ keywords }).eq("id", current.id));
+        if (serverCopy.current) serverCopy.current = { ...serverCopy.current, row: { ...serverCopy.current.row, keywords } as Row };
+        setLastSynced(new Date());
+        return true;
+      } catch (e) {
+        setError(`Keywords could not be saved (${(e as Error).message}). They are kept on this computer; press “Publish changes” to try again.`);
+        return false;
+      }
+    },
+    [table],
+  );
+
   const update = useCallback(
     (patch: Partial<Row>) => {
       setRow((r) => {
@@ -156,9 +182,17 @@ export function useRecordEditor<T extends ContentTable>(table: T, id: string) {
         if (!slugTouched && tf in patch) (next as { slug: string }).slug = slugify(String(patch[tf] ?? ""));
         return next;
       });
+      const keys = Object.keys(patch);
+      if (keys.length === 1 && keys[0] === "keywords" && publishedRef.current === "published" && navigator.onLine) {
+        // Saved live right away; if that fails it falls back to the normal "Publish changes" flow.
+        void saveKeywordsNow((patch as unknown as { keywords: string[] }).keywords).then((ok) => {
+          if (!ok) markDirty();
+        });
+        return;
+      }
       markDirty();
     },
-    [table, slugTouched],
+    [table, slugTouched, saveKeywordsNow],
   );
 
   const setGeometry = useCallback((g: Geometry | null) => {

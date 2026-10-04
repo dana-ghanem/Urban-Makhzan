@@ -7,6 +7,7 @@ import { getArticle, getAttachedMedia, getMediaByIds, getRelatedWithKeywords } f
 import { toMapSite } from "@/lib/map/data";
 import type { MapSite } from "@/lib/map/types";
 import ArticleView from "@/components/views/ArticleView";
+import AdminEditButton from "@/components/layout/AdminEditButton";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/articles/[slug]">): Promise<Metadata> {
   const { locale, slug } = await params;
@@ -26,5 +27,10 @@ export default async function ArticlePage({ params }: PageProps<"/[locale]/artic
   const gallery = attached.filter((m) => !bodyMediaIds.includes(m.id) && m.id !== article.cover?.id);
   const mapSites = related.sites.map((s) => toMapSite(s, locale)).filter((s): s is MapSite => s !== null);
 
-  return <ArticleView locale={locale} article={article} bodyMedia={Object.fromEntries(bodyMedia) as Record<string, Media>} gallery={gallery} related={related} mapSites={mapSites} />;
+  return (
+    <>
+      <ArticleView locale={locale} article={article} bodyMedia={Object.fromEntries(bodyMedia) as Record<string, Media>} gallery={gallery} related={related} mapSites={mapSites} />
+      <AdminEditButton table="articles" id={article.id} />
+    </>
+  );
 }

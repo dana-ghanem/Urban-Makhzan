@@ -23,6 +23,8 @@ type Props = {
   initialTag?: string;
   initialDetails?: boolean;
   initialAt?: { lon: number; lat: number; zoom: number };
+  /** Open with the period filter set (from the home page's layers of time) */
+  initialPeriod?: FilterState["period"];
 };
 
 const desktopQuery = "(min-width: 1024px)";
@@ -38,10 +40,10 @@ function useIsDesktop() {
   );
 }
 
-export default function MapExplorer({ locale, t, sites, tags = [], initialSlug, initialTag, initialDetails = false, initialAt }: Props) {
+export default function MapExplorer({ locale, t, sites, tags = [], initialSlug, initialTag, initialDetails = false, initialAt, initialPeriod }: Props) {
   const isDesktop = useIsDesktop();
   const rtl = locale === "ar";
-  const [filters, setFilters] = useState<FilterState>(emptyFilters);
+  const [filters, setFilters] = useState<FilterState>(initialPeriod ? { ...emptyFilters, period: initialPeriod } : emptyFilters);
   const [view, setView] = useState<"map" | "list">("map");
   const [details, setDetails] = useState(initialDetails);
   const [selectedId, setSelectedId] = useState<string | null>(

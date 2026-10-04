@@ -5,7 +5,6 @@ import { useState } from "react";
 import type { ArticleRow, MediaRow } from "@/types/database.types";
 import { useRecordEditor } from "@/lib/admin/useRecordEditor";
 import en from "@/lib/i18n/en";
-import { cn } from "@/lib/utils";
 import EditorFrame from "../EditorFrame";
 import { Select } from "../fields";
 import { DateField, SlugField } from "../formParts";
@@ -13,6 +12,7 @@ import ArticleDocument from "../ArticleDocument";
 import RelatedPicker from "../RelatedPicker";
 import MapTagField from "../MapTagField";
 import KeywordsField from "../KeywordsField";
+import { uploadMedia } from "@/lib/admin/api";
 
 /** A small titled box in the settings column. */
 function Side({ title, children }: { title: string; children: React.ReactNode }) {
@@ -33,7 +33,28 @@ export default function ArticleForm({ id }: { id: string }) {
   const { row, update } = editor;
   const r = row as ArticleRow | null;
   const [media, setMedia] = useState<MediaRow[]>([]);
-  const photos = media.filter((m) => m.file_type === "photo");
+  // Cover photos uploaded on their own (not placed in the text)
+  const [coverUploads, setCoverUploads] = useState<MediaRow[]>([]);
+  const [coverBusy, setCoverBusy] = useState<string | null>(null);
+  const photos = [...media, ...coverUploads.filter((c) => !media.some((m) => m.id === c.id))].filter((m) => m.file_type === "photo");
+  const cover = photos.find((m) => m.id === r?.cover_media_id);
+
+  const uploadCover = async (file: File | undefined) => {
+    if (!file || !r) return;
+    if (!navigator.onLine) {
+      setCoverBusy("You are offline. Connect to upload a cover photo.");
+      return;
+    }
+    setCoverBusy("Uploading…");
+    try {
+      const m = await uploadMedia(file, { table: "articles", id: r.id });
+      setCoverUploads((list) => [...list, m]);
+      update({ cover_media_id: m.id });
+      setCoverBusy(null);
+    } catch (e) {
+      setCoverBusy((e as Error).message);
+    }
+  };
 
   return (
     <EditorFrame table="articles" editor={editor} wide>
@@ -53,28 +74,44 @@ export default function ArticleForm({ id }: { id: string }) {
             </Side>
 
             <Side title="Cover photo">
-              {photos.length === 0 ? (
-                <p className="text-xs leading-relaxed text-muted">Shown on article cards. Add a photo in the text with “+ Photo / video”. The first one becomes the cover.</p>
-              ) : (
-                <div className="grid grid-cols-3 gap-2">
-                  {photos.map((m) => (
-                    <button
-                      key={m.id}
-                      type="button"
-                      onClick={() => update({ cover_media_id: m.id })}
-                      aria-pressed={r.cover_media_id === m.id}
-                      className={cn("relative aspect-square overflow-hidden border-2 bg-paper-3", r.cover_media_id === m.id ? "border-ink" : "border-transparent opacity-70 hover:opacity-100")}
-                    >
-                      <Image src={m.file_url} alt="" fill sizes="90px" className="object-cover" />
-                    </button>
-                  ))}
+              <p className="text-xs leading-relaxed text-muted">Shown on article cards and at the top of the article. Choose any photo, or upload one only for the cover.</p>
+              {cover ? (
+                <div className="relative aspect-[4/3] overflow-hidden bg-paper-3">
+                  <Image src={cover.file_url} alt="" fill sizes="300px" className="object-cover" />
+                  <span className="absolute start-2 top-2 rounded-full bg-red px-2.5 py-1 text-[0.6875rem] font-medium text-paper">✓ Cover</span>
+                  <button
+                    type="button"
+                    onClick={() => update({ cover_media_id: null })}
+                    className="absolute end-2 top-2 grid size-8 place-items-center rounded-full bg-ink/85 text-lg leading-none text-paper hover:bg-red"
+                    title="Remove the cover (the photo stays in the article)"
+                    aria-label="Remove the cover"
+                  >
+                    ×
+                  </button>
                 </div>
+              ) : (
+                <p className="grid aspect-[4/3] place-items-center border border-dashed border-line-strong bg-paper text-xs text-faint">No cover photo</p>
               )}
-              {r.cover_media_id && (
-                <button type="button" onClick={() => update({ cover_media_id: null })} className="text-xs text-muted underline hover:text-ink">
-                  No cover photo
-                </button>
-              )}
+              {photos.length > 1 || (photos.length === 1 && !cover) ? (
+                <div>
+                  <p className="mb-1.5 text-xs text-muted">Or choose another:</p>
+                  <div className="grid grid-cols-4 gap-1.5">
+                    {photos
+                      .filter((m) => m.id !== r.cover_media_id)
+                      .map((m) => (
+                        <button key={m.id} type="button" onClick={() => update({ cover_media_id: m.id })} className="relative aspect-square overflow-hidden border border-line bg-paper-3 opacity-80 hover:border-ink hover:opacity-100" title="Use as cover">
+                          <Image src={m.file_url} alt="" fill sizes="70px" className="object-cover" />
+                        </button>
+                      ))}
+                  </div>
+                </div>
+              ) : null}
+              <label className="flex h-10 cursor-pointer items-center justify-center gap-2 border border-line-strong bg-paper text-sm hover:border-ink">
+                <input type="file" accept="image/*" className="sr-only" onChange={(e) => void uploadCover(e.target.files?.[0]).finally(() => (e.target.value = ""))} />
+                + Upload a cover photo
+              </label>
+              {coverBusy && <p className="text-xs text-muted">{coverBusy}</p>}
+              {editor.publishedStatus === "published" && <p className="text-xs leading-relaxed text-[#8a5f17]">This article is published: a new cover goes live when you press “Publish changes”.</p>}
             </Side>
 
             <Side title="Tag on the map">

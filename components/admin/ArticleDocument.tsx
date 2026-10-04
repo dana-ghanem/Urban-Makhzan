@@ -158,7 +158,7 @@ export default function ArticleDocument({ row, update, onMediaChange }: Props) {
         await deletePending(p.key);
         setMediaList((prev) => [...prev, m]);
         const next = bodyNow().map((b) => (b.type === "image" && b.media_id === PENDING + p.key ? { ...b, media_id: m.id } : b));
-        latest.current.update({ body: next, ...(!latest.current.row.cover_media_id && m.file_type === "photo" ? { cover_media_id: m.id } : {}) });
+        latest.current.update({ body: next });
       } catch (e) {
         if (isNetworkError(e)) break;
         setError(`${p.name}: ${(e as Error).message}`);
@@ -195,7 +195,9 @@ export default function ArticleDocument({ row, update, onMediaChange }: Props) {
   const removeAt = async (i: number) => {
     const b = body[i];
     const next = body.filter((_, j) => j !== i);
-    setBody(next.length ? next : [{ type: "p", en: "", ar: "" }]);
+    const stillUsed = b.type === "image" && next.some((x) => x.type === "image" && x.media_id === b.media_id);
+    const wasCover = b.type === "image" && !stillUsed && row.cover_media_id === b.media_id;
+    update({ body: next.length ? next : [{ type: "p", en: "", ar: "" }], ...(wasCover ? { cover_media_id: null } : {}) });
     setCurrent(null);
     // A removed photo is deleted too, unless it is still used elsewhere.
     if (b.type === "image" && !next.some((x) => x.type === "image" && x.media_id === b.media_id)) {
@@ -204,7 +206,7 @@ export default function ArticleDocument({ row, update, onMediaChange }: Props) {
         await loadPending();
       } else {
         const m = media.find((x) => x.id === b.media_id);
-        if (m && row.cover_media_id !== m.id) {
+        if (m) {
           await deleteMedia(m).catch(() => {});
           setMediaList((prev) => prev.filter((x) => x.id !== m.id));
         }
@@ -262,7 +264,6 @@ export default function ArticleDocument({ row, update, onMediaChange }: Props) {
         const m = await uploadMedia(f, { table: "articles", id: row.id });
         setMediaList((prev) => [...prev, m]);
         ids.push(m.id);
-        if (!latest.current.row.cover_media_id && m.file_type === "photo") latest.current.update({ cover_media_id: m.id });
       } catch (e) {
         if (!isNetworkError(e)) {
           setError(`${f.name}: ${(e as Error).message}`);
@@ -415,6 +416,10 @@ export default function ArticleDocument({ row, update, onMediaChange }: Props) {
                       onSelect={() => setCurrent(i)}
                       onReplace={() => pickFiles(i, true)}
                       onMakeCover={() => update({ cover_media_id: b.media_id })}
+                      onRemoveCover={() => update({ cover_media_id: null })}
+                      onRemove={() => {
+                        if (window.confirm("Delete this photo or video from the article?")) void removeAt(i);
+                      }}
                       onCaption={(patch) => {
                         setMediaList((prev) => prev.map((m) => (m.id === b.media_id ? { ...m, ...patch } : m)));
                       }}
@@ -461,6 +466,8 @@ function MediaRowView({
   onSelect,
   onReplace,
   onMakeCover,
+  onRemoveCover,
+  onRemove,
   onCaption,
   onSaveCaption,
 }: {
@@ -471,6 +478,8 @@ function MediaRowView({
   onSelect: () => void;
   onReplace: () => void;
   onMakeCover: () => void;
+  onRemoveCover: () => void;
+  onRemove: () => void;
   onCaption: (patch: Partial<MediaRow>) => void;
   onSaveCaption: (patch: Partial<MediaRow>) => void;
 }) {
@@ -480,7 +489,7 @@ function MediaRowView({
   const page = (l: Lang) => {
     const field = l === "en" ? "caption_en" : "caption_ar";
     return (
-      <div key={l} className={cn(`page-${l} min-w-0`, PAGE_PAD)}>
+      <div key={l} className={cn(`page-${l} relative min-w-0 [--pad:1.5rem] sm:[--pad:3rem] lg:[--pad:3.5rem]`, PAGE_PAD)}>
         <button type="button" onClick={onSelect} className="relative block aspect-[4/3] w-full overflow-hidden bg-paper-3" aria-label="Select">
           {url ? (
             isVideo ? (
@@ -495,8 +504,39 @@ function MediaRowView({
             <span className="hatch grid size-full place-items-center text-sm text-muted">{id ? "…" : ""}</span>
           )}
           {pending && <span className="absolute inset-x-0 bottom-0 bg-[#c48a2c]/90 px-2 py-1 text-xs text-paper">Saved on this computer. Uploads when online</span>}
-          {isCover && <span className="absolute start-2 top-2 bg-ink px-1.5 py-0.5 text-[0.625rem] font-semibold uppercase tracking-wider text-paper">Cover</span>}
         </button>
+        {l === "en" && (
+          <>
+            {/* Delete */}
+            <span
+              role="button"
+              tabIndex={0}
+              onClick={onRemove}
+              onKeyDown={(e) => e.key === "Enter" && onRemove()}
+              className="absolute end-[calc(var(--pad,1.5rem)+0.5rem)] top-2 z-10 grid size-8 cursor-pointer place-items-center rounded-full bg-ink/85 text-lg leading-none text-paper shadow transition-colors hover:bg-red"
+              title="Delete this photo"
+              aria-label="Delete this photo"
+            >
+              ×
+            </span>
+            {/* Cover on / off */}
+            {!isVideo && media && (
+              <span
+                role="button"
+                tabIndex={0}
+                onClick={isCover ? onRemoveCover : onMakeCover}
+                onKeyDown={(e) => e.key === "Enter" && (isCover ? onRemoveCover() : onMakeCover())}
+                className={cn(
+                  "absolute start-[calc(var(--pad,1.5rem)+0.5rem)] top-2 z-10 flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium shadow transition-colors",
+                  isCover ? "bg-red text-paper hover:bg-ink" : "bg-paper/95 text-ink hover:bg-ink hover:text-paper",
+                )}
+                title={isCover ? "This is the cover. Press to stop using it as the cover." : "Use this photo as the article's cover"}
+              >
+                {isCover ? "✓ Cover" : "Set as cover"}
+              </span>
+            )}
+          </>
+        )}
         {media && (
           <input
             value={media[field]}
@@ -519,11 +559,6 @@ function MediaRowView({
             <button type="button" onClick={onReplace} className="text-muted underline hover:text-ink">
               Replace
             </button>
-            {!isCover && !isVideo && (
-              <button type="button" onClick={onMakeCover} className="text-muted underline hover:text-ink">
-                Use as cover
-              </button>
-            )}
           </div>
         )}
       </div>

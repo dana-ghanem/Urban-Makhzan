@@ -100,6 +100,7 @@ export default function RecordList({ table }: { table: ContentTable }) {
                   <th className="px-4 py-3 text-start font-semibold">Title</th>
                   <th className="px-4 py-3 text-start font-semibold">Status</th>
                   <th className="px-4 py-3 text-start font-semibold">Updated</th>
+                  <th className="px-4 py-3" />
                 </tr>
               </thead>
               <tbody className="divide-y divide-line">
@@ -123,6 +124,18 @@ export default function RecordList({ table }: { table: ContentTable }) {
                       </span>
                     </td>
                     <td className="px-4 py-3 text-muted">{new Date(i.updated_at).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}</td>
+                    <td className="px-4 py-3">
+                      <span className="flex items-center justify-end gap-2">
+                        {i.status === "published" && (
+                          <a href={`/en/${table}/${i.slug}`} target="_blank" rel="noreferrer" className="text-xs text-muted underline-offset-4 hover:text-ink hover:underline">
+                            View ↗
+                          </a>
+                        )}
+                        <Link href={editHref(table, i.id)} className="btn btn-outline !min-h-8 !px-3.5 !py-1 text-xs hover:!border-red hover:!bg-red">
+                          Edit
+                        </Link>
+                      </span>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -134,7 +147,10 @@ export default function RecordList({ table }: { table: ContentTable }) {
                   <Link href={editHref(table, i.id)} className="block px-4 py-3">
                     <div className="flex items-start justify-between gap-3">
                       <span className="font-medium">{i.title_en || i.title_ar || "(untitled)"}</span>
-                      <StatusBadge status={i.status} className="shrink-0" />
+                      <span className="flex shrink-0 items-center gap-2">
+                        <StatusBadge status={i.status} />
+                        <span className="rounded-full border border-line-strong px-2.5 py-0.5 text-xs">Edit</span>
+                      </span>
                     </div>
                     {i.title_ar && i.title_en && (
                       <p className="mt-0.5 font-[family-name:var(--font-plex-ar)] text-sm text-muted" dir="rtl">
