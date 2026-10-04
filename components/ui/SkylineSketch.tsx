@@ -41,9 +41,9 @@ export default function SkylineSketch({ className }: { className?: string }) {
     { x: 1000, w: 80, h: 58 },
   ];
   return (
-    <svg viewBox="0 0 1200 340" fill="none" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden>
+    <svg viewBox="0 0 1200 340" preserveAspectRatio="xMaxYMax meet" fill="none" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden>
       {/* sun */}
-      <circle cx="820" cy="92" r="24" fill="var(--color-red)" stroke="none" />
+      <circle cx="820" cy="92" r="24" fill="var(--color-red)" stroke="none" style={{ opacity: "var(--sun-opacity, 1)" }} />
       {/* mountains, far and near */}
       <path d="M0 236 110 196l70 18 110-56 90 34 120-62 110 50 80-22 130 54 110-44 100 30 170-48" opacity="0.35" />
       <path d="M0 262 140 238l90 12 120-30 160 34 130-20 150 28 140-26 120 18 150-22" opacity="0.5" />

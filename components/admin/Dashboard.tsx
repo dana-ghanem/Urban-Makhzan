@@ -43,7 +43,7 @@ export default function Dashboard() {
   return (
     <div className="relative isolate overflow-hidden px-4 py-8 sm:px-6 sm:py-10 xl:px-10">
       {/* A hand-drawn Lebanese town in the background of the page */}
-      <SkylineSketch className="pointer-events-none absolute end-0 top-4 -z-10 hidden w-[68%] max-w-[980px] text-ink/35 sm:block [mask-image:linear-gradient(to_right,transparent,black_30%)] rtl:-scale-x-100" />
+      <SkylineSketch className="pointer-events-none absolute inset-x-0 top-0 -z-10 hidden h-[170px] w-full text-ink/20 [--sun-opacity:0.4] sm:block [mask-image:linear-gradient(to_right,transparent_35%,black_70%)] rtl:-scale-x-100" />
       <div className="mx-auto max-w-[1440px] space-y-8">
         {/* Welcome */}
         <div className="pb-6 pt-2">
