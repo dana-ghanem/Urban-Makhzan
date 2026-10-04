@@ -6,14 +6,11 @@ import { getArticles, getProjects, getPublications, getSites } from "@/lib/conte
 import { toMapSite } from "@/lib/map/data";
 import type { MapSite } from "@/lib/map/types";
 import { LANDMARK_COUNT, PLACE_COUNT } from "@/lib/map/places";
-import SectionHeader from "@/components/ui/SectionHeader";
 import EmptyState from "@/components/ui/EmptyState";
-import SiteCard from "@/components/cards/SiteCard";
 import ArticleCard from "@/components/cards/ArticleCard";
-import PublicationCard from "@/components/cards/PublicationCard";
-import ProjectCard from "@/components/cards/ProjectCard";
 import MapPreview from "@/components/map/MapPreview";
 import PuzzleMap from "@/components/map/PuzzleMap";
+import { ConditionBar, DistrictStrip, FeaturedSite, ProjectRows, PublicationRow } from "@/components/home/HomeSections";
 import { ArrowIcon, ArticleIcon, LayersIcon, MapIcon, PinIcon } from "@/components/ui/Icons";
 
 export default async function HomePage({ params }: PageProps<"/[locale]">) {
@@ -24,7 +21,6 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const [sites, articles, publications, projects] = await Promise.all([getSites(), getArticles(), getPublications(), getProjects()]);
   const mapSites = sites.map((s) => toMapSite(s, locale)).filter((s): s is MapSite => s !== null);
   const empty = !sites.length && !articles.length && !publications.length && !projects.length;
-  const [leadArticle, ...moreArticles] = articles;
 
   const stats = [
     { value: PLACE_COUNT, label: t.home.placesNamed, icon: MapIcon, href: `/${locale}/map` },
@@ -43,7 +39,19 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         </p>
         <div className="col-start-1 mt-5 sm:mt-6 lg:col-span-8">
           <h1 className="display text-[1.9rem] leading-[1.1] xs:text-[2.25rem] sm:text-[4rem] lg:text-[5.5rem]">
-            {t.home.heroLead} <em className="text-red">{t.home.heroAccent}</em> {t.home.heroTail}
+            {t.home.heroParts.map((p, i) =>
+              p.s === "country" ? (
+                <span key={i} className="flag-text">
+                  {p.t}
+                </span>
+              ) : p.s === "accent" ? (
+                <em key={i} className="text-ink">
+                  {p.t}
+                </em>
+              ) : (
+                <span key={i}>{p.t}</span>
+              ),
+            )}
           </h1>
           <span className="accent-rule mt-6 sm:mt-8" />
         </div>
@@ -111,60 +119,37 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         </ul>
       </section>
 
+      {/* Lebanon's districts, north to south */}
+      <DistrictStrip locale={locale} sites={sites} />
+
       {empty && (
-        <section className="container-um pt-20">
+        <section className="container-um pt-16">
           <EmptyState title={t.home.emptyTitle} text={t.home.emptyText} />
         </section>
       )}
 
-      {leadArticle && (
-        <section className="container-um pt-24 sm:pt-32">
-          <SectionHeader index={t.pillars[1].question} title={t.home.latestArticles} link={{ href: `/${locale}/articles`, label: t.common.viewAll }} />
-          <div className="mt-12">
-            <ArticleCard article={leadArticle} locale={locale} size="lg" />
-          </div>
-          {moreArticles.length > 0 && (
-            <div className="mt-16 grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
-              {moreArticles.slice(0, 3).map((a) => (
-                <ArticleCard key={a.id} article={a} locale={locale} />
-              ))}
-            </div>
-          )}
-        </section>
-      )}
+      {/* The latest documented place and the condition of everything documented */}
+      {sites[0] && <FeaturedSite locale={locale} site={sites[0]} />}
+      {sites.length > 0 && <ConditionBar locale={locale} sites={sites} />}
 
-      {sites.length > 0 && (
-        <section className="container-um pt-24 sm:pt-32">
-          <SectionHeader index={t.pillars[0].question} title={t.home.featuredSites} text={t.home.featuredSitesText} link={{ href: `/${locale}/map`, label: t.common.viewAll }} />
-          <div className="mt-12 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
-            {sites.slice(0, 4).map((s) => (
-              <SiteCard key={s.id} site={s} locale={locale} />
+      {articles.length > 0 && (
+        <section className="container-um pt-16 sm:pt-20">
+          <div className="flex items-end justify-between gap-4 border-b-2 border-ink pb-3">
+            <h2 className="display text-[1.75rem] sm:text-[2.25rem]">{t.nav.articles}</h2>
+            <Link href={`/${locale}/articles`} className="nav-link eyebrow shrink-0 py-1">
+              {t.common.viewAll}
+            </Link>
+          </div>
+          <div className="mt-8 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+            {articles.slice(0, 3).map((a) => (
+              <ArticleCard key={a.id} article={a} locale={locale} />
             ))}
           </div>
         </section>
       )}
 
-      {publications.length > 0 && (
-        <section className="container-um pt-24 sm:pt-32">
-          <SectionHeader index={t.pillars[2].question} title={t.nav.publications} link={{ href: `/${locale}/publications`, label: t.common.viewAll }} />
-          <div className="mt-12 grid grid-cols-2 gap-x-5 gap-y-14 sm:gap-x-8 md:grid-cols-4">
-            {publications.slice(0, 4).map((p) => (
-              <PublicationCard key={p.id} pub={p} locale={locale} />
-            ))}
-          </div>
-        </section>
-      )}
-
-      {projects.length > 0 && (
-        <section className="container-um pt-24 sm:pt-32">
-          <SectionHeader index={t.pillars[3].question} title={t.nav.projects} link={{ href: `/${locale}/projects`, label: t.common.viewAll }} />
-          <div className="mt-12 grid gap-x-8 gap-y-14 md:grid-cols-2">
-            {projects.slice(0, 2).map((p) => (
-              <ProjectCard key={p.id} project={p} locale={locale} />
-            ))}
-          </div>
-        </section>
-      )}
+      {publications[0] && <PublicationRow locale={locale} pub={publications[0]} />}
+      {projects.length > 0 && <ProjectRows locale={locale} projects={projects.slice(0, 3)} />}
 
       {/* About, on black */}
       <section className="pt-24 sm:pt-32">

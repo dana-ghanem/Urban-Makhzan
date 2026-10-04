@@ -67,6 +67,14 @@ const en = {
     { key: "about", title: "About", question: "Who are we?" },
   ],
   home: {
+    /** The headline in parts: "country" is drawn in the flag's colours, "accent" in italic */
+    heroParts: [
+      { t: "Documenting ", s: "" },
+      { t: "Lebanon's", s: "country" },
+      { t: " ", s: "" },
+      { t: "heritage", s: "accent" },
+      { t: " for a more resilient tomorrow.", s: "" },
+    ],
     heroLead: "Documenting Lebanon's",
     heroAccent: "heritage",
     heroTail: "for a more resilient tomorrow.",
@@ -101,6 +109,13 @@ const en = {
     aboutText:
       "Urban Makhzan is a research and documentation platform. Makhzan means storehouse. We record buildings, sites and landscapes across Lebanon, study how they came to be, and work with communities to keep them alive.",
     aboutCta: "About us",
+    districts: "Explore by district",
+    districtsText: "All 26 districts, north to south. Choose one to open it on the map.",
+    districtPlaces: "documented",
+    featuredPlace: "From the archive",
+    openRecord: "Open the record",
+    stateTitle: "The state of what we found",
+    stateText: "Condition of every documented place",
   },
   map: {
     tagsLegend: "Articles, publications & projects",

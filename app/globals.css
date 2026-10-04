@@ -695,3 +695,21 @@ body:has(.map-page) .masthead-top {
     box-shadow: 0 0 0 18px rgb(200 16 46 / 0);
   }
 }
+
+/* "Lebanon" in the flag's colours: red, white, red bands across the letters, outlined in cedar green */
+.flag-text {
+  display: inline-block;
+  line-height: 1;
+  padding-block: 0.06em 0.16em;
+  background-image: linear-gradient(to bottom, #ee161f 0 42%, #ffffff 42% 68%, #ee161f 68% 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-stroke: 1px #00a859;
+  paint-order: stroke fill;
+}
+[dir="rtl"] .flag-text {
+  line-height: 1.3;
+  padding-block: 0;
+  background-image: linear-gradient(to bottom, #ee161f 0 50%, #ffffff 50% 65%, #ee161f 65% 100%);
+}
