@@ -110,7 +110,7 @@ export default function AdminShell({
     <nav className="relative flex h-full flex-col">
       {/* Sketch of the minaret and old town, drawn into the sidebar background */}
       <div className="pointer-events-none absolute inset-x-0 bottom-0 top-[34%] [@media(max-height:620px)]:hidden" aria-hidden>
-        <Image src="/dashboard/sidebar-sketch.png" alt="" fill sizes="264px" quality={80} className="object-contain object-bottom opacity-45" />
+        <Image src="/dashboard/sidebar-sketch.png" alt="" fill sizes="264px" quality={80} loading="eager" className="object-contain object-bottom opacity-45" />
       </div>
       <div className="relative px-7 pb-6 pt-8">
         <Link href="/adchanges/dashboard" className="block">

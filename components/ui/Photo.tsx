@@ -31,7 +31,7 @@ export default function Photo({ media, locale, sizes, className, imgClassName, p
 
   const img = (
     <div className={cn("relative overflow-hidden bg-paper-3", aspect, !caption && className)}>
-      <Image src={media.url} alt={text || alt || ""} fill sizes={sizes} preload={preload} quality={70} className={cn("object-cover", imgClassName)} />
+      <Image src={media.url} alt={text || alt || ""} fill sizes={sizes} preload={preload} quality={70} unoptimized className={cn("object-cover", imgClassName)} />
     </div>
   );
   if (!caption || (!text && !media.credit)) return caption ? <div className={className}>{img}</div> : img;

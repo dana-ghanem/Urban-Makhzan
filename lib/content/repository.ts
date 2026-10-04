@@ -1,5 +1,6 @@
 import "server-only";
 import { connection } from "next/server";
+import { cache } from "react";
 import type { Article, ContentTable, Media, Project, Publication, Site } from "@/types/content";
 import type { ArticleRow, MediaRow, ProjectRow, PublicationRow, RelatedLinkRow, SiteViewRow } from "@/types/database.types";
 import { getPublicClient } from "@/lib/supabase/server";
@@ -42,14 +43,15 @@ export async function getMediaByIds(ids: string[]) {
 
 /* ---------- Sites ---------- */
 
-export async function getSites(): Promise<Site[]> {
+/** One query per request, shared by the layout (search) and the page. */
+export const getSites = cache(async (): Promise<Site[]> => {
   const client = await db();
   if (!client) return [];
   const { data } = await client.from("sites_view").select("*").eq("status", "published").order("updated_at", { ascending: false });
   const rows = (data ?? []) as SiteViewRow[];
   const idx = await mediaIndex(rows.map((r) => r.cover_media_id));
   return rows.map((r) => toSite(r, idx));
-}
+});
 
 export async function getSite(slug: string): Promise<Site | undefined> {
   const client = await db();
@@ -62,14 +64,15 @@ export async function getSite(slug: string): Promise<Site | undefined> {
 
 /* ---------- Articles ---------- */
 
-export async function getArticles(): Promise<Article[]> {
+/** One query per request, shared by the layout (search) and the page. */
+export const getArticles = cache(async (): Promise<Article[]> => {
   const client = await db();
   if (!client) return [];
   const { data } = await client.from("articles").select("*").eq("status", "published").order("published_at", { ascending: false, nullsFirst: false });
   const rows = (data ?? []) as ArticleRow[];
   const idx = await mediaIndex(rows.map((r) => r.cover_media_id));
   return rows.map((r) => toArticle(r, idx));
-}
+});
 
 export async function getArticle(slug: string): Promise<Article | undefined> {
   const client = await db();
@@ -83,14 +86,15 @@ export async function getArticle(slug: string): Promise<Article | undefined> {
 
 /* ---------- Publications ---------- */
 
-export async function getPublications(): Promise<Publication[]> {
+/** One query per request, shared by the layout (search) and the page. */
+export const getPublications = cache(async (): Promise<Publication[]> => {
   const client = await db();
   if (!client) return [];
   const { data } = await client.from("publications").select("*").eq("status", "published").order("published_at", { ascending: false, nullsFirst: false });
   const rows = (data ?? []) as PublicationRow[];
   const idx = await mediaIndex(rows.flatMap((r) => [r.cover_media_id, r.pdf_file_id]));
   return rows.map((r) => toPublication(r, idx));
-}
+});
 
 export async function getPublication(slug: string): Promise<Publication | undefined> {
   const client = await db();
@@ -103,14 +107,15 @@ export async function getPublication(slug: string): Promise<Publication | undefi
 
 /* ---------- Projects ---------- */
 
-export async function getProjects(): Promise<Project[]> {
+/** One query per request, shared by the layout (search) and the page. */
+export const getProjects = cache(async (): Promise<Project[]> => {
   const client = await db();
   if (!client) return [];
   const { data } = await client.from("projects").select("*").eq("status", "published").order("updated_at", { ascending: false });
   const rows = (data ?? []) as ProjectRow[];
   const idx = await mediaIndex(rows.map((r) => r.cover_media_id));
   return rows.map((r) => toProject(r, idx));
-}
+});
 
 export async function getProject(slug: string): Promise<Project | undefined> {
   const client = await db();

@@ -41,6 +41,7 @@ export function DistrictStrip({ locale, sites }: { locale: Locale; sites: Site[]
             <li key={d.id} className="w-40 shrink-0 snap-start sm:w-44">
               <Link
                 href={`/${locale}/map?at=${d.center[0]},${d.center[1]},${d.zoom}`}
+                prefetch={false}
                 className="card group flex h-full flex-col p-3.5 transition-colors hover:border-ink"
               >
                 <span className="flex items-center justify-between text-[0.625rem] text-faint">

@@ -263,6 +263,7 @@ export default function SearchOverlay({
                 id={`sr-${r.key}`}
                 data-i={i}
                 href={r.href}
+                prefetch={false}
                 onClick={onClose}
                 onMouseMove={() => current !== i && setActive(i)}
                 role="option"

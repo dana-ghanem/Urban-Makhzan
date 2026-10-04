@@ -54,6 +54,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
       lang={locale}
       dir={dirOf(locale)}
       className={fontVariables}
+      data-scroll-behavior="smooth"
     >
       <body className="flex min-h-dvh flex-col">
         <WriteToUsProvider locale={locale} labels={{ write: t.write, form: t.about.form, close: t.nav.close }}>
