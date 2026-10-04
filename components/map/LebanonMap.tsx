@@ -39,6 +39,8 @@ type Props = {
   framePadding?: Partial<PaddingOptions>;
   controllerRef?: React.RefObject<MapController | null>;
   poiLabels?: Record<PoiCategory, string>;
+  /** Open zoomed on this point with a pin (from search: a town or landmark) */
+  initialAt?: { lon: number; lat: number; zoom: number };
   className?: string;
 };
 
@@ -100,6 +102,7 @@ export default function LebanonMap({
   framePadding,
   controllerRef,
   poiLabels,
+  initialAt,
   className,
 }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -512,6 +515,29 @@ export default function LebanonMap({
     if (selectedId) focus(selectedId, true);
      
   }, [selectedId, ready]);
+
+  /* ---------- Opened from search: fly to the place and pin it ---------- */
+  const atLon = initialAt?.lon;
+  const atLat = initialAt?.lat;
+  const atZoom = initialAt?.zoom;
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !ready || atLon === undefined || atLat === undefined) return;
+    let marker: { remove: () => void } | null = null;
+    let cancelled = false;
+    map.flyTo({ center: [atLon, atLat], zoom: atZoom ?? 13, duration: 1400, essential: true });
+    import("maplibre-gl").then((mod) => {
+      if (cancelled) return;
+      const lib = (mod as unknown as { default?: typeof mod }).default ?? mod;
+      const el = document.createElement("div");
+      el.className = "um-search-pin";
+      marker = new lib.Marker({ element: el }).setLngLat([atLon, atLat]).addTo(map);
+    });
+    return () => {
+      cancelled = true;
+      marker?.remove();
+    };
+  }, [ready, atLon, atLat, atZoom]);
 
   /* ---------- Focus (mini maps) ---------- */
   useEffect(() => {

@@ -6,7 +6,6 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { Dictionary } from "@/lib/i18n/en";
 import type { Locale } from "@/types/content";
-import { cn } from "@/lib/utils";
 import { SearchIcon } from "@/components/ui/Icons";
 import LanguageSwitcher from "./LanguageSwitcher";
 import SearchOverlay, { type SearchItem } from "./SearchOverlay";
@@ -76,31 +75,28 @@ export default function Header({ locale, t, searchIndex }: Props) {
               <Link
                 key={s}
                 href={`/${locale}/${s}`}
-                className={cn("eyebrow relative flex items-center gap-2 py-2 transition-colors", isActive(s) ? "text-ink" : "text-muted hover:text-ink")}
+                className="nav-link eyebrow py-2"
                 aria-current={isActive(s) ? "page" : undefined}
               >
-                {isActive(s) && <span className="size-1.5 rounded-full bg-red" aria-hidden />}
                 {t.nav[s]}
               </Link>
             ))}
           </nav>
 
-          <div className="flex items-center gap-1.5 sm:gap-2">
+          <div className="flex min-w-0 flex-1 items-center justify-end gap-2 lg:flex-none">
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
-              className="hidden h-10 w-56 items-center gap-2.5 rounded-full border hairline bg-card px-4 text-sm text-faint transition-colors hover:border-line-strong hover:text-muted xl:flex"
+              className="flex h-10 min-w-0 max-w-56 flex-1 items-center gap-2.5 rounded-full border border-line-strong bg-card px-3.5 text-sm text-muted transition-colors hover:border-ink hover:text-ink lg:w-12 lg:flex-none lg:justify-center lg:px-0 xl:w-56 xl:justify-start xl:px-4"
+              aria-label={t.nav.search}
             >
-              <SearchIcon size={16} />
-              <span className="flex-1 text-start">{t.nav.search}</span>
-              <kbd className="font-sans text-[0.6875rem] text-faint" dir="ltr">
+              <SearchIcon size={16} className="shrink-0" />
+              <span className="flex-1 truncate text-start lg:hidden xl:inline">{t.nav.search}</span>
+              <kbd className="hidden font-sans text-[0.6875rem] text-faint xl:inline" dir="ltr">
                 Ctrl K
               </kbd>
             </button>
-            <button type="button" onClick={() => setSearchOpen(true)} className="grid size-10 place-items-center rounded-full text-ink transition-colors hover:bg-paper-2 xl:hidden" aria-label={t.nav.search}>
-              <SearchIcon size={18} />
-            </button>
-            <LanguageSwitcher locale={locale} label={t.lang.switchTo} aria={t.lang.switchLabel} className="hidden sm:inline-flex" />
+            <LanguageSwitcher locale={locale} label={t.lang.switchTo} aria={t.lang.switchLabel} />
             <button type="button" onClick={() => openWrite()} className="btn btn-dark ms-1 hidden !min-h-10 !py-2 lg:inline-flex">
               {t.write.title}
             </button>
@@ -111,14 +107,13 @@ export default function Header({ locale, t, searchIndex }: Props) {
             <Link
               key={s}
               href={`/${locale}/${s}`}
-              className={cn("eyebrow flex shrink-0 items-center gap-2 py-2 !tracking-[0.14em] transition-colors", isActive(s) ? "text-ink" : "text-muted")}
+              className="nav-link eyebrow shrink-0 py-2.5 !tracking-[0.14em]"
               aria-current={isActive(s) ? "page" : undefined}
             >
-              {isActive(s) && <span className="size-1.5 rounded-full bg-red" aria-hidden />}
               {t.nav[s]}
             </Link>
           ))}
-          <button type="button" onClick={() => openWrite()} className="eyebrow ms-auto shrink-0 py-2 text-red">
+          <button type="button" onClick={() => openWrite()} className="nav-link eyebrow ms-auto shrink-0 py-2.5 !tracking-[0.14em] !text-red hover:!text-ink active:!text-ink">
             {t.write.title}
           </button>
         </nav>

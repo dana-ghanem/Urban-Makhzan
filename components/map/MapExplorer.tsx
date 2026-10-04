@@ -22,6 +22,7 @@ type Props = {
   /** "articles/slug" — opens a tagged item */
   initialTag?: string;
   initialDetails?: boolean;
+  initialAt?: { lon: number; lat: number; zoom: number };
 };
 
 const desktopQuery = "(min-width: 1024px)";
@@ -37,7 +38,7 @@ function useIsDesktop() {
   );
 }
 
-export default function MapExplorer({ locale, t, sites, tags = [], initialSlug, initialTag, initialDetails = false }: Props) {
+export default function MapExplorer({ locale, t, sites, tags = [], initialSlug, initialTag, initialDetails = false, initialAt }: Props) {
   const isDesktop = useIsDesktop();
   const rtl = locale === "ar";
   const [filters, setFilters] = useState<FilterState>(emptyFilters);
@@ -249,6 +250,7 @@ export default function MapExplorer({ locale, t, sites, tags = [], initialSlug, 
           framePadding={framePadding}
           controllerRef={controller}
           poiLabels={t.labels.poi}
+          initialAt={initialAt}
           className={cn(view === "list" && "invisible")}
         />
 

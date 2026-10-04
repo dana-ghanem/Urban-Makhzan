@@ -25,8 +25,8 @@ export default function LanguageSwitcher({ locale, label, aria, className, tone 
         window.location.assign(target + window.location.search + window.location.hash);
       }}
       className={cn(
-        "inline-flex h-10 items-center rounded-full px-3 text-[0.9375rem] transition-colors",
-        tone === "ink" ? "text-ink hover:bg-paper-2" : "text-paper hover:bg-paper/10",
+        "inline-flex h-10 shrink-0 items-center rounded-full border px-4 text-[0.9375rem] leading-none transition-colors",
+        tone === "ink" ? "border-line-strong text-ink hover:border-ink hover:bg-ink hover:text-paper" : "border-paper/30 text-paper hover:bg-paper hover:text-ink",
         other === "ar" ? "font-[family-name:var(--font-readex)]" : "font-[family-name:var(--font-jost)]",
         className,
       )}

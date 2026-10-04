@@ -641,3 +641,57 @@ body:has(.map-page) .masthead-top {
     --subnav-h: 0px;
   }
 }
+
+/* ---------- Menu links: darker on hover with a red line drawing in underneath ---------- */
+.nav-link {
+  position: relative;
+  color: var(--color-muted);
+  transition: color 0.2s;
+}
+.nav-link::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--color-red);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+[dir="rtl"] .nav-link::after {
+  transform-origin: right;
+}
+.nav-link:hover,
+.nav-link:focus-visible,
+.nav-link:active,
+.nav-link[aria-current="page"] {
+  color: var(--color-ink);
+}
+.nav-link:hover::after,
+.nav-link:focus-visible::after,
+.nav-link:active::after,
+.nav-link[aria-current="page"]::after {
+  transform: scaleX(1);
+}
+
+/* The search field shows focus with its rounded border instead of an outline */
+.search-input:focus-visible {
+  outline: none;
+}
+
+/* Place opened from the search: a red pin with a soft pulse */
+.um-search-pin {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: var(--color-red);
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 0 rgb(200 16 46 / 0.5);
+  animation: um-pin-pulse 1.8s ease-out infinite;
+}
+@keyframes um-pin-pulse {
+  to {
+    box-shadow: 0 0 0 18px rgb(200 16 46 / 0);
+  }
+}
