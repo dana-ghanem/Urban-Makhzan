@@ -5,7 +5,6 @@ import { tr } from "@/lib/i18n";
 import { getAttachedMedia, getRelated, getSite, getSites } from "@/lib/content/repository";
 import { toMapSite } from "@/lib/map/data";
 import SiteView from "@/components/views/SiteView";
-import AdminEditButton from "@/components/layout/AdminEditButton";
 export async function generateMetadata({ params }: PageProps<"/[locale]/sites/[slug]">): Promise<Metadata> {
   const { locale, slug } = await params;
   if (!isLocale(locale)) return {};
@@ -36,10 +35,5 @@ export default async function SitePage({ params }: PageProps<"/[locale]/sites/[s
         .slice(0, 4)
     : [];
 
-  return (
-    <>
-      <SiteView locale={locale} site={site} media={media} related={related} nearby={nearby} mapSite={toMapSite(site, locale)} />
-      <AdminEditButton table="sites" id={site.id} />
-    </>
-  );
+  return <SiteView locale={locale} site={site} media={media} related={related} nearby={nearby} mapSite={toMapSite(site, locale)} />;
 }

@@ -43,6 +43,7 @@ const ar: Dictionary = {
     keyword: "كلمة مفتاحية",
     relatedSites: "مواقع ذات صلة",
     relatedArticles: "مقالات ذات صلة",
+    moreArticles: "مقالات أخرى",
     relatedPublications: "منشورات ذات صلة",
     relatedProjects: "مشاريع ذات صلة",
     sources: "المصادر",

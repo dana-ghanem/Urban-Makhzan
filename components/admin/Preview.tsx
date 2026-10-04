@@ -113,7 +113,6 @@ export default function Preview() {
         locale={locale}
         article={article}
         bodyMedia={Object.fromEntries([...idx].filter(([k]) => bodyIds.includes(k)))}
-        gallery={media.filter((m) => !bodyIds.includes(m.id) && m.id !== article.cover?.id)}
         related={data.related}
         mapSites={data.related.sites.map((s) => toMapSite(s, locale)).filter((s) => s !== null)}
       />

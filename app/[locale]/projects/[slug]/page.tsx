@@ -6,7 +6,6 @@ import { getAttachedMedia, getProject, getRelatedWithKeywords } from "@/lib/cont
 import { toMapSite } from "@/lib/map/data";
 import type { MapSite } from "@/lib/map/types";
 import ProjectView from "@/components/views/ProjectView";
-import AdminEditButton from "@/components/layout/AdminEditButton";
 export async function generateMetadata({ params }: PageProps<"/[locale]/projects/[slug]">): Promise<Metadata> {
   const { locale, slug } = await params;
   if (!isLocale(locale)) return {};
@@ -21,10 +20,5 @@ export default async function ProjectPage({ params }: PageProps<"/[locale]/proje
   if (!project) notFound();
   const [media, related] = await Promise.all([getAttachedMedia("projects", project.id), getRelatedWithKeywords("projects", project.id, project.keywords)]);
   const mapSites = related.sites.map((s) => toMapSite(s, locale)).filter((s): s is MapSite => s !== null);
-  return (
-    <>
-      <ProjectView locale={locale} project={project} media={media} related={related} mapSites={mapSites} />
-      <AdminEditButton table="projects" id={project.id} />
-    </>
-  );
+  return <ProjectView locale={locale} project={project} media={media} related={related} mapSites={mapSites} />;
 }

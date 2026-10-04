@@ -200,15 +200,31 @@ export async function getKeywordMatches(table: ContentTable, id: string, keyword
   const wanted = [...new Set(keywords.map((k) => k.trim().toLowerCase()).filter(Boolean))];
   if (!client || !wanted.length) return empty;
 
+  // Text columns searched for the keywords, besides the keyword lists themselves.
+  const textColumns = { articles: ["title_en", "title_ar", "excerpt_en", "excerpt_ar"], publications: ["title_en", "title_ar", "subtitle_en", "subtitle_ar"], projects: ["title_en", "title_ar", "summary_en", "summary_ar"] } as const;
+  // Only plain words go into the text search (commas or brackets would break the filter).
+  const words = wanted.filter((k) => /^[\p{L}\p{N} '-]{2,}$/u.test(k)).slice(0, 8);
+
   const fetchKind = async <T extends { id: string; keywords?: string[] | null; cover_media_id: string | null }>(t: "articles" | "publications" | "projects") => {
-    const { data, error } = await client.from(t).select("*").eq("status", "published").overlaps("keywords", wanted).neq("id", table === t ? id : "00000000-0000-0000-0000-000000000000").limit(24);
+    const conditions = [`keywords.ov.{${wanted.map((k) => `"${k.replace(/"/g, "")}"`).join(",")}}`, ...words.flatMap((w) => textColumns[t].map((c) => `${c}.ilike.*${w}*`))];
+    const { data, error } = await client.from(t).select("*").eq("status", "published").or(conditions.join(",")).neq("id", table === t ? id : "00000000-0000-0000-0000-000000000000").limit(24);
     if (error || !data) return [] as T[];
-    const score = (r: T) => (r.keywords ?? []).filter((k) => wanted.includes(k)).length;
+    // Shared keywords count most; a keyword in the title or summary counts too.
+    const score = (r: T) => {
+      const rec = r as unknown as Record<string, string>;
+      const text = textColumns[t].map((c) => (rec[c] ?? "").toLowerCase()).join(" ");
+      return (r.keywords ?? []).filter((k) => wanted.includes(k)).length * 2 + words.filter((w) => text.includes(w)).length;
+    };
     return (data as T[]).sort((a, b) => score(b) - score(a)).slice(0, perKind);
   };
   const [a, p, j] = await Promise.all([fetchKind<ArticleRow>("articles"), fetchKind<PublicationRow>("publications"), fetchKind<ProjectRow>("projects")]);
   const idx = await mediaIndex([...a, ...p, ...j].map((r) => r.cover_media_id));
   return { sites: [], articles: a.map((r) => toArticle(r, idx)), publications: p.map((r) => toPublication(r, idx)), projects: j.map((r) => toProject(r, idx)) };
+}
+
+/** The latest published articles, for "More articles" when an article has nothing related yet. */
+export async function getLatestArticles(exceptId: string, limit = 3): Promise<Article[]> {
+  return (await getArticles()).filter((a) => a.id !== exceptId).slice(0, limit);
 }
 
 /** Hand-made links first, then items sharing keywords, without duplicates. */

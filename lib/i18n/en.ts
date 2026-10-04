@@ -42,6 +42,7 @@ const en = {
     keyword: "Keyword",
     relatedSites: "Related sites",
     relatedArticles: "Related articles",
+    moreArticles: "More articles",
     relatedPublications: "Related publications",
     relatedProjects: "Related projects",
     sources: "Sources",

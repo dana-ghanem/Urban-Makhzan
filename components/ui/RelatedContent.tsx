@@ -13,13 +13,27 @@ type Kind = keyof Related;
  * "Related" sections under a record: items linked by hand in the admin first,
  * then items sharing its keywords. Renders nothing when there are none.
  */
-export default function RelatedContent({ locale, related, show = ["articles", "publications", "projects", "sites"], className }: { locale: Locale; related: Related; show?: Kind[]; className?: string }) {
+export default function RelatedContent({
+  locale,
+  related,
+  show = ["articles", "publications", "projects", "sites"],
+  className,
+  titleOverrides,
+}: {
+  locale: Locale;
+  related: Related;
+  show?: Kind[];
+  className?: string;
+  /** e.g. "More articles" when the list is a fallback rather than related items */
+  titleOverrides?: Partial<Record<Kind, string>>;
+}) {
   const t = getDictionary(locale);
   const titles: Record<Kind, string> = {
     sites: t.common.relatedSites,
     articles: t.common.relatedArticles,
     publications: t.common.relatedPublications,
     projects: t.common.relatedProjects,
+    ...titleOverrides,
   };
   const groups = show.filter((k) => related[k].length > 0);
   if (!groups.length) return null;
