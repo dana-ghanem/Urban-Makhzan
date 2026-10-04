@@ -37,11 +37,10 @@ export const cazas: Record<string, { name: L10n; governorate: Governorate }> = {
 };
 
 /** Cartographic labels for seas, valleys and mountain regions (not present as points in OSM). */
-export const regions: { name: L10n; coordinates: [number, number]; rank: 1 | 2 }[] = [
-  { name: { en: "Mediterranean Sea", ar: "البحر الأبيض المتوسط" }, coordinates: [35.22, 33.95], rank: 1 },
-  { name: { en: "Mount Lebanon", ar: "جبل لبنان" }, coordinates: [35.87, 34.07], rank: 1 },
+export const regions: { name: L10n; coordinates: [number, number]; rank: 1 | 2; water?: boolean }[] = [
+  { name: { en: "Mediterranean Sea", ar: "البحر الأبيض المتوسط" }, coordinates: [35.22, 33.95], rank: 1, water: true },
+  { name: { en: "Mount Lebanon", ar: "جبل لبنان" }, coordinates: [35.74, 34.04], rank: 1 },
   { name: { en: "Bekaa Valley", ar: "سهل البقاع" }, coordinates: [36.03, 33.93], rank: 1 },
-  { name: { en: "Anti-Lebanon", ar: "السلسلة الشرقية" }, coordinates: [36.33, 33.78], rank: 2 },
   { name: { en: "Chouf", ar: "الشوف" }, coordinates: [35.63, 33.64], rank: 2 },
   { name: { en: "Akkar", ar: "عكار" }, coordinates: [36.16, 34.59], rank: 2 },
 ];

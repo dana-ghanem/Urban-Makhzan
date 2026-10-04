@@ -35,19 +35,40 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
 
   return (
     <>
-      {/* Opening: headline and the puzzle map */}
-      <section className="container-um grid gap-10 pb-14 pt-12 sm:pt-20 lg:grid-cols-12 lg:items-center lg:gap-14 lg:pb-20 lg:pt-24">
-        <div className="lg:col-span-8">
-          <p className="eyebrow flex items-center gap-2.5 text-muted">
-            <span className="size-1.5 rounded-full bg-red" aria-hidden />
-            {t.home.heroKicker}
-          </p>
-          <h1 className="display mt-6 max-w-[16ch] text-[2.75rem] sm:text-[4.5rem] lg:text-[5.5rem]">
+      {/* Opening: headline and the puzzle map, side by side on every screen */}
+      <section className="container-um grid grid-cols-[minmax(0,1fr)_minmax(0,40%)] items-start gap-x-4 pb-14 pt-8 sm:gap-x-8 sm:pt-20 lg:grid-cols-12 lg:gap-x-14 lg:pb-20 lg:pt-24">
+        <p className="eyebrow col-span-2 flex items-center gap-2.5 text-muted lg:col-span-8">
+          <span className="size-1.5 shrink-0 rounded-full bg-red" aria-hidden />
+          {t.home.heroKicker}
+        </p>
+        <div className="col-start-1 mt-5 sm:mt-6 lg:col-span-8">
+          <h1 className="display text-[1.9rem] leading-[1.1] xs:text-[2.25rem] sm:text-[4rem] lg:text-[5.5rem]">
             {t.home.heroLead} <em className="text-red">{t.home.heroAccent}</em> {t.home.heroTail}
           </h1>
-          <span className="accent-rule mt-8" />
-          <p className="mt-8 max-w-xl text-[1.0625rem] leading-relaxed text-ink-2 sm:text-[1.1875rem]">{t.home.heroText}</p>
-          <div className="mt-9 flex flex-col gap-3 xs:flex-row">
+          <span className="accent-rule mt-6 sm:mt-8" />
+        </div>
+        {/* Lebanon as a puzzle: the pieces come together when the page opens */}
+        <Link
+          href={`/${locale}/map`}
+          className="card group relative col-start-2 row-start-2 mt-5 block overflow-hidden p-1.5 transition-colors hover:border-line-strong sm:mt-6 sm:p-4 lg:col-span-4 lg:col-start-9 lg:row-span-3 lg:row-start-1 lg:mt-0 lg:w-full lg:max-w-[380px] lg:self-center lg:justify-self-end lg:p-5"
+        >
+          <PuzzleMap locale={locale} className="block h-auto w-full" />
+          <div className="puzzle-after mt-4 hidden items-end justify-between gap-4 border-t hairline pt-4 sm:flex">
+            <span>
+              <span className="eyebrow flex items-center gap-2 text-muted">
+                <span className="size-1.5 rounded-full bg-red" aria-hidden />
+                {t.nav.map}
+              </span>
+              <span className="display mt-1.5 block text-[1.25rem]">{t.home.mapTitle}</span>
+            </span>
+            <span className="arrow-circle shrink-0">
+              <ArrowIcon size={14} className="arrow" />
+            </span>
+          </div>
+        </Link>
+        <div className="col-span-2 lg:col-span-8">
+          <p className="mt-6 max-w-xl text-[1rem] leading-relaxed text-ink-2 sm:mt-8 sm:text-[1.1875rem]">{t.home.heroText}</p>
+          <div className="mt-7 flex flex-col gap-3 xs:flex-row sm:mt-9">
             <Link href={`/${locale}/map`} className="btn btn-dark group justify-center">
               {t.home.exploreMap} <ArrowIcon size={16} className="arrow" />
             </Link>
@@ -56,19 +77,6 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
             </Link>
           </div>
         </div>
-        {/* Lebanon as a puzzle: the pieces come together when the page opens */}
-        <Link href={`/${locale}/map`} className="card group relative mx-auto block w-full max-w-[340px] overflow-hidden p-4 transition-colors hover:border-line-strong sm:p-5 lg:col-span-4 lg:mx-0 lg:max-w-none lg:justify-self-end xl:max-w-[380px]">
-          <PuzzleMap locale={locale} className="block h-auto w-full" />
-          <div className="puzzle-after mt-4 flex items-end justify-between gap-4 border-t hairline pt-4">
-            <span>
-              <span className="eyebrow flex items-center gap-2 text-muted"><span className="size-1.5 rounded-full bg-red" aria-hidden />{t.nav.map}</span>
-              <span className="display mt-1.5 block text-[1.25rem]">{t.home.mapTitle}</span>
-            </span>
-            <span className="arrow-circle shrink-0">
-              <ArrowIcon size={14} className="arrow" />
-            </span>
-          </div>
-        </Link>
       </section>
 
       {/* The map of Lebanon, framed */}

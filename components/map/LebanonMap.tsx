@@ -245,7 +245,7 @@ export default function LebanonMap({
           type: "geojson",
           data: {
             type: "FeatureCollection",
-            features: regions.map((r) => ({ type: "Feature", geometry: { type: "Point", coordinates: r.coordinates }, properties: { name: r.name[locale], rank: r.rank } })),
+            features: regions.map((r) => ({ type: "Feature", geometry: { type: "Point", coordinates: r.coordinates }, properties: { name: r.name[locale], rank: r.rank, water: Boolean(r.water) } })),
           },
         });
         const latin = locale === "en";
@@ -295,23 +295,45 @@ export default function LebanonMap({
             paint: { "text-color": rank >= 3 ? "#56544c" : palette.label, "text-halo-color": palette.halo, "text-halo-width": 1.6 },
           });
         }
+        // Regions (Mount Lebanon, Bekaa, Chouf, Akkar) look exactly like the main cities: dot and bold name.
+        m.addLayer({
+          id: "region-dots",
+          type: "circle",
+          source: "regions",
+          maxzoom: 11,
+          filter: ["!", ["get", "water"]],
+          paint: { "circle-radius": 3, "circle-color": "#34383b", "circle-opacity": ["interpolate", ["linear"], ["zoom"], 10, 1, 11, 0] },
+        });
         m.addLayer({
           id: "region-labels",
           type: "symbol",
           source: "regions",
           maxzoom: 11,
+          filter: ["!", ["get", "water"]],
           layout: {
             "text-field": ["get", "name"],
-            "text-font": ["Noto Sans Italic"],
-            "text-size": ["match", ["get", "rank"], 1, 13, 11.5],
-            "text-letter-spacing": latin ? 0.25 : 0,
+            "text-font": ["Noto Sans Bold"],
+            "text-size": ["interpolate", ["linear"], ["zoom"], 7, 13, 13, 18],
+            "text-anchor": "bottom",
+            "text-offset": [0, -0.45],
+            "text-letter-spacing": latin ? 0.04 : 0,
             "text-transform": latin ? "uppercase" : "none",
-            "text-max-width": 7,
+            "text-max-width": 8,
           },
+          paint: { "text-color": palette.label, "text-halo-color": palette.halo, "text-halo-width": 1.6 },
+        });
+        // The sea keeps a soft label: it is water, not a place.
+        m.addLayer({
+          id: "sea-label",
+          type: "symbol",
+          source: "regions",
+          maxzoom: 11,
+          filter: ["get", "water"],
+          layout: { "text-field": ["get", "name"], "text-font": ["Noto Sans Italic"], "text-size": 13, "text-letter-spacing": latin ? 0.25 : 0, "text-transform": latin ? "uppercase" : "none", "text-max-width": 7 },
           paint: { "text-color": "#8d8879", "text-halo-color": palette.halo, "text-halo-width": 1 },
         });
         // Region names sit beneath city names, so cities always win label collisions.
-        m.moveLayer("region-labels", "city-dots-1");
+        for (const id of ["sea-label", "region-labels", "region-dots"]) m.moveLayer(id, "city-dots-1");
 
         // Archive markers — always on top
         m.addLayer({

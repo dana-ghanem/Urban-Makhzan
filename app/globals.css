@@ -38,6 +38,8 @@
 
 :root {
   --header-h: 72px;
+  --subnav-h: 44px;
+  --sticky-h: calc(var(--header-h) + var(--subnav-h));
   /* Arabic: Readex Pro text, Noto Naskh headlines */
   --font-readex: var(--font-readex-ar), var(--font-readex-latin);
   --font-plex-ar: var(--font-readex);
@@ -631,5 +633,11 @@ body:has(.map-page) .masthead-top {
   .puzzle-seam {
     animation: none;
     opacity: 0.07;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --subnav-h: 0px;
   }
 }

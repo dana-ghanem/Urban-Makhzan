@@ -1,4 +1,6 @@
-import { CAZAS, CITIES, OUTLINE, PUZZLE_H as H, PUZZLE_W as W } from "@/lib/map/puzzle-shape";
+/** Same proportions as the map images in public/home (600 × 766). */
+const W = 300;
+const H = 383;
 import type { Locale } from "@/types/content";
 
 const COLS = 3;
@@ -38,32 +40,18 @@ function piecePath(r: number, c: number) {
   return `M${x0} ${y0}${edge([x0, y0], [x1, y0], top)}${edge([x1, y0], [x1, y1], right)}${edge([x1, y1], [x0, y1], bottom)}${edge([x0, y1], [x0, y0], left)}Z`;
 }
 
-/** The map itself, drawn once and shown through every piece. */
+/**
+ * The website's own map of Lebanon (OpenStreetMap data, Urban Makhzan style),
+ * saved as an image in each language and shown through every piece.
+ * Recreate the images after changing the map style.
+ */
 function MapArt({ locale }: { locale: Locale }) {
   return (
     <>
-      <rect width={W} height={H} fill="var(--color-card)" />
-      {/* sea: faint horizontal strokes */}
-      {Array.from({ length: 26 }, (_, i) => (
-        <path key={i} d={`M0 ${10 + i * 15}h${W}`} stroke="var(--color-line)" strokeWidth="0.6" />
-      ))}
-      <path d={OUTLINE} fill="var(--color-paper-2)" stroke="var(--color-ink)" strokeWidth="1.1" strokeLinejoin="round" />
-      <path d={CAZAS} fill="none" stroke="var(--color-ink)" strokeOpacity="0.28" strokeWidth="0.6" strokeDasharray="2 2.5" />
-      {CITIES.map((c) => (
-        <g key={c.en}>
-          <circle cx={c.x} cy={c.y} r={c.en === "Beirut" ? 3.2 : 2} fill={c.en === "Beirut" ? "var(--color-red)" : "var(--color-ink)"} />
-          <text
-            x={c.x + (c.x > W * 0.62 ? -5 : 5)}
-            y={c.y + 3}
-            textAnchor={c.x > W * 0.62 ? "end" : "start"}
-            fontSize="9"
-            fill="var(--color-ink-2)"
-            style={{ fontFamily: "var(--font-sans)" }}
-          >
-            {locale === "ar" ? c.ar : c.en}
-          </text>
-        </g>
-      ))}
+      <image href={`/home/lebanon-map-${locale}.webp`} width={W} height={H} preserveAspectRatio="xMidYMid slice" />
+      <text x={W - 6} y={H - 6} textAnchor="end" fontSize="7" fill="var(--color-muted)" style={{ fontFamily: "var(--font-sans)" }}>
+        © OpenStreetMap
+      </text>
     </>
   );
 }

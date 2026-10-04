@@ -92,7 +92,7 @@ export default function SiteView({ locale, site, media, related, nearby, mapSite
       <div className="container-um grid gap-12 py-10 sm:py-14 lg:grid-cols-12 lg:gap-14">
         <div className="min-w-0 lg:col-span-8">
           {/* Section tabs — scroll horizontally on small screens */}
-          <nav className="no-scrollbar sticky top-[var(--header-h)] z-20 -mx-4 flex gap-1 overflow-x-auto border-b hairline bg-paper/95 px-4 backdrop-blur sm:mx-0 sm:px-0" aria-label={t.site.identity}>
+          <nav className="no-scrollbar sticky top-[var(--sticky-h)] z-20 -mx-4 flex gap-1 overflow-x-auto border-b hairline bg-paper/95 px-4 backdrop-blur sm:mx-0 sm:px-0" aria-label={t.site.identity}>
             {sections.map((s) => (
               <a key={s.id} href={`#${s.id}`} className="eyebrow shrink-0 border-b-2 border-transparent px-3 py-3.5 text-muted transition-colors first:ps-0 hover:border-red hover:text-ink">
                 {s.title}
@@ -101,7 +101,7 @@ export default function SiteView({ locale, site, media, related, nearby, mapSite
           </nav>
 
           {sections.map((s) => (
-            <section key={s.id} id={s.id} className="scroll-mt-[calc(var(--header-h)+56px)] border-b hairline py-9 last:border-0">
+            <section key={s.id} id={s.id} className="scroll-mt-[calc(var(--sticky-h)+56px)] border-b hairline py-9 last:border-0">
               <h2 className="display text-[1.75rem] sm:text-3xl">{s.title}</h2>
               <div className="mt-4">
                 {s.extra}
@@ -149,7 +149,7 @@ export default function SiteView({ locale, site, media, related, nearby, mapSite
         </div>
 
         <aside className="lg:col-span-4">
-          <div className="space-y-8 lg:sticky lg:top-[calc(var(--header-h)+24px)]">
+          <div className="space-y-8 lg:sticky lg:top-[calc(var(--sticky-h)+24px)]">
             <div className="border hairline">
               {mapSite ? (
                 <>

@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 import type { Dictionary } from "@/lib/i18n/en";
 import type { Locale } from "@/types/content";
 import { cn } from "@/lib/utils";
-import { ArrowIcon, CloseIcon, MenuIcon, SearchIcon } from "@/components/ui/Icons";
+import { SearchIcon } from "@/components/ui/Icons";
 import LanguageSwitcher from "./LanguageSwitcher";
 import SearchOverlay, { type SearchItem } from "./SearchOverlay";
 import { useWriteToUs } from "@/components/contact/WriteToUs";
@@ -23,23 +23,14 @@ const sections = ["map", "articles", "publications", "projects", "about"] as con
 export default function Header({ locale, t, searchIndex }: Props) {
   const pathname = usePathname();
   const router = useRouter();
-  const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
 
-  // Close the mobile menu whenever the route changes.
+  // Close the search whenever the route changes.
   const [lastPath, setLastPath] = useState(pathname);
   if (pathname !== lastPath) {
     setLastPath(pathname);
-    setMenuOpen(false);
     setSearchOpen(false);
   }
-
-  useEffect(() => {
-    document.documentElement.style.overflow = menuOpen ? "hidden" : "";
-    return () => {
-      document.documentElement.style.overflow = "";
-    };
-  }, [menuOpen]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -74,8 +65,8 @@ export default function Header({ locale, t, searchIndex }: Props) {
         </div>
       </div>
 
-      <header className="sticky top-0 z-50 h-[var(--header-h)] border-b hairline bg-paper/90 backdrop-blur-lg">
-        <div className="container-um flex h-full items-center justify-between gap-6">
+      <header className="sticky top-0 z-50 border-b hairline bg-paper/90 backdrop-blur-lg">
+        <div className="container-um flex h-[var(--header-h)] items-center justify-between gap-6">
           <Link href={`/${locale}`} className="flex shrink-0 items-center" aria-label="Urban Makhzan home page">
             <Image src="/brand/logo-dark.png" alt="Urban Makhzan" width={784} height={332} className="h-8 w-auto sm:h-9" preload />
           </Link>
@@ -113,59 +104,26 @@ export default function Header({ locale, t, searchIndex }: Props) {
             <button type="button" onClick={() => openWrite()} className="btn btn-dark ms-1 hidden !min-h-10 !py-2 lg:inline-flex">
               {t.write.title}
             </button>
-            <button
-              type="button"
-              onClick={() => setMenuOpen((o) => !o)}
-              className="grid size-10 place-items-center rounded-full border hairline lg:hidden"
-              aria-label={menuOpen ? t.nav.close : t.nav.menu}
-              aria-expanded={menuOpen}
-              aria-controls="mobile-menu"
-            >
-              {menuOpen ? <CloseIcon size={18} /> : <MenuIcon size={18} />}
-            </button>
           </div>
         </div>
+        <nav className="no-scrollbar container-um flex h-[var(--subnav-h)] items-center gap-5 overflow-x-auto border-t hairline lg:hidden" aria-label="Main">
+          {sections.map((s) => (
+            <Link
+              key={s}
+              href={`/${locale}/${s}`}
+              className={cn("eyebrow flex shrink-0 items-center gap-2 py-2 !tracking-[0.14em] transition-colors", isActive(s) ? "text-ink" : "text-muted")}
+              aria-current={isActive(s) ? "page" : undefined}
+            >
+              {isActive(s) && <span className="size-1.5 rounded-full bg-red" aria-hidden />}
+              {t.nav[s]}
+            </Link>
+          ))}
+          <button type="button" onClick={() => openWrite()} className="eyebrow ms-auto shrink-0 py-2 text-red">
+            {t.write.title}
+          </button>
+        </nav>
       </header>
 
-      {/* Phones and tablets: a black full-screen menu */}
-      {menuOpen && (
-        <div id="mobile-menu" className="fixed inset-x-0 bottom-0 top-[var(--header-h)] z-40 flex flex-col overflow-y-auto bg-ink text-paper lg:hidden">
-          <nav className="container-um flex-1 pt-8" aria-label="Main">
-            <p className="eyebrow text-paper/50">{t.tagline}</p>
-            <span className="accent-rule mt-4" />
-            <ul className="mt-6">
-              {t.pillars.map((p, i) => (
-                <li key={p.key} className="fade-up border-b border-paper/10" style={{ animationDelay: `${i * 35}ms` }}>
-                  <Link href={`/${locale}/${p.key}`} className="group flex items-center justify-between gap-4 py-5">
-                    <span className="flex items-center gap-3">
-                      <span className={cn("size-1.5 rounded-full", isActive(p.key) ? "bg-red" : "bg-transparent")} aria-hidden />
-                      <span className="display text-[2.25rem]">{p.title}</span>
-                    </span>
-                    <span className="flex items-center gap-3 text-sm text-paper/50">
-                      <span className="hidden xs:inline">{p.question}</span>
-                      <ArrowIcon size={16} className="arrow" />
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            <button
-              type="button"
-              onClick={() => {
-                setMenuOpen(false);
-                openWrite();
-              }}
-              className="btn btn-accent mt-8 w-full justify-center"
-            >
-              {t.write.title}
-            </button>
-          </nav>
-          <div className="container-um flex items-center justify-between gap-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-6">
-            <Image src="/brand/logo-light.png" alt="" width={784} height={332} className="h-7 w-auto opacity-80" />
-            <LanguageSwitcher locale={locale} label={t.lang.switchTo} aria={t.lang.switchLabel} tone="paper" />
-          </div>
-        </div>
-      )}
 
       {searchOpen && <SearchOverlay locale={locale} items={searchIndex} placeholder={t.nav.search} closeLabel={t.nav.close} onClose={() => setSearchOpen(false)} />}
     </>

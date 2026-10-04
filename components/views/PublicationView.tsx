@@ -32,7 +32,7 @@ export default function PublicationView({ locale, pub, related }: { locale: Loca
 
       <div className="container-um grid gap-10 pb-16 pt-8 sm:pt-12 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20">
         <div className="mx-auto w-full max-w-sm md:mx-0 md:max-w-none">
-          <div className="card relative px-[16%] pb-[14%] pt-[12%] md:sticky md:top-[calc(var(--header-h)+24px)]">
+          <div className="card relative px-[16%] pb-[14%] pt-[12%] md:sticky md:top-[calc(var(--sticky-h)+24px)]">
             <PublicationCover pub={pub} locale={locale} sizes="(min-width: 768px) 30vw, 80vw" className="text-[clamp(1rem,2.4vw,1.5rem)]" />
             <span className="absolute inset-x-[8%] bottom-[7%] h-px bg-line-strong" aria-hidden />
           </div>

@@ -166,7 +166,7 @@ export default function MapExplorer({ locale, t, sites, tags = [], initialSlug, 
   );
 
   return (
-    <div className="relative flex h-[calc(100dvh-var(--header-h))] overflow-hidden bg-paper">
+    <div className="relative flex h-[calc(100dvh-var(--sticky-h))] overflow-hidden bg-paper">
       {/* ---------- Desktop panel ---------- */}
       {isDesktop && (
         <aside className="thin-scrollbar flex w-[380px] shrink-0 flex-col overflow-y-auto border-e hairline bg-paper xl:w-[400px]">
