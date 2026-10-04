@@ -8,12 +8,12 @@ import type { MapSite } from "@/lib/map/types";
 import { LANDMARK_COUNT, PLACE_COUNT } from "@/lib/map/places";
 import SectionHeader from "@/components/ui/SectionHeader";
 import EmptyState from "@/components/ui/EmptyState";
-import LineArt from "@/components/ui/LineArt";
 import SiteCard from "@/components/cards/SiteCard";
 import ArticleCard from "@/components/cards/ArticleCard";
 import PublicationCard from "@/components/cards/PublicationCard";
 import ProjectCard from "@/components/cards/ProjectCard";
 import MapPreview from "@/components/map/MapPreview";
+import PuzzleMap from "@/components/map/PuzzleMap";
 import { ArrowIcon, ArticleIcon, LayersIcon, MapIcon, PinIcon } from "@/components/ui/Icons";
 
 export default async function HomePage({ params }: PageProps<"/[locale]">) {
@@ -35,8 +35,8 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
 
   return (
     <>
-      {/* Opening: headline and quote card */}
-      <section className="container-um grid gap-10 pb-14 pt-12 sm:pt-20 lg:grid-cols-12 lg:items-end lg:gap-14 lg:pb-20 lg:pt-24">
+      {/* Opening: headline and the puzzle map */}
+      <section className="container-um grid gap-10 pb-14 pt-12 sm:pt-20 lg:grid-cols-12 lg:items-center lg:gap-14 lg:pb-20 lg:pt-24">
         <div className="lg:col-span-8">
           <p className="eyebrow flex items-center gap-2.5 text-muted">
             <span className="size-1.5 rounded-full bg-red" aria-hidden />
@@ -56,14 +56,19 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
             </Link>
           </div>
         </div>
-        <figure className="relative hidden overflow-hidden rounded-md bg-ink p-8 text-paper sm:block lg:col-span-4 lg:p-10">
-          <LineArt className="pointer-events-none absolute -bottom-6 -end-10 h-[95%] w-auto text-paper/[0.09]" />
-          <span className="relative block font-serif text-[4rem] leading-none text-red" aria-hidden>
-            {locale === "ar" ? "«" : "“"}
-          </span>
-          <blockquote className="quote relative mt-2 text-[1.5rem] sm:text-[1.75rem]">{t.home.quote}</blockquote>
-          <figcaption className="eyebrow relative mt-8 text-paper/50">Urban Makhzan</figcaption>
-        </figure>
+        {/* Lebanon as a puzzle: the pieces come together when the page opens */}
+        <Link href={`/${locale}/map`} className="card group relative mx-auto block w-full max-w-[340px] overflow-hidden p-4 transition-colors hover:border-line-strong sm:p-5 lg:col-span-4 lg:mx-0 lg:max-w-none lg:justify-self-end xl:max-w-[380px]">
+          <PuzzleMap locale={locale} className="block h-auto w-full" />
+          <div className="puzzle-after mt-4 flex items-end justify-between gap-4 border-t hairline pt-4">
+            <span>
+              <span className="eyebrow flex items-center gap-2 text-muted"><span className="size-1.5 rounded-full bg-red" aria-hidden />{t.nav.map}</span>
+              <span className="display mt-1.5 block text-[1.25rem]">{t.home.mapTitle}</span>
+            </span>
+            <span className="arrow-circle shrink-0">
+              <ArrowIcon size={14} className="arrow" />
+            </span>
+          </div>
+        </Link>
       </section>
 
       {/* The map of Lebanon, framed */}
