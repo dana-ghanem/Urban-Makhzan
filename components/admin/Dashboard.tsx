@@ -1,16 +1,16 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { ContentTable } from "@/types/content";
 import { listAll, TABLES, type ListItem } from "@/lib/admin/api";
-import { editHref, newHref, tableLabel, titleField } from "@/lib/admin/defaults";
+import { editHref, tableLabel, titleField } from "@/lib/admin/defaults";
 import { allDrafts, allPending, type LocalDraft } from "@/lib/admin/localStore";
 import { useAdmin } from "./AdminShell";
 import { ArrowIcon, ArticleIcon, BookIcon, InfoIcon, MapIcon, ProjectIcon } from "@/components/ui/Icons";
 import Analytics from "./Analytics";
 import CardSketch from "./CardSketches";
+import SkylineSketch from "@/components/ui/SkylineSketch";
 import Messages from "./Messages";
 
 const tableIcon: Record<ContentTable, typeof MapIcon> = { sites: MapIcon, articles: ArticleIcon, publications: BookIcon, projects: ProjectIcon };
@@ -41,32 +41,17 @@ export default function Dashboard() {
   const recent = (items ?? []).slice(0, 8);
 
   return (
-    <div className="px-4 py-8 sm:px-6 sm:py-10 xl:px-10">
+    <div className="relative isolate overflow-hidden px-4 py-8 sm:px-6 sm:py-10 xl:px-10">
+      {/* A hand-drawn Lebanese town in the background of the page */}
+      <SkylineSketch className="pointer-events-none absolute end-0 top-4 -z-10 hidden w-[68%] max-w-[980px] text-ink/35 sm:block [mask-image:linear-gradient(to_right,transparent,black_30%)] rtl:-scale-x-100" />
       <div className="mx-auto max-w-[1440px] space-y-8">
-        {/* Welcome, with the old town drawn into the page behind it */}
-        <div className="relative -mt-8 border-b border-line-strong pb-8 pt-8 sm:-mt-10 sm:pt-10">
-          <div
-            className="pointer-events-none absolute bottom-0 end-0 top-0 hidden w-[64%] sm:block"
-            aria-hidden
-          >
-            <Image src="/dashboard/hero-sketch.png" alt="" fill sizes="(min-width: 1024px) 45vw, 60vw" quality={80} className="object-contain object-right-bottom rtl:-scale-x-100" preload />
-          </div>
-          <div className="relative">
+        {/* Welcome */}
+        <div className="pb-6 pt-2">
+          <div>
             <p className="eyebrow text-muted">{admin?.name || "Urban Makhzan"}</p>
             <h1 className="display mt-3 text-[2.75rem] sm:text-[3.5rem]">Welcome back</h1>
             <span className="accent-rule mt-5" />
             <p className="eyebrow mt-5 text-muted">Documenting · Understanding · Preserving</p>
-            <div className="mt-8 flex flex-wrap gap-2">
-              {/* Opens the public website: only published content, exactly as visitors see it. */}
-              <a href="/en" target="_blank" rel="noreferrer" className="btn btn-dark !min-h-10 !py-2 text-[0.8125rem]">
-                View website as a visitor ↗
-              </a>
-              {TABLES.map((t) => (
-                <Link key={t} href={newHref(t)} className="btn btn-outline bg-paper/70 !min-h-10 !py-2 text-[0.8125rem] backdrop-blur-[2px]">
-                  + New {tableLabel[t].one.toLowerCase()}
-                </Link>
-              ))}
-            </div>
           </div>
         </div>
 
@@ -108,7 +93,7 @@ export default function Dashboard() {
           {TABLES.map((t) => {
             const Icon = tableIcon[t];
             return (
-              <Link key={t} href={`/adchanges/${t}`} className="card group relative overflow-hidden p-5 transition-colors hover:border-line-strong sm:p-6">
+              <Link key={t} href={`/adchanges/${t}`} className="card group relative overflow-hidden !bg-card/80 p-5 backdrop-blur-[2px] transition-colors hover:border-line-strong sm:p-6">
                 <CardSketch table={t} className="pointer-events-none absolute -bottom-3 -end-3 h-[78%] w-auto text-ink/[0.13] transition-colors duration-500 group-hover:text-ink/25" />
                 <span className="relative flex items-center justify-between">
                   <span className="grid size-10 place-items-center rounded-full border hairline text-ink-2">

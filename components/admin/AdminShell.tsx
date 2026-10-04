@@ -233,12 +233,10 @@ export default function AdminShell({
               <span />
               <AdminSearch />
               <div className="flex items-center justify-end gap-3">
-                <span
-                  className="grid size-9 place-items-center rounded-full bg-ink text-xs font-semibold tracking-wider text-paper"
-                  title={admin.name || admin.email}
-                >
-                  {initials(admin)}
-                </span>
+                {/* Opens the public website: only published content, exactly as visitors see it. */}
+                <a href="/en" target="_blank" rel="noreferrer" className="btn btn-dark !min-h-9 !py-1.5 text-[0.8125rem]">
+                  View website ↗
+                </a>
               </div>
             </div>
           )}
