@@ -229,7 +229,7 @@ export default function AdminShell({
         <div className="min-w-0">
           {/* Desktop top bar (editors have their own action bar instead) */}
           {!pathname.endsWith("/edit") && (
-            <div className="sticky top-0 z-30 hidden h-16 grid-cols-[1fr_minmax(0,30rem)_1fr] items-center gap-6 border-b hairline bg-paper/90 px-6 backdrop-blur lg:grid xl:px-10">
+            <div className="sticky top-0 z-30 hidden h-16 grid-cols-[1fr_minmax(0,30rem)_1fr] items-center gap-6 bg-paper/90 px-6 backdrop-blur lg:grid xl:px-10">
               <span />
               <AdminSearch />
               <div className="flex items-center justify-end gap-3">
