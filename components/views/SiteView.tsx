@@ -42,7 +42,6 @@ export default function SiteView({ locale, site, media, related, nearby, mapSite
   const identity: [string, React.ReactNode][] = [
     [t.site.reference, <span key="r" dir="ltr" className="font-mono text-sm">{site.um_id}</span>],
     [t.site.type, t.labels.type[site.type] ?? site.type],
-    ...(site.periods.length ? ([[t.site.period, site.periods.map((p) => t.labels.period[p] ?? p).join(" · ")]] as [string, React.ReactNode][]) : []),
     [
       t.site.condition,
       <span key="c" className="inline-flex items-center gap-2">
@@ -75,11 +74,6 @@ export default function SiteView({ locale, site, media, related, nearby, mapSite
         <div className="mt-5 flex flex-wrap items-center gap-2">
           {tr(site.locality, locale) && <span className="me-2 text-muted">{tr(site.locality, locale)}</span>}
           <ConditionBadge condition={site.condition} label={t.labels.condition[site.condition]} />
-          {site.periods.map((p) => (
-            <span key={p} className="chip">
-              {t.labels.period[p] ?? p}
-            </span>
-          ))}
         </div>
       </header>
 

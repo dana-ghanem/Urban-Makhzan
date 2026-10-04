@@ -1,6 +1,6 @@
 "use client";
 
-import type { Condition, Governorate, Period, SiteType } from "@/types/content";
+import type { Condition, Governorate, SiteType } from "@/types/content";
 import type { Dictionary } from "@/lib/i18n/en";
 import { conditionColor } from "@/components/ui/ConditionBadge";
 import { ChevronDownIcon } from "@/components/ui/Icons";
@@ -11,12 +11,11 @@ export type FilterState = {
   types: SiteType[];
   conditions: Condition[];
   governorate: Governorate | "";
-  period: Period | "";
 };
 
-export const emptyFilters: FilterState = { q: "", types: [], conditions: [], governorate: "", period: "" };
+export const emptyFilters: FilterState = { q: "", types: [], conditions: [], governorate: "" };
 
-export const activeFilterCount = (f: FilterState) => f.types.length + f.conditions.length + (f.governorate ? 1 : 0) + (f.period ? 1 : 0);
+export const activeFilterCount = (f: FilterState) => f.types.length + f.conditions.length + (f.governorate ? 1 : 0);
 
 type Props = {
   t: Dictionary;
@@ -71,12 +70,6 @@ export default function Filters({ t, value, onChange, typeCounts, conditionCount
           value={value.governorate}
           onChange={(v) => onChange({ ...value, governorate: v as Governorate | "" })}
           options={[["", t.map.allLocations], ...(Object.entries(t.labels.governorate) as [string, string][])]}
-        />
-        <Select
-          label={t.map.period}
-          value={value.period}
-          onChange={(v) => onChange({ ...value, period: v as Period | "" })}
-          options={[["", t.map.allPeriods], ...(Object.entries(t.labels.period) as [string, string][])]}
         />
       </div>
     </div>

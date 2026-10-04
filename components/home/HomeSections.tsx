@@ -79,7 +79,6 @@ export function FeaturedSite({ locale, site }: { locale: Locale; site: Site }) {
   const facts: [string, string][] = (
     [
       [t.site.type, t.labels.type[site.type] ?? site.type],
-      [t.site.period, site.periods.map((p) => t.labels.period[p]).join(", ")],
       [t.site.caza, tr(site.locality, locale) || site.caza],
       [t.site.condition, t.labels.condition[site.condition]],
     ] as [string, string][]

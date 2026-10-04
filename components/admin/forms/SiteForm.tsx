@@ -6,7 +6,7 @@ import { cazas } from "@/lib/content/geography";
 import en from "@/lib/i18n/en";
 import EditorFrame from "../EditorFrame";
 import { Bilingual, Panel, Select, TextInput } from "../fields";
-import { ChipSelect, SlugField, SourcesEditor } from "../formParts";
+import { SlugField, SourcesEditor } from "../formParts";
 import GeometryEditor from "../GeometryEditor";
 import MediaManager from "../MediaManager";
 import RelatedPicker from "../RelatedPicker";
@@ -48,7 +48,6 @@ export default function SiteForm({ id }: { id: string }) {
                   .map(([k, c]) => [k, c.name.en])}
               />
             </div>
-            <ChipSelect label="Periods" options={entries(en.labels.period)} value={r.periods} onChange={(v) => update({ periods: v })} />
           </Panel>
 
           <Panel title="Location on the map" description="Draw a point for a building, a line for a wall or road, or an area for a district or site. You can also import a GeoJSON file exported from QGIS (EPSG:4326).">

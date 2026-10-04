@@ -23,8 +23,6 @@ type Props = {
   initialTag?: string;
   initialDetails?: boolean;
   initialAt?: { lon: number; lat: number; zoom: number };
-  /** Open with the period filter set (from the home page's layers of time) */
-  initialPeriod?: FilterState["period"];
 };
 
 const desktopQuery = "(min-width: 1024px)";
@@ -40,10 +38,10 @@ function useIsDesktop() {
   );
 }
 
-export default function MapExplorer({ locale, t, sites, tags = [], initialSlug, initialTag, initialDetails = false, initialAt, initialPeriod }: Props) {
+export default function MapExplorer({ locale, t, sites, tags = [], initialSlug, initialTag, initialDetails = false, initialAt }: Props) {
   const isDesktop = useIsDesktop();
   const rtl = locale === "ar";
-  const [filters, setFilters] = useState<FilterState>(initialPeriod ? { ...emptyFilters, period: initialPeriod } : emptyFilters);
+  const [filters, setFilters] = useState<FilterState>(emptyFilters);
   const [view, setView] = useState<"map" | "list">("map");
   const [details, setDetails] = useState(initialDetails);
   const [selectedId, setSelectedId] = useState<string | null>(
@@ -61,12 +59,11 @@ export default function MapExplorer({ locale, t, sites, tags = [], initialSlug, 
         (!filters.types.length || filters.types.includes(s.type)) &&
         (!filters.conditions.length || filters.conditions.includes(s.condition)) &&
         (!filters.governorate || s.governorate === filters.governorate) &&
-        (!filters.period || s.periods.includes(filters.period)) &&
         (!n || normalize(`${s.name} ${s.nameAlt} ${s.locality} ${s.caza} ${s.um_id}`).includes(n)),
     );
-  }, [sites, filters.types, filters.conditions, filters.governorate, filters.period, q]);
+  }, [sites, filters.types, filters.conditions, filters.governorate, q]);
 
-  // Tags follow the search box; heritage filters (type, condition, period, place) apply to sites only.
+  // Tags follow the search box; heritage filters (type, condition, place) apply to sites only.
   const visibleTags = useMemo(() => {
     if (activeFilterCount(filters) > 0) return [];
     const n = normalize(q.trim());
