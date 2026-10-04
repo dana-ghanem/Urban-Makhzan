@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { ContentTable } from "@/types/content";
 import { db } from "@/lib/admin/api";
 import { cn } from "@/lib/utils";
-import LineArt from "@/components/ui/LineArt";
+import Image from "next/image";
 
 type Overview = { views: number; visitors: number; arabic: number; mobile: number };
 type TopRow = { kind: string; slug: string | null; path: string; views: number; visitors: number };
@@ -174,24 +174,26 @@ export default function Analytics() {
       </div>
 
       {/* Best time to post */}
-      <div className="relative overflow-hidden rounded-md bg-ink px-6 py-5 text-paper sm:px-8">
-        <LineArt className="pointer-events-none absolute -bottom-10 end-4 h-[180%] w-auto text-paper/[0.07]" />
-        <div className="relative flex flex-wrap items-center gap-x-6 gap-y-2">
-          <p className="eyebrow flex shrink-0 items-center gap-2.5 text-paper/60">
-            <span className="size-1.5 rounded-full bg-red" aria-hidden />
+      <div className="relative overflow-hidden rounded-md border hairline bg-paper-2 px-6 py-5 sm:px-8">
+        <div className="pointer-events-none absolute inset-y-0 end-0 hidden w-56 sm:block" aria-hidden>
+          <Image src="/dashboard/olive-branch.png" alt="" fill sizes="224px" quality={80} className="object-cover mix-blend-multiply [mask-image:linear-gradient(to_right,transparent,black_45%)] rtl:[mask-image:linear-gradient(to_left,transparent,black_45%)]" />
+        </div>
+        <div className="relative flex flex-wrap items-center gap-x-6 gap-y-2 sm:pe-48">
+          <p className="eyebrow flex shrink-0 items-center gap-2.5 text-ink">
+            <ClockIcon />
             Best time to post
           </p>
           {advice ? (
-            <p className="min-w-0 flex-1 text-[0.9375rem] leading-relaxed">
-              Visitors are most active on <strong className="font-serif text-[1.125rem] font-medium">{advice.peakDay}s around {hh(advice.peakHour)}</strong>. Publish around{" "}
+            <p className="min-w-0 flex-1 text-[0.9375rem] leading-relaxed text-ink-2">
+              Visitors are most active on <strong className="font-serif text-[1.125rem] font-medium text-ink">{advice.peakDay}s around {hh(advice.peakHour)}</strong>. Publish around{" "}
               <strong className="font-serif text-[1.125rem] font-medium text-red">{hh(advice.peakHour - 1)}</strong> that day so new content is up when they arrive.
-              <span className="text-paper/55">
+              <span className="text-muted">
                 {" "}
                 Busiest day overall: {advice.bestDay}. Busiest hour overall: {hh(advice.bestHour)}.
               </span>
             </p>
           ) : (
-            <p className="min-w-0 flex-1 text-sm text-paper/65">
+            <p className="min-w-0 flex-1 text-sm text-muted">
               Not enough visits yet to recommend a time ({total} of {MIN_FOR_ADVICE} needed in this period). It appears automatically once the website has had some traffic.
             </p>
           )}
@@ -254,7 +256,7 @@ export default function Analytics() {
 
       <div className="grid gap-4 xl:grid-cols-12">
         {/* When visitors come */}
-        <div className="card min-w-0 p-5 sm:p-6 xl:col-span-8">
+        <div className="card min-w-0 p-5 sm:p-6 xl:col-span-12 2xl:col-span-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h3 className="eyebrow text-ink">When visitors come (Beirut time)</h3>
             <div className="flex items-center gap-4 text-xs text-muted">
@@ -302,7 +304,7 @@ export default function Analytics() {
             </div>
           ) : (
             <div className="mt-4 overflow-x-auto">
-              <div className="grid min-w-[620px] grid-cols-[3rem_repeat(24,minmax(0,1fr))] gap-[3px]" role="img" aria-label="Visits by day of week and hour, Beirut time">
+              <div className="grid min-w-[540px] grid-cols-[3rem_repeat(24,minmax(0,1fr))] gap-[2px]" role="img" aria-label="Visits by day of week and hour, Beirut time">
                 <span />
                 {Array.from({ length: 24 }, (_, h) => (
                   <span key={h} className="text-center text-[0.625rem] text-faint">
@@ -328,11 +330,14 @@ export default function Analytics() {
         </div>
 
         {/* Top content by type */}
-        <div className="card p-5 sm:p-6 xl:col-span-4">
+        <div className="card p-5 sm:p-6 xl:col-span-7 2xl:col-span-3">
           <h3 className="eyebrow text-ink">Top content</h3>
           <ul className="mt-4 divide-y divide-line">
             {topByKind.map(({ kind, item }) => (
               <li key={kind} className="flex items-center gap-3 py-3">
+                <span className="relative h-8 w-11 shrink-0 overflow-hidden rounded-[3px] bg-paper-2" aria-hidden>
+                  <Image src={`/dashboard/thumb-${kind}.png`} alt="" fill sizes="44px" quality={80} className="object-cover grayscale" />
+                </span>
                 <span className="min-w-0 flex-1">
                   <span className="eyebrow block !text-[0.625rem] text-faint">{pageName[kind]}</span>
                   {item ? (
@@ -347,6 +352,11 @@ export default function Analytics() {
               </li>
             ))}
           </ul>
+        </div>
+
+        {/* From the dashboard design: the coast and old town, with its line */}
+        <div className="relative min-h-52 overflow-hidden rounded-md bg-ink xl:col-span-5 2xl:col-span-3" aria-hidden>
+          <Image src="/dashboard/heritage-card.png" alt="" fill sizes="(min-width: 1536px) 22vw, (min-width: 1280px) 30vw, 90vw" quality={80} className="object-cover" />
         </div>
       </div>
 
@@ -388,6 +398,14 @@ function PhoneIcon() {
     <svg {...icon}>
       <rect x="6.5" y="2.5" width="11" height="19" rx="2" />
       <path d="M10.5 18.5h3" />
+    </svg>
+  );
+}
+function ClockIcon() {
+  return (
+    <svg {...icon} width={18} height={18}>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M12 7.5V12l3 2" />
     </svg>
   );
 }

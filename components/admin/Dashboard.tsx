@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { ContentTable } from "@/types/content";
@@ -9,7 +10,6 @@ import { allDrafts, allPending, type LocalDraft } from "@/lib/admin/localStore";
 import { useAdmin } from "./AdminShell";
 import { StatusBadge } from "./fields";
 import { ArrowIcon, ArticleIcon, BookIcon, InfoIcon, MapIcon, ProjectIcon } from "@/components/ui/Icons";
-import LineArt from "@/components/ui/LineArt";
 import Analytics from "./Analytics";
 import Messages from "./Messages";
 
@@ -45,39 +45,31 @@ export default function Dashboard() {
     <div className="px-4 py-8 sm:px-6 sm:py-10 xl:px-10">
       <div className="mx-auto max-w-[1280px] space-y-8">
         {/* Welcome */}
-        <div className="grid gap-6 lg:grid-cols-12 lg:items-stretch">
-          <div className="flex flex-col justify-end lg:col-span-7">
-            <p className="eyebrow text-muted">Welcome back,</p>
+        <div className="grid items-center gap-6 lg:grid-cols-12">
+          <div className="lg:col-span-5">
+            <p className="eyebrow text-ink">Welcome back,</p>
             <h1 className="display mt-3 text-[2.75rem] sm:text-[3.5rem]">{firstName || "Urban Makhzan"}</h1>
             <span className="accent-rule mt-5" />
-            <p className="eyebrow mt-5 flex items-center gap-2.5 text-muted">
-              <span className="size-1.5 rounded-full bg-red" aria-hidden />
-              Documenting · Understanding · Preserving
-            </p>
-            <div className="mt-7 flex flex-wrap gap-2">
+            <p className="eyebrow mt-5 text-muted">Documenting · Understanding · Preserving</p>
+          </div>
+          <div className="relative hidden h-56 sm:block lg:col-span-4" aria-hidden>
+            <Image src="/dashboard/hero-city.png" alt="" fill sizes="(min-width: 1024px) 30vw, 90vw" quality={80} className="object-contain mix-blend-multiply" preload />
+          </div>
+          <figure className="lg:col-span-3 lg:ps-6">
+            <blockquote className="quote text-[1.125rem] text-ink-2">“Heritage is not just what we inherit, but what we choose to protect.”</blockquote>
+            <span className="accent-rule mt-4" />
+          </figure>
+          <div className="flex flex-wrap gap-2 lg:col-span-12">
+              {/* Opens the public website: only published content, exactly as visitors see it. */}
+              <a href="/en" target="_blank" rel="noreferrer" className="btn btn-dark !min-h-10 !py-2 text-[0.8125rem]">
+                View website as a visitor ↗
+              </a>
               {TABLES.map((t) => (
                 <Link key={t} href={newHref(t)} className="btn btn-outline !min-h-10 !py-2 text-[0.8125rem]">
                   + New {tableLabel[t].one.toLowerCase()}
                 </Link>
               ))}
-            </div>
           </div>
-          <figure className="relative overflow-hidden rounded-md bg-ink p-7 text-paper sm:p-9 lg:col-span-5">
-            <LineArt className="pointer-events-none absolute -bottom-6 -end-8 h-[105%] w-auto text-paper/[0.08]" />
-            <span className="relative block font-serif text-[3rem] leading-none text-red" aria-hidden>
-              “
-            </span>
-            <blockquote className="quote relative mt-1 max-w-sm text-[1.375rem]">A collective archive for the places that make us, and the futures we can still shape.</blockquote>
-            <div className="relative mt-7 flex flex-wrap gap-2">
-              {/* Opens the public website: only published content, exactly as visitors see it. */}
-              <a href="/en" target="_blank" rel="noreferrer" className="btn btn-light !min-h-10 !py-2 text-[0.8125rem]">
-                View website as a visitor ↗
-              </a>
-              <a href="/ar" target="_blank" rel="noreferrer" className="btn btn-ghost-light !min-h-10 !py-2 font-[family-name:var(--font-readex)] text-[0.8125rem]">
-                الموقع بالعربية ↗
-              </a>
-            </div>
-          </figure>
         </div>
 
         {error && <p className="rounded-md border-s-2 border-[#c48a2c] bg-card px-4 py-3 text-sm text-ink-2">{error}</p>}
@@ -192,3 +184,4 @@ export default function Dashboard() {
     </div>
   );
 }
+
