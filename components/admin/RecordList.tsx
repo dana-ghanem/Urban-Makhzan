@@ -9,6 +9,7 @@ import { editHref, newHref, tableLabel, titleField } from "@/lib/admin/defaults"
 import { allDrafts } from "@/lib/admin/localStore";
 import { cn, normalize } from "@/lib/utils";
 import { StatusBadge } from "./fields";
+import { useListSearch } from "./AdminShell";
 
 type Row = ListItem & { unsynced?: boolean };
 const tabs: (StatusRow | "all")[] = ["all", "draft", "published"];
@@ -19,7 +20,8 @@ export default function RecordList({ table }: { table: ContentTable }) {
   const [items, setItems] = useState<Row[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [tab, setTab] = useState<StatusRow | "all">("all");
-  const [query, setQuery] = useState("");
+  // Shared with the search in the top bar
+  const { query, setQuery } = useListSearch();
 
   useEffect(() => {
     (async () => {
@@ -74,7 +76,8 @@ export default function RecordList({ table }: { table: ContentTable }) {
               </button>
             ))}
           </div>
-          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={`Search ${labels.many.toLowerCase()}…`} className="h-10 w-full rounded-full border border-line-strong bg-card px-4 text-sm outline-none focus:border-ink sm:w-72" />
+          {/* Phones only: on larger screens the search is in the top bar */}
+          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={`Search ${labels.many.toLowerCase()}…`} className="h-10 w-full rounded-full border border-line-strong bg-card px-4 text-sm outline-none focus:border-ink sm:w-72 lg:hidden" />
         </div>
 
         {error && <p className="mt-6 border-s-2 border-[#c48a2c] bg-paper px-4 py-3 text-sm text-ink-2">{error}</p>}

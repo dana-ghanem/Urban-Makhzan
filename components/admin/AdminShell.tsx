@@ -25,6 +25,15 @@ import { StatusBadge } from "./fields";
 
 const AdminContext = createContext<AdminRow | null>(null);
 
+/** The search typed in the top bar while on a list page (Sites, Articles…); the list filters by it. */
+const ListSearchContext = createContext<{
+  query: string;
+  setQuery: (q: string) => void;
+}>({ query: "", setQuery: () => {} });
+export const useListSearch = () => useContext(ListSearchContext);
+
+const LIST_PAGES = ["sites", "articles", "publications", "projects"] as const;
+
 /** The signed-in admin (name, email, role). */
 export const useAdmin = () => useContext(AdminContext);
 
@@ -58,7 +67,10 @@ export default function AdminShell({
     isSupabaseConfigured ? "checking" : "unconfigured",
   );
   const [menuOpen, setMenuOpen] = useState(false);
+  const [listQuery, setListQuery] = useState("");
   const online = useOnline();
+  // On a list page the top bar searches that list; elsewhere it searches everything.
+  const listPage = LIST_PAGES.find((t) => pathname === `/adchanges/${t}`);
 
   useEffect(() => {
     if (!isSupabaseConfigured) return;
@@ -82,6 +94,7 @@ export default function AdminShell({
   if (pathname !== lastPath) {
     setLastPath(pathname);
     setMenuOpen(false);
+    setListQuery("");
   }
 
   if (state === "unconfigured") {
@@ -109,8 +122,19 @@ export default function AdminShell({
   const sidebar = (
     <nav className="relative flex h-full flex-col">
       {/* Sketch of the minaret and old town, drawn into the sidebar background */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 top-[34%] [@media(max-height:620px)]:hidden" aria-hidden>
-        <Image src="/dashboard/sidebar-sketch.png" alt="" fill sizes="264px" quality={80} loading="eager" className="object-contain object-bottom opacity-45" />
+      <div
+        className="pointer-events-none absolute inset-x-0 bottom-0 top-[34%] [@media(max-height:620px)]:hidden"
+        aria-hidden
+      >
+        <Image
+          src="/dashboard/sidebar-sketch.png"
+          alt=""
+          fill
+          sizes="264px"
+          quality={80}
+          loading="eager"
+          className="object-contain object-bottom opacity-45"
+        />
       </div>
       <div className="relative px-7 pb-6 pt-8">
         <Link href="/adchanges/dashboard" className="block">
@@ -195,54 +219,85 @@ export default function AdminShell({
 
   return (
     <AdminContext.Provider value={admin}>
-      <div className="min-h-dvh lg:grid lg:grid-cols-[264px_1fr]">
-        <aside className="sticky top-0 hidden h-dvh overflow-y-auto bg-ink text-paper lg:block">
-          {sidebar}
-        </aside>
-
-        {/* Mobile top bar */}
-        <header className="sticky top-0 z-40 flex h-14 items-center justify-between bg-ink px-4 text-paper lg:hidden">
-          <Link href="/adchanges/dashboard">
-            <Image
-              src="/brand/logo-light.png"
-              alt="Urban Makhzan"
-              width={784}
-              height={332}
-              className="h-7 w-auto"
-            />
-          </Link>
-          <button
-            onClick={() => setMenuOpen((o) => !o)}
-            className="grid size-10 place-items-center"
-            aria-label="Menu"
-            aria-expanded={menuOpen}
-          >
-            {menuOpen ? <CloseIcon /> : <MenuIcon />}
-          </button>
-        </header>
-        {menuOpen && (
-          <div className="fixed inset-x-0 bottom-0 top-14 z-40 overflow-y-auto bg-ink text-paper lg:hidden">
+      <ListSearchContext.Provider
+        value={{ query: listQuery, setQuery: setListQuery }}
+      >
+        <div className="min-h-dvh lg:grid lg:grid-cols-[264px_1fr]">
+          <aside className="sticky top-0 hidden h-dvh overflow-y-auto bg-ink text-paper lg:block">
             {sidebar}
-          </div>
-        )}
+          </aside>
 
-        <div className="min-w-0">
-          {/* Desktop top bar (editors have their own action bar instead) */}
-          {!pathname.endsWith("/edit") && (
-            <div className="sticky top-0 z-30 hidden h-16 grid-cols-[1fr_minmax(0,30rem)_1fr] items-center gap-6 bg-paper/90 px-6 backdrop-blur lg:grid xl:px-10">
-              <span />
-              <AdminSearch />
-              <div className="flex items-center justify-end gap-3">
-                {/* Opens the public website: only published content, exactly as visitors see it. */}
-                <a href="/en" target="_blank" rel="noreferrer" className="btn btn-dark !min-h-9 !py-1.5 text-[0.8125rem]">
-                  View website ↗
-                </a>
-              </div>
+          {/* Mobile top bar */}
+          <header className="sticky top-0 z-40 flex h-14 items-center justify-between bg-ink px-4 text-paper lg:hidden">
+            <Link href="/adchanges/dashboard">
+              <Image
+                src="/brand/logo-light.png"
+                alt="Urban Makhzan"
+                width={784}
+                height={332}
+                className="h-7 w-auto"
+              />
+            </Link>
+            <button
+              onClick={() => setMenuOpen((o) => !o)}
+              className="grid size-10 place-items-center"
+              aria-label="Menu"
+              aria-expanded={menuOpen}
+            >
+              {menuOpen ? <CloseIcon /> : <MenuIcon />}
+            </button>
+          </header>
+          {menuOpen && (
+            <div className="fixed inset-x-0 bottom-0 top-14 z-40 overflow-y-auto bg-ink text-paper lg:hidden">
+              {sidebar}
             </div>
           )}
-          <main className="min-w-0">{children}</main>
+
+          <div className="min-w-0">
+            {/* Desktop top bar (editors have their own action bar instead) */}
+            {!pathname.endsWith("/edit") && (
+              <div className="sticky top-0 z-30 hidden h-16 grid-cols-[1fr_minmax(0,30rem)_1fr] items-center gap-6 bg-paper/90 px-6 backdrop-blur lg:grid xl:px-10">
+                <span />
+                {listPage ? (
+                  <label className="flex h-10 w-full items-center gap-2.5 rounded-full border hairline bg-card px-4 text-sm focus-within:border-ink">
+                    <SearchIcon size={16} className="shrink-0 text-faint" />
+                    <input
+                      value={listQuery}
+                      onChange={(e) => setListQuery(e.target.value)}
+                      placeholder={`Search ${tableLabel[listPage].many.toLowerCase()}…`}
+                      className="search-input min-w-0 flex-1 bg-transparent outline-none placeholder:text-faint"
+                      dir="auto"
+                    />
+                    {listQuery && (
+                      <button
+                        type="button"
+                        onClick={() => setListQuery("")}
+                        className="text-xs text-muted hover:text-ink"
+                      >
+                        Clear
+                      </button>
+                    )}
+                  </label>
+                ) : (
+                  <AdminSearch />
+                )}
+                <div className="flex items-center justify-end gap-3">
+                  {/* Opens the public website: only published content, exactly as visitors see it. */}
+                  <a
+                    href="/en"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="btn btn-dark !min-h-9 !py-1.5 text-[0.8125rem]"
+                  >
+                    View website ↗
+                  </a>
+                </div>
+              </div>
+            )}
+            <main className="min-w-0">{children}</main>
+          </div>
         </div>
-      </div>
+      </ListSearchContext.Provider>
     </AdminContext.Provider>
   );
 }
