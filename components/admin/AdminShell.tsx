@@ -109,8 +109,8 @@ export default function AdminShell({
   const sidebar = (
     <nav className="relative flex h-full flex-col">
       {/* Sketch of the minaret and old town, drawn into the sidebar background */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-36 top-[38%] [@media(max-height:700px)]:hidden" aria-hidden>
-        <Image src="/dashboard/sidebar-sketch.png" alt="" fill sizes="264px" quality={80} className="object-contain object-bottom opacity-55" />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 top-[34%] [@media(max-height:620px)]:hidden" aria-hidden>
+        <Image src="/dashboard/sidebar-sketch.png" alt="" fill sizes="264px" quality={80} className="object-contain object-bottom opacity-45" />
       </div>
       <div className="relative px-7 pb-6 pt-8">
         <Link href="/adchanges/dashboard" className="block">
@@ -155,7 +155,7 @@ export default function AdminShell({
         })}
       </ul>
       <div className="flex-1" />
-      <div className="relative space-y-1 border-t border-paper/10 bg-ink px-4 py-4 text-sm">
+      <div className="relative space-y-1 px-4 py-3 text-sm">
         <a
           href="/en"
           target="_blank"
@@ -171,7 +171,7 @@ export default function AdminShell({
           <ExitIcon /> Sign out
         </button>
       </div>
-      <div className="relative flex items-center gap-3 border-t border-paper/10 bg-ink px-7 py-5">
+      <div className="relative flex items-center gap-3 px-7 pb-6 pt-3">
         <span className="grid size-9 shrink-0 place-items-center rounded-full bg-paper text-xs font-semibold tracking-wider text-ink">
           {initials(admin)}
         </span>
@@ -229,9 +229,10 @@ export default function AdminShell({
         <div className="min-w-0">
           {/* Desktop top bar (editors have their own action bar instead) */}
           {!pathname.endsWith("/edit") && (
-            <div className="sticky top-0 z-30 hidden h-16 items-center justify-between gap-6 border-b hairline bg-paper/90 px-6 backdrop-blur lg:flex xl:px-10">
+            <div className="sticky top-0 z-30 hidden h-16 grid-cols-[1fr_minmax(0,30rem)_1fr] items-center gap-6 border-b hairline bg-paper/90 px-6 backdrop-blur lg:grid xl:px-10">
+              <span />
               <AdminSearch />
-              <div className="flex items-center gap-3">
+              <div className="flex items-center justify-end gap-3">
                 <a
                   href="/en"
                   target="_blank"
@@ -297,7 +298,7 @@ function AdminSearch() {
     : [];
 
   return (
-    <div ref={box} className="relative w-full max-w-md">
+    <div ref={box} className="relative w-full">
       <label className="flex h-10 items-center gap-2.5 rounded-full border hairline bg-card px-4 text-sm focus-within:border-ink">
         <SearchIcon size={16} className="shrink-0 text-faint" />
         <input

@@ -256,7 +256,7 @@ export default function Analytics() {
 
       <div className="grid gap-4 xl:grid-cols-12">
         {/* When visitors come */}
-        <div className="card min-w-0 p-5 sm:p-6 xl:col-span-12 2xl:col-span-6">
+        <div className="card min-w-0 p-5 sm:p-6 xl:col-span-12 2xl:col-span-8">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h3 className="eyebrow text-ink">When visitors come (Beirut time)</h3>
             <div className="flex items-center gap-4 text-xs text-muted">
@@ -330,7 +330,7 @@ export default function Analytics() {
         </div>
 
         {/* Top content by type */}
-        <div className="card p-5 sm:p-6 xl:col-span-7 2xl:col-span-3">
+        <div className="card p-5 sm:p-6 xl:col-span-12 2xl:col-span-4">
           <h3 className="eyebrow text-ink">Top content</h3>
           <ul className="mt-4 divide-y divide-line">
             {topByKind.map(({ kind, item }) => (
@@ -352,11 +352,6 @@ export default function Analytics() {
               </li>
             ))}
           </ul>
-        </div>
-
-        {/* From the dashboard design: the coast and old town, with its line */}
-        <div className="relative min-h-52 overflow-hidden rounded-md bg-ink xl:col-span-5 2xl:col-span-3" aria-hidden>
-          <Image src="/dashboard/heritage-card.png" alt="" fill sizes="(min-width: 1536px) 22vw, (min-width: 1280px) 30vw, 90vw" quality={80} className="object-cover" />
         </div>
       </div>
 

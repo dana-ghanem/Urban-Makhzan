@@ -8,7 +8,6 @@ import { listAll, TABLES, type ListItem } from "@/lib/admin/api";
 import { editHref, newHref, tableLabel, titleField } from "@/lib/admin/defaults";
 import { allDrafts, allPending, type LocalDraft } from "@/lib/admin/localStore";
 import { useAdmin } from "./AdminShell";
-import { StatusBadge } from "./fields";
 import { ArrowIcon, ArticleIcon, BookIcon, InfoIcon, MapIcon, ProjectIcon } from "@/components/ui/Icons";
 import Analytics from "./Analytics";
 import CardSketch from "./CardSketches";
@@ -43,7 +42,7 @@ export default function Dashboard() {
 
   return (
     <div className="px-4 py-8 sm:px-6 sm:py-10 xl:px-10">
-      <div className="mx-auto max-w-[1280px] space-y-8">
+      <div className="mx-auto max-w-[1440px] space-y-8">
         {/* Welcome */}
         <div className="grid items-center gap-6 lg:grid-cols-12">
           <div className="lg:col-span-5">
@@ -52,8 +51,8 @@ export default function Dashboard() {
             <span className="accent-rule mt-5" />
             <p className="eyebrow mt-5 text-muted">Documenting · Understanding · Preserving</p>
           </div>
-          <div className="relative hidden h-56 sm:block lg:col-span-4" aria-hidden>
-            <Image src="/dashboard/hero-city-cut.png" alt="" fill sizes="(min-width: 1024px) 30vw, 90vw" quality={80} className="object-contain" preload />
+          <div className="relative hidden h-40 sm:block lg:col-span-4" aria-hidden>
+            <Image src="/dashboard/hero-sketch.png" alt="" fill sizes="(min-width: 1024px) 26vw, 60vw" quality={80} className="object-contain" preload />
           </div>
           <figure className="lg:col-span-3 lg:ps-6">
             <blockquote className="quote text-[1.125rem] text-ink-2">“Heritage is not just what we inherit, but what we choose to protect.”</blockquote>
@@ -72,6 +71,8 @@ export default function Dashboard() {
           </div>
         </div>
 
+        <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_300px]">
+        <div className="min-w-0 space-y-8">
         {error && <p className="rounded-md border-s-2 border-[#c48a2c] bg-card px-4 py-3 text-sm text-ink-2">{error}</p>}
 
         {(device.length > 0 || pendingFiles > 0) && (
@@ -130,32 +131,6 @@ export default function Dashboard() {
 
         <Analytics />
 
-        <section className="card overflow-hidden">
-          <header className="flex items-center justify-between gap-3 border-b hairline px-5 py-4 sm:px-6">
-            <h2 className="eyebrow flex items-center gap-2.5 text-ink">
-              <span className="size-1.5 rounded-full bg-red" aria-hidden />
-              Recently edited
-            </h2>
-          </header>
-          {items && recent.length === 0 ? (
-            <p className="px-6 py-6 text-sm text-muted">Nothing yet. Start by adding a site. It appears on the map once published.</p>
-          ) : (
-            <ul className="divide-y divide-line">
-              {recent.map((i) => (
-                <li key={`${i.table}:${i.id}`}>
-                  <Link href={editHref(i.table, i.id)} className="flex items-center gap-3 px-5 py-3.5 text-sm hover:bg-paper-2 sm:px-6">
-                    <span className="eyebrow w-24 shrink-0 !text-[0.625rem] text-faint">{tableLabel[i.table].one}</span>
-                    <span className="min-w-0 flex-1 truncate font-serif text-[1.0625rem]" dir="auto">
-                      {i.title_en || i.title_ar || "(untitled)"}
-                    </span>
-                    <span className="hidden shrink-0 text-xs text-faint sm:inline">{new Date(i.updated_at).toLocaleDateString([], { day: "numeric", month: "short" })}</span>
-                    <StatusBadge status={i.status} />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
 
         {/* How it works: a button at the bottom; the explanation opens when pressed */}
         <details className="group text-xs leading-relaxed text-muted">
@@ -181,6 +156,39 @@ export default function Dashboard() {
             </li>
           </ul>
         </details>
+        </div>
+
+        {/* Recent activity, on the side */}
+        <aside className="xl:sticky xl:top-24 xl:self-start">
+          <h2 className="eyebrow flex items-center gap-2.5 text-ink">
+            <span className="size-1.5 rounded-full bg-red" aria-hidden />
+            Recent activity
+          </h2>
+          <span className="accent-rule mt-4 !w-6" />
+          {items && recent.length === 0 ? (
+            <p className="mt-5 text-sm text-muted">Nothing yet. Start by adding a site. It appears on the map once published.</p>
+          ) : !items ? (
+            <p className="mt-5 text-sm text-muted">Loading…</p>
+          ) : (
+            <ol className="relative mt-5 space-y-1 border-s hairline">
+              {recent.map((i) => (
+                <li key={`${i.table}:${i.id}`} className="relative">
+                  <span className={`absolute -start-[4.5px] top-[1.15rem] size-2 rounded-full ring-4 ring-paper ${i.status === "published" ? "bg-red" : "bg-line-strong"}`} aria-hidden />
+                  <Link href={editHref(i.table, i.id)} className="group block rounded-md py-2.5 pe-2 ps-5 transition-colors hover:bg-card">
+                    <span className="eyebrow block !text-[0.625rem] text-faint">
+                      {tableLabel[i.table].one} · {i.status === "published" ? "Published" : "Draft"}
+                    </span>
+                    <span className="mt-1 block truncate font-serif text-[1.0625rem] group-hover:underline" dir="auto">
+                      {i.title_en || i.title_ar || "(untitled)"}
+                    </span>
+                    <span className="mt-0.5 block text-xs text-muted">{new Date(i.updated_at).toLocaleString([], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</span>
+                  </Link>
+                </li>
+              ))}
+            </ol>
+          )}
+        </aside>
+        </div>
       </div>
     </div>
   );
