@@ -75,10 +75,12 @@ export default function ArticleView({
       {/* Header */}
       <header className="container-um">
         <div className="mx-auto max-w-[760px] pt-10 sm:pt-14">
-          <p className="eyebrow flex items-center gap-2.5 text-muted">
-            <span className="size-1.5 rounded-full bg-red" aria-hidden />
-            {t.labels.category[article.category] ?? article.category}
-          </p>
+          {article.category && (
+            <p className="eyebrow flex items-center gap-2.5 text-muted">
+              <span className="size-1.5 rounded-full bg-red" aria-hidden />
+              {t.labels.category[article.category]}
+            </p>
+          )}
           <h1 className="display mt-5 text-[2.25rem] sm:text-[3.25rem] lg:text-[3.75rem]">
             {tr(article.title, locale)}
           </h1>

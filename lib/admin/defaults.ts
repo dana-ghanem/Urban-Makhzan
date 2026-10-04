@@ -39,7 +39,7 @@ export function emptyRecord<T extends ContentTable>(table: T, id: string): Table
       excerpt_ar: "",
       author_en: "",
       author_ar: "",
-      category: "essay",
+      category: "",
       body: [{ type: "p", en: "", ar: "" }],
       cover_media_id: null,
       published_at: null,

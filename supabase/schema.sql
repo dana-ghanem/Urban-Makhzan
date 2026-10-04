@@ -106,7 +106,7 @@ create table if not exists public.articles (
   excerpt_ar text not null default '',
   author_en text not null default '',
   author_ar text not null default '',
-  category text not null default 'essay',
+  category text not null default '',
   -- Ordered blocks: {type:'p'|'h2'|'quote', en, ar} or {type:'image', media_id}
   body jsonb not null default '[]',
   cover_media_id uuid references public.media (id) on delete set null,

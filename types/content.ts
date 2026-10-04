@@ -83,7 +83,7 @@ export interface Site {
   updated_at: string;
 }
 
-export type ArticleCategory = "field-notes" | "essay" | "architecture" | "history" | "community";
+export type ArticleCategory = "field-notes" | "architecture" | "history" | "community";
 
 /** Article body: text blocks pair both languages so the reading spread stays aligned. */
 export type Block = { type: "p" | "h2" | "quote"; en: string; ar: string } | { type: "image"; media_id: string };
@@ -94,7 +94,8 @@ export interface Article {
   title: L10n;
   excerpt: L10n;
   author: L10n;
-  category: ArticleCategory;
+  /** "" when the article has no category */
+  category: ArticleCategory | "";
   cover: Media | null;
   body: Block[];
   published_at: string | null;

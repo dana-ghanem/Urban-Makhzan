@@ -300,7 +300,6 @@ const ar: Dictionary = {
     },
     category: {
       "field-notes": "من الميدان",
-      essay: "وجهة نظر",
       architecture: "عمارة",
       history: "تاريخ",
       community: "مجتمع",

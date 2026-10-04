@@ -24,10 +24,10 @@ export default function ArticleCard({ article, locale, size = "md", className }:
       </div>
       <div className={cn(lg && "lg:col-span-5")}>
         <p className="eyebrow mt-5 flex flex-wrap items-center gap-x-2.5 text-muted">
-          <span className="text-ink">{t.labels.category[article.category] ?? article.category}</span>
+          {article.category && <span className="text-ink">{t.labels.category[article.category]}</span>}
           {article.published_at && (
             <>
-              <span className="size-1 rounded-full bg-red" aria-hidden />
+              {article.category && <span className="size-1 rounded-full bg-red" aria-hidden />}
               <time dateTime={article.published_at}>{formatDate(article.published_at, locale)}</time>
             </>
           )}

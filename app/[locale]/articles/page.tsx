@@ -20,7 +20,7 @@ export default async function ArticlesPage({ params, searchParams }: PageProps<"
   const t = getDictionary(locale);
   const { category, keyword } = await searchParams;
   const all = await getArticles();
-  const categories = [...new Set(all.map((a) => a.category))];
+  const categories = [...new Set(all.map((a) => a.category).filter((c) => c !== ""))];
   const active = typeof category === "string" && categories.includes(category as never) ? category : null;
   const kw = typeof keyword === "string" && keyword.trim() ? keyword.trim().toLowerCase() : null;
   const articles = all.filter((a) => (!active || a.category === active) && (!kw || a.keywords.includes(kw)));

@@ -65,7 +65,7 @@ export default function ArticleForm({ id }: { id: string }) {
           <aside className="space-y-4 xl:sticky xl:top-[4.75rem]">
             <Side title="Settings">
               <SlugField value={r.slug} onChange={(v) => update({ slug: v })} path="articles" onTouch={() => editor.setSlugTouched(true)} />
-              <Select label="Category" value={r.category} onChange={(v) => update({ category: v })} options={Object.entries(en.labels.category) as [string, string][]} />
+              <Select label="Category" value={r.category} onChange={(v) => update({ category: v })} options={[["", "No category"], ...(Object.entries(en.labels.category) as [string, string][])]} />
               <DateField label="Publication date" value={r.published_at} onChange={(published_at) => update({ published_at })} />
             </Side>
 

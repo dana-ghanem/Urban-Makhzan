@@ -53,7 +53,8 @@ export function toArticle(r: ArticleRow, idx: MediaIndex): Article {
     title: l10n(r, "title"),
     excerpt: l10n(r, "excerpt"),
     author: l10n(r, "author"),
-    category: r.category as ArticleCategory,
+    // Categories that no longer exist (e.g. the former "essay") show as no category.
+    category: (["field-notes", "architecture", "history", "community"] as const).includes(r.category as ArticleCategory) ? (r.category as ArticleCategory) : "",
     cover: media(idx, r.cover_media_id),
     body: Array.isArray(r.body) ? r.body : [],
     location: geometry(r.map_location),

@@ -302,7 +302,6 @@ const en = {
     },
     category: {
       "field-notes": "From the field",
-      essay: "Perspective",
       architecture: "Architecture",
       history: "History",
       community: "Community",
