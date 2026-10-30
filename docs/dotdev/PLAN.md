@@ -7,7 +7,7 @@
 
 ## 1. Goal
 
-> **DotDev is a startup.** The site should feel like a confident, sharp new studio, not a big agency pretending to be large: a focused portfolio (12 projects), no fake stats or client logos, and the founders front and centre.
+> **DotDev is a startup.** The site should feel like a confident, sharp new studio, not a big agency pretending to be large: a focused portfolio (10 projects), no fake stats or client logos, and the founders front and centre.
 
 A portfolio site for the studio that does three things:
 
@@ -87,26 +87,24 @@ A portfolio site for the studio that does three things:
 | # | Project | Type | Why it's strong |
 |---|---|---|---|
 | 1 | **D'Avia**: botanical skincare | E-commerce + brand + AI visuals | Luxury look, Routine Finder quiz, "day with D'Avia" timeline, full product campaign. Our flagship project. |
-| 2 | **FITYZONE Badaro**: gym | Landing page | Diagonal-split hero (women's mornings above / men's evenings below), schedule tool, race-bib membership plans, cobalt poster type. |
+| 2 | **FITYZONE Badaro**: gym | Landing page + UI/UX | Our landing-page and UI/UX showcase. Diagonal-split hero (women's mornings above / men's evenings below), schedule tool, race-bib membership plans, cobalt poster type. |
 | 3 | **Yalla Eat**: food delivery, Aley | 4 apps + brand + design system | Customer, restaurant, driver and admin apps, a shared status-badge system, bilingual brand and rider uniform. |
 | 4 | **Smart DMS**: document workspace | Full-stack web app | AI "Ask from documents" with cited sources, duplicate detection, before/after redesign, EN/AR, light/dark. |
 | 5 | **DropLink**: blood-donor network | Brand + print + AI video | Arabic-first, WhatsApp alerts, tri-fold brochure, 30s awareness video. |
 | 6 | **LU Academate**: student toolkit | Android app | 10 tools in 1 app, offline, no ads. |
-| 7 | **Spotify sign-in redesign** | UI/UX | Before/after of hierarchy, spacing, inputs and buttons. |
 
 ### Concept projects (a few, to cover the services)
 
-DotDev is a new startup studio, so the portfolio should feel **focused, not inflated**: a small set of strong projects beats a long list. These 5 concepts fill the services the real work doesn't already show, one each. They meet the same standard as the real projects and keep a small `Concept` tag.
+DotDev is a new startup studio, so the portfolio should feel **focused, not inflated**: a small set of strong projects beats a long list. These 4 concepts fill the services the real work doesn't already show, one each. They meet the same standard as the real projects and keep a small `Concept` tag.
 
 | # | Concept | Service | Idea |
 |---|---|---|---|
 | C1 | **Saj & Sumac**: Mar Mikhael café | Digital menu | QR menu EN/AR, dish photos, sold-out toggles, today's special, WhatsApp order. Also powers the live demo on the home page. |
 | C2 | **Cedar Nest**: mountain guesthouse, Ehden | Website + booking | Seasonal hero (snow/summer toggle), room availability calendar, map, reviews. |
 | C3 | **Atelier Noor**: handmade jewellery | Online store | Gold-on-black editorial layout, product spin on drag, gift-wrap option, Instagram checkout. |
-| C4 | **Kahwa Roasters**: specialty coffee | Landing page | Origin map, flavour picker, monthly box builder. |
-| C5 | **Smile Lab**: dental clinic, Achrafieh | Custom booking system | Before/after slider, book-a-slot flow, doctor cards, WhatsApp reminders. |
+| C4 | **Smile Lab**: dental clinic, Achrafieh | Custom booking system | Before/after slider, book-a-slot flow, doctor cards, WhatsApp reminders. |
 
-**Total: 12 projects** (7 real + 5 concepts). Add new real client work over time and remove concepts as it replaces them.
+**Total: 10 projects** (6 real + 4 concepts). FITYZONE covers both Landing pages and UI/UX. Add new real client work over time and remove concepts as it replaces them.
 
 You don't need images for the concepts. Their mockups are **built in code** (React components inside browser/phone frames), so they stay sharp, can animate, and need no Photoshop.
 
@@ -120,7 +118,7 @@ No "Visit live site" buttons. Each page shows the work itself: big screenshots, 
 2. Facts strip, same on every project: Client · Services · Year · Platform · Stack.
 3. **The challenge:** 2–3 sentences in plain words.
 4. **What we did:** 3 numbered moves.
-5. Big visual moments: parallax screenshots, device mockups, before/after slider (Smart DMS, Spotify), video (DropLink, D'Avia reel).
+5. Big visual moments: parallax screenshots, device mockups, before/after slider (Smart DMS), video (DropLink, D'Avia reel).
 6. A small row of the project's palette swatches and type specimen (the only place its colours appear outside the images).
 7. "Small details" section, like in your portfolio PDF.
 8. Next project → a full-width hover reveal that leads into the next case study.
@@ -217,7 +215,7 @@ Create a new folder (e.g. `~/dotdev`) and put these in `reference/`:
 - [ ] `logo.png` (the DotDev logo) and `poster.png` (the "Your business, but online" poster)
 - [ ] Both portfolio PDFs
 - [ ] `fityzone.html` (the FITYZONE landing page)
-- [ ] Export from the PDFs, or screenshot, the images for each project: D'Avia campaign + product shots, Yalla Eat screens + brand, Smart DMS before/after, DropLink brochure + posters, LU Academate, Spotify redesign
+- [ ] Export from the PDFs, or screenshot, the images for each project: D'Avia campaign + product shots, Yalla Eat screens + brand, Smart DMS before/after, DropLink brochure + posters, LU Academate, FITYZONE (screenshot every section of the HTML)
 - [ ] The Canva design: export it as PNG/PDF. The link is private, so I couldn't open it.
 - [ ] Photos of both founders (same style: black background, side light)
 - [ ] Instagram and WhatsApp links for DotDev
