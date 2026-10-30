@@ -7,7 +7,7 @@
 
 ## 1. Goal
 
-> **DotDev is a startup.** The site should feel like a confident, sharp new studio, not a big agency pretending to be large: a focused portfolio (9 projects), no fake stats or client logos, and the founders front and centre.
+> **DotDev is a startup.** The site should feel like a confident, sharp new studio, not a big agency pretending to be large: a focused portfolio (8 case studies + a design wall), no fake stats or client logos, and the founders front and centre.
 
 A portfolio site for the studio that does three things:
 
@@ -65,14 +65,15 @@ A portfolio site for the studio that does three things:
 ## 4. Home page, section by section
 
 1. **Preloader (≤1.2s, skippable).** The logo cylinder fills red layer by layer, `</>` pops in, and then it slides into the nav logo position.
-2. **Hero.** "YOUR / BUSINESS, / BUT **ONLINE.**" Each word slams in, staggered. "ONLINE." is red with a blinking caret. The browser frame below **draws itself** (SVG stroke animation), the red cursor glides in and *clicks*, and the frame then **fills with a live slideshow of real project screens** (D'Avia → FITYZONE → Yalla Eat → Smart DMS → Saj & Sumac). Below that are the services in red slashes and two buttons: **See our work** and **Start a project**.
+2. **Hero.** "YOUR / BUSINESS, / BUT **ONLINE.**" Each word slams in, staggered. "ONLINE." is red with a blinking caret. The browser frame below **draws itself** (SVG stroke animation), the red cursor glides in and *clicks*, and the frame then **fills with a live slideshow of real project screens** (D'Avia → FITYZONE → DRIFT → FORM 27 → Sahel). Below that are the services in red slashes and two buttons: **See our work** and **Start a project**.
 3. **Marquee strip.** "WEBSITES / LANDING PAGES / DIGITAL MENUS / E-COMMERCE / BRANDING / CUSTOM SOLUTIONS /" scrolls endlessly and speeds up with scroll velocity.
 4. **Selected work (the "wow" section).** A pinned, horizontal-scroll gallery of 6 flagship projects. Each card is a large browser or phone mockup on DotDev black that enters with a red glow and a slight 3D tilt. On hover the screenshot auto-scrolls inside the frame, like a real page, and the custom cursor turns into "VIEW →".
 5. **Why a young studio.** No inflated stats. Instead, three honest startup strengths: *You work directly with the founders* · *Business thinking + code under one roof* · *Bilingual EN/AR, built for Lebanon*. A small line: "Now taking our first clients. Founding-client spots are limited."
 6. **Services teaser.** Four big rows (Websites, Landing pages, Digital menus, Custom digital solutions). On hover each row expands and shows a mini preview.
 7. **Why a business + code studio.** The founders' combo in one short line with a split-screen visual: business on one side, code on the other, meeting in the middle at the red dot. Links to /about.
 8. **Process.** Talk → Plan → Design → Build → Launch → Grow. A red line draws down the page as you scroll.
-9. **Live demo: digital menu.** An interactive phone mockup of a QR menu that visitors can actually tap through. This shows a service instead of describing it.
+9. **Live demo: the Sahel digital menu.** An interactive phone mockup visitors can actually tap through, next to the printed menu it came from. This shows a service instead of describing it.
+9b. **Design wall.** A masonry strip of posters, the wedding invitation, the menu and social posts, drifting slowly sideways, each opening in a lightbox.
 10. **CTA band.** "Got a business that isn't online yet?" with a button that has a magnetic hover, plus the email with a copy button.
 11. **Footer.** Logo, nav, email, Instagram/WhatsApp, "Made in Beirut", ©.
 
@@ -80,32 +81,48 @@ A portfolio site for the studio that does three things:
 
 ## 5. Projects
 
-**Urban Makhzan is excluded, as you asked.**
+**Not included:** Urban Makhzan, Smart DMS, DropLink, LU Academate, and anything from hackathons or internships.
 
-### Real projects, ordered by impact
+The idea: **"Brand worlds."** Each project is a full brand that DotDev took from print to screen. A visitor sees a poster or invitation and then the website or app that brings it to life, so one project shows several services at once.
 
-| # | Project | Type | Why it's strong |
+### Real projects (3)
+
+| # | Project | Services shown | Why it's strong |
 |---|---|---|---|
-| 1 | **D'Avia**: botanical skincare | E-commerce + brand + AI visuals | Our e-commerce showcase. Luxury look, Routine Finder quiz, "day with D'Avia" timeline, full product campaign. Our flagship project. |
-| 2 | **FITYZONE Badaro**: gym | Landing page + UI/UX | Our landing-page and UI/UX showcase. Diagonal-split hero (women's mornings above / men's evenings below), schedule tool, race-bib membership plans, cobalt poster type. |
-| 3 | **Yalla Eat**: food delivery, Aley | 4 apps + brand + design system | Customer, restaurant, driver and admin apps, a shared status-badge system, bilingual brand and rider uniform. |
-| 4 | **Smart DMS**: document workspace | Full-stack web app | AI "Ask from documents" with cited sources, duplicate detection, before/after redesign, EN/AR, light/dark. |
-| 5 | **DropLink**: blood-donor network | Brand + print + AI video | Arabic-first, WhatsApp alerts, tri-fold brochure, 30s awareness video. |
-| 6 | **LU Academate**: student toolkit | Android app | 10 tools in 1 app, offline, no ads. |
+| 1 | **D'Avia**: botanical skincare | E-commerce · Branding · Social media · AI product visuals | The flagship. Shop, product pages, cart, Routine Finder quiz, "a day with D'Avia" timeline, full product campaign, Instagram post set, 15s Golden Hour reel. |
+| 2 | **FITYZONE Badaro**: gym | Landing page · UI/UX | Diagonal-split hero (women's mornings above / men's evenings below), schedule tool, race-bib membership plans, cobalt poster type. |
+| 3 | **Yalla Eat**: food delivery, Aley | Apps · Brand · Design system | Customer, restaurant, driver and admin apps, a shared status-badge system, bilingual brand, rider uniform, campaign visuals. |
 
-### Concept projects (a few, to cover the services)
+### Brand worlds (5 concepts, each grown from a Canva piece)
 
-DotDev is a new startup studio, so the portfolio should feel **focused, not inflated**: a small set of strong projects beats a long list. These 3 concepts fill the services the real work doesn't already show, one each. They meet the same standard as the real projects and keep a small `Concept` tag.
+The print piece is real design from the Canva file (`assets/design/`). DotDev then builds the digital side in code, with an idea in each that people will remember.
 
-| # | Concept | Service | Idea |
-|---|---|---|---|
-| C1 | **Saj & Sumac**: Mar Mikhael café | Digital menu | QR menu EN/AR, dish photos, sold-out toggles, today's special, WhatsApp order. Also powers the live demo on the home page. |
-| C2 | **Cedar Nest**: mountain guesthouse, Ehden | Website + booking | Seasonal hero (snow/summer toggle), room availability calendar, map, reviews. |
-| C3 | **Smile Lab**: dental clinic, Achrafieh | Custom booking system | Before/after slider, book-a-slot flow, doctor cards, WhatsApp reminders. |
+| # | Brand | Print piece | Digital piece | The "wow" idea |
+|---|---|---|---|---|
+| C1 | **Sahel**: Mediterranean kitchen | Printed menu | QR digital menu, EN/AR | The engraved lemon, fish and olive illustrations **draw themselves** line by line as you scroll. Tap a dish to see it up close. This also powers the **live menu demo on the home page**. |
+| C2 | **FORM 27**: design festival, Lisbon | Festival poster | Event website + tickets | The blue block architecture from the poster becomes a **3D scroll scene**: you move through the doorways while tiny people walk past. Schedule, speakers, ticket picker. |
+| C3 | **DRIFT One**: noise-cancelling headphones | Launch poster | Product launch page | The word **NOISE dissolves into particles** as you scroll, the page goes quiet and white, and the headphones appear. "Turn the City Down." Specs, colour picker, pre-order. |
+| C4 | **Clara & Julien**: wedding, Lake Como | Wedding invitation | Digital invitation + RSVP site | An **envelope opens** on load, the villa sketch draws in, the names slide in vertically like the card. Countdown, schedule, map, RSVP form, guest song requests. |
+| C5 | **Cedar Homes**: "Live by the Sea" | Bilingual rental poster | Property listing website | An **interactive floor plan**: hover a room and its photo fades in through the arched windows. EN/AR, price, features, book-a-viewing, QR. |
 
-**Total: 9 projects** (6 real + 3 concepts). FITYZONE covers Landing pages and UI/UX; D'Avia covers E-commerce. Add new real client work over time and remove concepts as it replaces them.
+### Design wall: invitations, posters, social media, presentations
 
-You don't need images for the concepts. Their mockups are **built in code** (React components inside browser/phone frames), so they stay sharp, can animate, and need no Photoshop.
+A dedicated section (`/work` filter "Print & Social", plus a masonry "Design wall" strip on the home page) showing graphic design as its own service:
+
+- **Posters:** Aurelle Rose Renewal Serum, FORM 27, DRIFT "Noise", Cedar Homes "Live by the Sea"
+- **Invitations:** Clara & Julien wedding invitation
+- **Menus:** Sahel
+- **Brand proposals & presentations:** Olea Market brand identity proposal, Veridian investor deck cover
+- **Printables:** bilingual "This Week / هذا الأسبوع" planner
+- **Social media posts:** D'Avia post set (from the portfolio PDF), plus Instagram sets that Claude Code builds in code for Sahel, DRIFT, FORM 27 and Aurelle (3 posts each, using the poster art and each brand's type), shown inside a phone Instagram-grid mockup
+
+Each item opens in a full-screen lightbox with a one-line description, its format (A3 poster, 1080×1080 post, A5 invitation…) and the brand it belongs to.
+
+**Two Canva pieces to fix before using them:**
+- The **"Don't blend in. Stand out."** ad (`northlight-ad.jpg`) advertises another studio name, *northlight.studio*. It fits DotDev perfectly, so in Canva change the orange cup to DotDev red (#FF1744) and the text to *dotdev*. Then it becomes **DotDev's own ad** and can sit on the home page CTA. Until then, leave it out.
+- The **Olea Market proposal** is signed *Atelier Nord / ateliernord.com*. Change it to DotDev in Canva before showing it.
+
+**Total:** 8 case studies (3 real + 5 brand-world concepts) + the design wall. Concepts keep a small `Concept` tag.
 
 ---
 
@@ -117,7 +134,7 @@ No "Visit live site" buttons. Each page shows the work itself: big screenshots, 
 2. Facts strip, same on every project: Client · Services · Year · Platform · Stack.
 3. **The challenge:** 2–3 sentences in plain words.
 4. **What we did:** 3 numbered moves.
-5. Big visual moments: parallax screenshots, device mockups, before/after slider (Smart DMS), video (DropLink, D'Avia reel).
+5. Big visual moments: parallax screenshots, device mockups, print-to-screen transition (poster morphs into the website), video (D'Avia reel).
 6. A small row of the project's palette swatches and type specimen (the only place its colours appear outside the images).
 7. "Small details" section, like in your portfolio PDF.
 8. Next project → a full-width hover reveal that leads into the next case study.
@@ -161,7 +178,11 @@ No "Visit live site" buttons. Each page shows the work itself: big screenshots, 
 - **Landing pages:** one page, one goal (launches, campaigns, gyms, events).
 - **Digital menus:** QR menus that are quick to update, bilingual, with no app to install.
 - **E-commerce:** small catalogues, WhatsApp/Cash-on-Delivery/Whish checkout.
-- **Branding & visuals:** logo, palette, social posts, posters, AI product visuals and video.
+- **Branding:** logo, palette, brand guidelines, packaging, brand proposals.
+- **Posters & print:** launch posters, menus, flyers, brochures, rental and event posters.
+- **Invitations:** wedding, engagement and event invitations, printed and digital (with an RSVP site).
+- **Social media posts:** Instagram grids, stories and campaign sets that look like one brand.
+- **Presentations:** investor decks, company profiles, proposals.
 - **Custom digital solutions:** dashboards, booking systems, internal tools, AI features.
 
 Plus: process timeline, "what's included" checklist (domain, hosting on Vercel, SEO basics, analytics, 30 days of support), FAQ, and a CTA. *(Prices are optional. "Starting from" works well locally if you're comfortable sharing them.)*
@@ -214,8 +235,8 @@ Create a new folder (e.g. `~/dotdev`) and put these in `reference/`:
 - [ ] `logo.png` (the DotDev logo) and `poster.png` (the "Your business, but online" poster)
 - [ ] Both portfolio PDFs
 - [ ] `fityzone.html` (the FITYZONE landing page)
-- [ ] Export from the PDFs, or screenshot, the images for each project: D'Avia campaign + product shots, Yalla Eat screens + brand, Smart DMS before/after, DropLink brochure + posters, LU Academate, FITYZONE (screenshot every section of the HTML)
-- [ ] The Canva design: export it as PNG/PDF. The link is private, so I couldn't open it.
+- [ ] Export from the PDFs, or screenshot, the images for each project: D'Avia campaign + product shots, Yalla Eat screens + brand, D'Avia social posts, FITYZONE (screenshot every section of the HTML)
+- [x] The Canva pieces, already exported for you in [`assets/design/`](./assets/design/). Copy that folder into `reference/design/`. (Fix the two pieces noted in §5 first.)
 - [ ] Photos of both founders (same style: black background, side light)
 - [ ] Instagram and WhatsApp links for DotDev
 - [ ] A Vercel account and a Resend API key
@@ -230,7 +251,7 @@ Claude Code can also take fresh screenshots of the live sites itself with Playwr
 2. Home hero + preloader (the most important 5 seconds, so get it perfect first)
 3. Projects data + `/work` grid + case-study template
 4. Fill each real case study with assets
-5. Build the concept projects' code mockups + the live digital-menu demo
+5. Build the brand-world concepts (code mockups + effects), the live Sahel menu demo and the design wall
 6. About (the two Danas), Services, Contact (+ Resend)
 7. Page transitions, micro-interactions, 404, easter egg
 8. SEO, OG images, accessibility pass, performance pass, mobile pass
