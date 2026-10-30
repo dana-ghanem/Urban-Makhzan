@@ -7,6 +7,8 @@
 
 ## 1. Goal
 
+> **DotDev is a startup.** The site should feel like a confident, sharp new studio, not a big agency pretending to be large: a focused portfolio (12 projects), no fake stats or client logos, and the founders front and centre.
+
 A portfolio site for the studio that does three things:
 
 1. **Impresses people in the first 5 seconds.** The hero should feel like a product launch.
@@ -66,7 +68,7 @@ A portfolio site for the studio that does three things:
 2. **Hero.** "YOUR / BUSINESS, / BUT **ONLINE.**" Each word slams in, staggered. "ONLINE." is red with a blinking caret. The browser frame below **draws itself** (SVG stroke animation), the red cursor glides in and *clicks*, and the frame then **fills with a live slideshow of real project screens** (D'Avia → FITYZONE → Yalla Eat → Smart DMS → Atelier Noor). Below that are the services in red slashes and two buttons: **See our work** and **Start a project**.
 3. **Marquee strip.** "WEBSITES / LANDING PAGES / DIGITAL MENUS / E-COMMERCE / BRANDING / CUSTOM SOLUTIONS /" scrolls endlessly and speeds up with scroll velocity.
 4. **Selected work (the "wow" section).** A pinned, horizontal-scroll gallery of 6 flagship projects. Each card is a large browser or phone mockup on DotDev black that enters with a red glow and a slight 3D tilt. On hover the screenshot auto-scrolls inside the frame, like a real page, and the custom cursor turns into "VIEW →".
-5. **Numbers.** Animated counters: projects shipped, industries, services, 2 languages (EN/AR), and so on. Only use true numbers.
+5. **Why a young studio.** No inflated stats. Instead, three honest startup strengths: *You work directly with the founders* · *Business thinking + code under one roof* · *Bilingual EN/AR, built for Lebanon*. A small line: "Now taking our first clients. Founding-client spots are limited."
 6. **Services teaser.** Four big rows (Websites, Landing pages, Digital menus, Custom digital solutions). On hover each row expands and shows a mini preview.
 7. **Why a business + code studio.** The founders' combo in one short line with a split-screen visual: business on one side, code on the other, meeting in the middle at the red dot. Links to /about.
 8. **Process.** Talk → Plan → Design → Build → Launch → Grow. A red line draws down the page as you scroll.
@@ -92,37 +94,19 @@ A portfolio site for the studio that does three things:
 | 6 | **LU Academate**: student toolkit | Android app | 10 tools in 1 app, offline, no ads. |
 | 7 | **Spotify sign-in redesign** | UI/UX | Before/after of hierarchy, spacing, inputs and buttons. |
 
-### Concept projects (to fill the portfolio, grouped by service)
+### Concept projects (a few, to cover the services)
 
-These are invented brands, one set for each service DotDev sells, so a visitor can find work that looks like their own business. They are built to the same standard as the real projects. Keep a small `Concept` tag on them: it's normal in studio portfolios and protects your trust if a prospect asks about a client.
+DotDev is a new startup studio, so the portfolio should feel **focused, not inflated**: a small set of strong projects beats a long list. These 5 concepts fill the services the real work doesn't already show, one each. They meet the same standard as the real projects and keep a small `Concept` tag.
 
 | # | Concept | Service | Idea |
 |---|---|---|---|
-| **Websites** ||||
-| C1 | **Cedar Nest**: mountain guesthouse, Ehden | Booking website | Seasonal hero (snow/summer toggle), room availability calendar, map, reviews. |
-| C2 | **Byblos & Partners**: law firm | Corporate website | Quiet editorial layout, practice areas, team profiles, bilingual EN/AR/FR, consultation request. |
-| C3 | **Arz Motors**: car dealership | Inventory website | Filterable car listings, 360° car viewer, finance calculator, test-drive booking. |
-| C4 | **Nomad Atelier**: architecture studio | Portfolio website | Full-bleed project galleries, plan/elevation hover reveals, project timeline. |
-| **Landing pages** ||||
-| C5 | **Kahwa Roasters**: specialty coffee | Subscription landing | Origin map, flavour wheel picker, monthly box builder. |
-| C6 | **Summit Camp**: summer camp, Faraya | Registration landing | Countdown, activity cards, age-group picker, early-bird form. |
-| C7 | **Glide**: mobile wallet app | App launch landing | Phone mockup that animates through the app, feature scroll story, store buttons, waitlist. |
-| **Digital menus** ||||
-| C8 | **Saj & Sumac**: Mar Mikhael café | Digital menu | QR menu EN/AR, dish photos, sold-out toggles, today's special, WhatsApp order. Also powers the live demo on the home page. |
-| C9 | **Sky Twelve**: rooftop lounge | Digital menu | Night-mode cocktail menu, drink of the night, shisha and table booking, event nights. |
-| C10 | **Furn Zaatar**: neighbourhood bakery | Menu + pre-order | Morning menu, order ahead for pickup, "fresh out of the oven" live badge. |
-| **E-commerce** ||||
-| C11 | **Atelier Noor**: handmade jewellery | Online store | Gold-on-black editorial layout, 360° product spin, gift-wrap option, Instagram checkout. |
-| C12 | **Fresh Basket**: grocery delivery | Online store | Fast category browsing, basket builder, delivery slots, Cash on Delivery. |
-| C13 | **Tala Kids**: kids' clothing boutique | Online store | Size-by-age finder, playful product cards, bundles, wishlist. |
-| **Branding & visuals** ||||
-| C14 | **Mezze House**: Lebanese restaurant group | Brand identity | Logo, palette, menu design, packaging, Instagram grid, poster set. |
-| C15 | **Olive & Stone**: olive oil producer, Koura | Packaging + brand | Bottle labels, product photography direction, launch campaign. |
-| **Custom digital solutions** ||||
-| C16 | **Smile Lab**: dental clinic, Achrafieh | Booking system | Before/after slider, book-a-slot flow, doctor cards, patient reminders. |
-| C17 | **Glow Lab**: beauty salon | Booking + loyalty | Staff calendars, WhatsApp reminders, loyalty points card. |
-| C18 | **Stocky**: shop inventory | Dashboard | Stock levels, low-stock alerts, daily sales, simple reports for small shops. |
-| C19 | **Pulse Events**: event tickets | Ticketing platform | Countdown, seat picker, QR ticket wallet, door-scanner screen. |
+| C1 | **Saj & Sumac**: Mar Mikhael café | Digital menu | QR menu EN/AR, dish photos, sold-out toggles, today's special, WhatsApp order. Also powers the live demo on the home page. |
+| C2 | **Cedar Nest**: mountain guesthouse, Ehden | Website + booking | Seasonal hero (snow/summer toggle), room availability calendar, map, reviews. |
+| C3 | **Atelier Noor**: handmade jewellery | Online store | Gold-on-black editorial layout, product spin on drag, gift-wrap option, Instagram checkout. |
+| C4 | **Kahwa Roasters**: specialty coffee | Landing page | Origin map, flavour picker, monthly box builder. |
+| C5 | **Smile Lab**: dental clinic, Achrafieh | Custom booking system | Before/after slider, book-a-slot flow, doctor cards, WhatsApp reminders. |
+
+**Total: 12 projects** (7 real + 5 concepts). Add new real client work over time and remove concepts as it replaces them.
 
 You don't need images for the concepts. Their mockups are **built in code** (React components inside browser/phone frames), so they stay sharp, can animate, and need no Photoshop.
 

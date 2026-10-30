@@ -7,7 +7,7 @@
 
 ---
 
-You are building the official website for **DotDev**, a web design + development studio from Beirut founded by **Dana Ghanem** and **Dana Deeb**. It is a studio portfolio: people visit it to see our projects, understand what we do and contact us. **The bar is "fascinating".** Anyone who opens this site should feel they're looking at the best small studio in the region within the first 5 seconds, and stay because the work keeps surprising them. It must also be fast, accessible and flawless on phones. It will be deployed on **Vercel**.
+You are building the official website for **DotDev**, a web design + development studio from Beirut founded by **Dana Ghanem** and **Dana Deeb**. It is a studio portfolio: people visit it to see our projects, understand what we do and contact us. **The bar is "fascinating".** DotDev is a **startup**: the site should feel like a sharp, confident new studio with the founders front and centre, not a big agency pretending to be large (no fake stats, client logos or testimonials). Anyone who opens it should be impressed within the first 5 seconds and stay because the work keeps surprising them. It must also be fast, accessible and flawless on phones. It will be deployed on **Vercel**.
 
 Read `reference/PLAN.md` first. It is the full plan (sitemap, sections, brand, copy, projects). Study `reference/logo.png`, `reference/poster.png` and both portfolio PDFs in `reference/` before you design anything. Match their visual language exactly.
 
@@ -67,38 +67,13 @@ Use real images from `reference/`. Put optimised copies in `public/work/<slug>/`
 
 ### Concept projects (`type: "concept"`, show a small "Concept" tag on cards and pages)
 
-DotDev offers many services, so the portfolio must show work for each one. Build all of these to the same agency standard as the real projects, each with a full case study. Build their mockups **in code** (React components inside DotDev browser/phone frames, realistic content and copy, animated), so they need no image files. Give each its own believable brand (name, logo wordmark, palette, type) shown only inside its mockups.
+DotDev is a **new startup studio**, so keep the portfolio focused: these 5 concepts only, one per service the real work doesn't already cover. Build each to the same agency standard as the real projects, with a full case study. Build their mockups **in code** (React components inside DotDev browser/phone frames, realistic content and copy, animated), so they need no image files. Give each a believable brand (name, wordmark, palette, type) shown only inside its mockups.
 
-**Websites**
-- **Cedar Nest**: Ehden guesthouse booking site (snow/summer season toggle that restyles the hero, availability calendar, map, reviews).
-- **Byblos & Partners**: law firm site (editorial layout, practice areas, team, EN/AR/FR, consultation request).
-- **Arz Motors**: car dealership (filterable inventory, 360° car viewer on drag, finance calculator, test-drive booking).
-- **Nomad Atelier**: architecture studio portfolio (full-bleed galleries, plan/elevation hover reveal, project timeline).
-
-**Landing pages**
-- **Kahwa Roasters**: specialty coffee subscription (origin map, flavour picker, box builder).
-- **Summit Camp**: Faraya summer camp registration (countdown, activities, age-group picker, early-bird form).
-- **Glide**: mobile wallet app launch (phone mockup animating through the app, scroll feature story, store buttons, waitlist).
-
-**Digital menus**
-- **Saj & Sumac**: Mar Mikhael café QR menu (EN/AR toggle with RTL, categories, dish cards, sold-out states, today's special, WhatsApp order). **Also embed a working version on the home page as a live demo inside a phone frame.**
-- **Sky Twelve**: rooftop lounge night-mode cocktail menu (drink of the night, table booking, event nights).
-- **Furn Zaatar**: bakery menu + order-ahead pickup ("fresh out of the oven" live badge).
-
-**E-commerce**
-- **Atelier Noor**: handmade jewellery store (gold on black, editorial serif, product spin on drag, Instagram checkout).
-- **Fresh Basket**: grocery delivery store (fast categories, basket builder, delivery slots, Cash on Delivery).
-- **Tala Kids**: kids' clothing boutique (size-by-age finder, bundles, wishlist).
-
-**Branding & visuals**
-- **Mezze House**: restaurant group identity (logo, palette, menu design, packaging, Instagram grid, posters), presented as a brand board.
-- **Olive & Stone**: Koura olive oil packaging and launch campaign (labels, bottle mockups, campaign posters).
-
-**Custom digital solutions**
-- **Smile Lab**: Achrafieh dental clinic booking system (before/after slider, book-a-slot flow, doctor cards, reminders).
-- **Glow Lab**: salon booking + loyalty (staff calendars, WhatsApp reminders, points card).
-- **Stocky**: inventory and sales dashboard for small shops (stock levels, low-stock alerts, daily sales, reports).
-- **Pulse Events**: ticketing platform (countdown, seat picker, QR ticket wallet, door-scanner screen).
+- **Saj & Sumac** (Digital menu): Mar Mikhael café QR menu (EN/AR toggle with RTL, categories, dish cards, sold-out states, today's special, WhatsApp order). **Also embed a working version on the home page as a live demo inside a phone frame.**
+- **Cedar Nest** (Website + booking): Ehden guesthouse (snow/summer season toggle that restyles the hero, availability calendar, map, reviews).
+- **Atelier Noor** (E-commerce): handmade jewellery store (gold on black, editorial serif, product spin on drag, Instagram checkout).
+- **Kahwa Roasters** (Landing page): specialty coffee subscription (origin map, flavour picker, box builder).
+- **Smile Lab** (Custom solution): Achrafieh dental clinic booking system (before/after slider, book-a-slot flow, doctor cards, reminders).
 
 Never present concepts as paid client work, and don't invent client testimonials, results or numbers.
 
@@ -106,8 +81,8 @@ Never present concepts as paid client work, and don't invent client testimonials
 
 Follow PLAN.md §4–§9 for full section detail. Short version:
 
-- **`/` Home**: preloader (logo cylinder fills red layer by layer, `</>` pops, then slides into the nav, ≤1.2s, skipped on repeat visits) → **hero recreating the poster**: "YOUR / BUSINESS, / BUT ONLINE." slamming in word by word, "ONLINE." in red with a blinking caret. The browser frame draws itself (SVG stroke), the red cursor glides in and clicks, and the frame then plays a crossfading slideshow of real project screens. Services in red slashes, CTAs "See our work" / "Start a project" → velocity-reactive marquee of services → **pinned horizontal-scroll Selected Work** (D'Avia, FITYZONE, Yalla Eat, Smart DMS, Atelier Noor, Sky Twelve). Each card enters with a red glow and slight 3D tilt on DotDev black, the screenshot auto-scrolls inside the frame on hover, and the cursor becomes "VIEW →" → honest animated counters → expanding service rows → "Business × Code" split teaser → process line that draws on scroll (Talk, Plan, Design, Build, Launch, Grow) → live digital-menu demo → CTA band → footer.
-- **`/work`**: filterable grid (All / Websites / Landing pages / Digital menus / E-commerce / Apps / Branding / Custom solutions), 26 projects in total with animated layout transitions.
+- **`/` Home**: preloader (logo cylinder fills red layer by layer, `</>` pops, then slides into the nav, ≤1.2s, skipped on repeat visits) → **hero recreating the poster**: "YOUR / BUSINESS, / BUT ONLINE." slamming in word by word, "ONLINE." in red with a blinking caret. The browser frame draws itself (SVG stroke), the red cursor glides in and clicks, and the frame then plays a crossfading slideshow of real project screens. Services in red slashes, CTAs "See our work" / "Start a project" → velocity-reactive marquee of services → **pinned horizontal-scroll Selected Work** (D'Avia, FITYZONE, Yalla Eat, Smart DMS, DropLink, Atelier Noor). Each card enters with a red glow and slight 3D tilt on DotDev black, the screenshot auto-scrolls inside the frame on hover, and the cursor becomes "VIEW →" → "Why a young studio" (3 honest strengths: work directly with the founders · business + code under one roof · bilingual EN/AR built for Lebanon, plus "Now taking our first clients") → expanding service rows → "Business × Code" split teaser → process line that draws on scroll (Talk, Plan, Design, Build, Launch, Grow) → live digital-menu demo → CTA band → footer.
+- **`/work`**: filterable grid (All / Websites / Landing pages / Digital menus / E-commerce / Apps / Branding / Custom solutions), 12 projects in total, with animated layout transitions.
 - **`/work/[slug]`**: statically generated, no external "visit site" links. DotDev-themed hero (black, Anton title, outcome line, art-directed mockup composition) → facts strip → challenge → 3 moves → big visual moments (parallax, device mockups, before/after slider, video) → small palette + type specimen row → small details → full-width "Next project" hover reveal.
 - **`/about`**: the two Danas. Use the story in PLAN.md §7 (Dana Deeb = business track, Dana Ghanem = programming track, Business Computer at the Lebanese University, how they became one team, what "DotDev" means). Interactive **[ BUSINESS ] ● [ CODE ]** toggle: business mode shows brand-board/strategy visuals, code mode shows an editor with typed code, and the middle merges into the logo. Story told in 4 scroll chapters, founder cards with photos (`reference/` or tasteful placeholders), a "why this combo works for you" section, values, CTA. Warm and personal, written to a small-business owner. Keep every fact as stated and invent nothing about the founders.
 - **`/services`**: Websites, Landing pages, Digital menus, E-commerce, Branding & visuals, Custom digital solutions. Each has what's included, ideal for, and an example project link. Process, included-in-every-project checklist (domain, Vercel hosting, SEO basics, analytics, 30 days support), FAQ accordion, CTA.
