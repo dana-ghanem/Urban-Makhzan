@@ -40,14 +40,14 @@ Read `reference/PLAN.md` first. It is the full plan (sitemap, sections, brand, c
 **Make every project look like agency-grade work:**
 - **One consistent mockup system for all projects:** the same browser frame (DotDev outline style, 3 red dots), the same phone frame, the same corner radius, shadow, red glow and spacing. Every image sits on DotDev black, so the portfolio reads as one collection.
 - **Art-directed images:** hero composition per project (angled 3D browser + phone together, soft red rim light), detail close-ups, full-page scroll previews, clean screen grids. No raw screenshots dropped on the page, no cropped browser chrome, no blurry or stretched images. Export at 2x and keep a uniform aspect ratio per layout slot.
-- **Client-facing copy:** each project has a one-line outcome headline ("A skincare brand that sells the ritual, not just the cream"), then *Challenge → What we did → Result/Details*, in short confident sentences written for business owners. No student or classroom wording ("senior project", "assignment", "I learned"); describe the product and the decisions. Keep every fact true; where a credit applies (TechTalks, hackathon), show it as a small neutral line, e.g. "Built with TechTalks" or "IBM Bob 2.0 Hackathon · lablab.ai · 48h", which reads as a credential.
+- **Client-facing copy:** each project has a one-line outcome headline ("A skincare brand that sells the ritual, not just the cream"), then *Challenge → What we did → Result/Details*, in short confident sentences written for business owners. No student or classroom wording ("senior project", "assignment", "I learned"); describe the product and the decisions. Keep every fact true. **Never mention hackathons, internships, courses, training programs, universities or team sizes on any project.** Every project is presented simply as DotDev work.
 - **Consistent case-study structure and facts strip** (Client · Services · Year · Platform · Stack) for every project, same order, same spacing.
 - **Same card design everywhere** (home gallery, /work grid, next-project): mockup image, project name in Anton, service tags in uppercase labels, red "VIEW →" on hover.
 - Concept projects follow the exact same standard, with only the small "Concept" tag to tell them apart.
 
 ## Content model
 
-Create `content/projects.ts` with a typed `Project` (slug, name, client, type: `"client" | "studio" | "concept"`, services[], year, stack[], role, platform, palette (swatches only, shown inside the case study), outcome, summary, challenge, moves[3], highlights[], images[], credit?). Every page reads from this file.
+Create `content/projects.ts` with a typed `Project` (slug, name, client, type: `"client" | "studio" | "concept"`, services[], year, stack[], role, platform, palette (swatches only, shown inside the case study), outcome, summary, challenge, moves[3], highlights[], images[]). Every page reads from this file.
 
 **Do NOT include Urban Makhzan anywhere.**
 
@@ -57,27 +57,48 @@ Create `content/projects.ts` with a typed `Project` (slug, name, client, type: `
 
 1. **D'Avia**: botanical skincare brand + e-commerce. (Reference: https://caredavia.vercel.app) DotDev did the brand, labels, art direction, AI product campaign, site with Routine Finder quiz (4 questions, 1 minute), shop by concern, "a day with D'Avia" routine timeline, waitlist. Products: The Eye Ritual, Golden Hour, Even Light, Clear Remedy, Soft Shield. Palette: gold #B8903F, cream #F3EDE3, blush #EBC9BE, sage #9BB08A, ink #2A2420. Serif display + italic accent. Lines: "Let your skin be seen." / "Care for it. Don't just cover it." Also has a 15s Golden Hour AI product reel. **This is the flagship. Give it the most elaborate case study.**
 2. **FITYZONE Badaro**: gym landing page (source in `reference/fityzone.html`, open it and screenshot it with Playwright). The Z's diagonal is the brand device: the hero is a diagonal split (women's mornings above, men's evenings below), schedule tool, spaces gallery, coaches, race-bib membership plans, voices, entry form, FAQ, location. Palette: cobalt #1E3FD8, navy #0A1240, sky #E3E8FF, paper #F4F3EE, sun #F2B33D. Type: Anton + Archivo.
-3. **AI Fuel**: IBM Bob 2.0 Hackathon (lablab.ai), built in 48 hours by a team of 2. (Reference: https://trace-ibm-bob.vercel.app) Breaks a request into tasks, estimates how much of your daily AI limit each uses, and plans what fits today (Safe / Low / Critical / Exhausted budget states, credits meter). Dark UI built around one number. Accent orange.
-4. **Yalla Eat**: food delivery platform for Aley. Four apps (customer, restaurant, driver, admin) designed in one Figma file, plus a bilingual brand (logo, campaign visuals, delivery bag, rider uniform). Phone OTP/Google sign-up, Cash on Delivery or Whish Money, live tracking. One status-badge system across all apps: Pending, Accepted, Preparing, Ready for pickup, Driver assigned, Picked up, On the way, Delivered, Cancelled, Refunded. Restaurant: 90-second accept timer. Driver: one big button per step. Admin: revenue, delivery zones drawn per village. Palette #FF0D40 #F77F00 #2BB042 #E5EF62 #1A1A2E, Inter on an 8px grid.
-5. **Smart DMS**: document workspace (team of 3). Laravel 12, Blade, MySQL, Python, Docker, Railway. Search by content, "Ask from documents" with cited excerpts and page numbers, duplicate detection (cancel / keep both / replace), EN/AR, light/dark, purple for actions and cyan for AI. **Use a before/after drag slider** for the redesign.
-6. **DropLink**: blood-donor network for Ain Zhalta, Dmishqiti and Aazounieh (AI for Social Impact, GIZ & DOT Lebanon, team of 5). Register → Request → Match → Alert (WhatsApp, reply YES) → Confirm. Brand identity, Arabic tri-fold brochure, posters ("تبرعك... حياة لغيرك", "One donation. Up to three lives."), 30s Arabic awareness video. Deep red + white. Tools: Jotform, Make.com, Replit, Gemini, WhatsApp.
-7. **LoopLebanon**: give & swap marketplace, no money involved. Next.js, TypeScript, Supabase. (Reference: https://looplebanon.vercel.app) AI assistant (Groq behind a secure Next.js route), real-time messaging, trust score, 3-step listing flow. `credit: "Built during the TechTalks internship, team of 6"`.
-8. **HealthConnect**: doctor booking with patient and doctor dashboards. React 18, Vite, Tailwind, JWT. Deep teal #006D77, mint #83C5BE, ivory #EDF6F9, coral #E29578, slate #2F3E46. `credit: "Built during the TechTalks internship, team of 5"`.
-9. **LU Academate**: Android app, 10 student tools in 1 (GPA, timetable, tasks, notes, past exams, dictionary, professors, 2048 study break). Java, SQLite, MVC. Offline, free, no ads. University blue + yellow.
-10. **Spotify log-in/sign-up redesign**: UI study (hierarchy, spacing, inputs, buttons). Before/after.
+3. **Yalla Eat**: food delivery platform for Aley. Four apps (customer, restaurant, driver, admin) designed in one Figma file, plus a bilingual brand (logo, campaign visuals, delivery bag, rider uniform). Phone OTP/Google sign-up, Cash on Delivery or Whish Money, live tracking. One status-badge system across all apps: Pending, Accepted, Preparing, Ready for pickup, Driver assigned, Picked up, On the way, Delivered, Cancelled, Refunded. Restaurant: 90-second accept timer. Driver: one big button per step. Admin: revenue, delivery zones drawn per village. Palette #FF0D40 #F77F00 #2BB042 #E5EF62 #1A1A2E, Inter on an 8px grid.
+4. **Smart DMS**: document workspace. Laravel 12, Blade, MySQL, Python, Docker, Railway. Search by content, "Ask from documents" with cited excerpts and page numbers, duplicate detection (cancel / keep both / replace), EN/AR, light/dark, purple for actions and cyan for AI. **Use a before/after drag slider** for the redesign.
+5. **DropLink**: blood-donor network for Ain Zhalta, Dmishqiti and Aazounieh. Register → Request → Match → Alert (WhatsApp, reply YES) → Confirm. Brand identity, Arabic tri-fold brochure, posters ("تبرعك... حياة لغيرك", "One donation. Up to three lives."), 30s Arabic awareness video. Deep red + white. Tools: Jotform, Make.com, Replit, Gemini, WhatsApp.
+6. **LU Academate**: Android app, 10 student tools in 1 (GPA, timetable, tasks, notes, past exams, dictionary, professors, 2048 study break). Java, SQLite, MVC. Offline, free, no ads. University blue + yellow.
+7. **Spotify log-in/sign-up redesign**: UI study (hierarchy, spacing, inputs, buttons). Before/after.
 
 Use real images from `reference/`. Put optimised copies in `public/work/<slug>/` (WebP/AVIF, `next/image`). Where screenshots are missing, use Playwright to capture the reference sites at 1440×900 and 390×844, full page. Present them in polished browser/phone frames, with angled 3D mockup compositions, close-up crops of details and full-page scrolling previews, so every image looks art-directed.
 
 ### Concept projects (`type: "concept"`, show a small "Concept" tag on cards and pages)
 
-Build these mockups **in code** (React components inside browser/phone frames, realistic content, animated) so they need no image files:
+DotDev offers many services, so the portfolio must show work for each one. Build all of these to the same agency standard as the real projects, each with a full case study. Build their mockups **in code** (React components inside DotDev browser/phone frames, realistic content and copy, animated), so they need no image files. Give each its own believable brand (name, logo wordmark, palette, type) shown only inside its mockups.
 
-- **Saj & Sumac**: Mar Mikhael café QR digital menu (EN/AR toggle with RTL, categories, dish cards, sold-out states, today's special, WhatsApp order). **Also embed a working version on the home page as a live demo inside a phone frame.**
-- **Atelier Noor**: handmade jewellery e-commerce landing (gold on black, editorial serif, product spin on drag, Instagram checkout).
+**Websites**
 - **Cedar Nest**: Ehden guesthouse booking site (snow/summer season toggle that restyles the hero, availability calendar, map, reviews).
-- **Smile Lab**: Achrafieh dental clinic (before/after slider, book-a-slot flow, doctor cards).
+- **Byblos & Partners**: law firm site (editorial layout, practice areas, team, EN/AR/FR, consultation request).
+- **Arz Motors**: car dealership (filterable inventory, 360° car viewer on drag, finance calculator, test-drive booking).
+- **Nomad Atelier**: architecture studio portfolio (full-bleed galleries, plan/elevation hover reveal, project timeline).
+
+**Landing pages**
 - **Kahwa Roasters**: specialty coffee subscription (origin map, flavour picker, box builder).
-- **Pulse Events**: ticketing (countdown, seat picker, QR ticket wallet).
+- **Summit Camp**: Faraya summer camp registration (countdown, activities, age-group picker, early-bird form).
+- **Glide**: mobile wallet app launch (phone mockup animating through the app, scroll feature story, store buttons, waitlist).
+
+**Digital menus**
+- **Saj & Sumac**: Mar Mikhael café QR menu (EN/AR toggle with RTL, categories, dish cards, sold-out states, today's special, WhatsApp order). **Also embed a working version on the home page as a live demo inside a phone frame.**
+- **Sky Twelve**: rooftop lounge night-mode cocktail menu (drink of the night, table booking, event nights).
+- **Furn Zaatar**: bakery menu + order-ahead pickup ("fresh out of the oven" live badge).
+
+**E-commerce**
+- **Atelier Noor**: handmade jewellery store (gold on black, editorial serif, product spin on drag, Instagram checkout).
+- **Fresh Basket**: grocery delivery store (fast categories, basket builder, delivery slots, Cash on Delivery).
+- **Tala Kids**: kids' clothing boutique (size-by-age finder, bundles, wishlist).
+
+**Branding & visuals**
+- **Mezze House**: restaurant group identity (logo, palette, menu design, packaging, Instagram grid, posters), presented as a brand board.
+- **Olive & Stone**: Koura olive oil packaging and launch campaign (labels, bottle mockups, campaign posters).
+
+**Custom digital solutions**
+- **Smile Lab**: Achrafieh dental clinic booking system (before/after slider, book-a-slot flow, doctor cards, reminders).
+- **Glow Lab**: salon booking + loyalty (staff calendars, WhatsApp reminders, points card).
+- **Stocky**: inventory and sales dashboard for small shops (stock levels, low-stock alerts, daily sales, reports).
+- **Pulse Events**: ticketing platform (countdown, seat picker, QR ticket wallet, door-scanner screen).
 
 Never present concepts as paid client work, and don't invent client testimonials, results or numbers.
 
@@ -85,8 +106,8 @@ Never present concepts as paid client work, and don't invent client testimonials
 
 Follow PLAN.md §4–§9 for full section detail. Short version:
 
-- **`/` Home**: preloader (logo cylinder fills red layer by layer, `</>` pops, then slides into the nav, ≤1.2s, skipped on repeat visits) → **hero recreating the poster**: "YOUR / BUSINESS, / BUT ONLINE." slamming in word by word, "ONLINE." in red with a blinking caret. The browser frame draws itself (SVG stroke), the red cursor glides in and clicks, and the frame then plays a crossfading slideshow of real project screens. Services in red slashes, CTAs "See our work" / "Start a project" → velocity-reactive marquee of services → **pinned horizontal-scroll Selected Work** (D'Avia, FITYZONE, AI Fuel, Yalla Eat, Smart DMS, DropLink). Each card enters with a red glow and slight 3D tilt on DotDev black, the screenshot auto-scrolls inside the frame on hover, and the cursor becomes "VIEW →" → honest animated counters → expanding service rows → "Business × Code" split teaser → process line that draws on scroll (Talk, Plan, Design, Build, Launch, Grow) → live digital-menu demo → CTA band → footer.
-- **`/work`**: filterable grid (All / Websites / Landing pages / Digital menus / Apps / Branding / Concepts) with animated layout transitions.
+- **`/` Home**: preloader (logo cylinder fills red layer by layer, `</>` pops, then slides into the nav, ≤1.2s, skipped on repeat visits) → **hero recreating the poster**: "YOUR / BUSINESS, / BUT ONLINE." slamming in word by word, "ONLINE." in red with a blinking caret. The browser frame draws itself (SVG stroke), the red cursor glides in and clicks, and the frame then plays a crossfading slideshow of real project screens. Services in red slashes, CTAs "See our work" / "Start a project" → velocity-reactive marquee of services → **pinned horizontal-scroll Selected Work** (D'Avia, FITYZONE, Yalla Eat, Smart DMS, Atelier Noor, Sky Twelve). Each card enters with a red glow and slight 3D tilt on DotDev black, the screenshot auto-scrolls inside the frame on hover, and the cursor becomes "VIEW →" → honest animated counters → expanding service rows → "Business × Code" split teaser → process line that draws on scroll (Talk, Plan, Design, Build, Launch, Grow) → live digital-menu demo → CTA band → footer.
+- **`/work`**: filterable grid (All / Websites / Landing pages / Digital menus / E-commerce / Apps / Branding / Custom solutions), 26 projects in total with animated layout transitions.
 - **`/work/[slug]`**: statically generated, no external "visit site" links. DotDev-themed hero (black, Anton title, outcome line, art-directed mockup composition) → facts strip → challenge → 3 moves → big visual moments (parallax, device mockups, before/after slider, video) → small palette + type specimen row → small details → full-width "Next project" hover reveal.
 - **`/about`**: the two Danas. Use the story in PLAN.md §7 (Dana Deeb = business track, Dana Ghanem = programming track, Business Computer at the Lebanese University, how they became one team, what "DotDev" means). Interactive **[ BUSINESS ] ● [ CODE ]** toggle: business mode shows brand-board/strategy visuals, code mode shows an editor with typed code, and the middle merges into the logo. Story told in 4 scroll chapters, founder cards with photos (`reference/` or tasteful placeholders), a "why this combo works for you" section, values, CTA. Warm and personal, written to a small-business owner. Keep every fact as stated and invent nothing about the founders.
 - **`/services`**: Websites, Landing pages, Digital menus, E-commerce, Branding & visuals, Custom digital solutions. Each has what's included, ideal for, and an example project link. Process, included-in-every-project checklist (domain, Vercel hosting, SEO basics, analytics, 30 days support), FAQ accordion, CTA.

@@ -41,6 +41,7 @@ A portfolio site for the studio that does three things:
   - The **short red underline bar** (70×6px) under headings
   - **Red slashes** `/` as separators between services
 - **Theme lock:** the whole site, including every project page, stays DotDev: black, white, red, Anton + Inter Tight, the frame/cursor/`</>` motifs. A project's own colours only appear inside its images and mockups, plus one small palette row in its case study.
+- **No hackathons, internships or courses:** never mention them anywhere on the site. Every project is presented simply as DotDev work.
 - **Professional project presentation:** one consistent mockup system (same browser + phone frames, radius, shadow, red glow) for every project; art-directed hero compositions, detail close-ups and full-page previews instead of raw screenshots; client-facing copy (outcome headline → challenge → what we did → details) with no student wording; the same facts strip and card design everywhere. Concepts meet the same standard.
 
 ---
@@ -62,10 +63,10 @@ A portfolio site for the studio that does three things:
 ## 4. Home page, section by section
 
 1. **Preloader (≤1.2s, skippable).** The logo cylinder fills red layer by layer, `</>` pops in, and then it slides into the nav logo position.
-2. **Hero.** "YOUR / BUSINESS, / BUT **ONLINE.**" Each word slams in, staggered. "ONLINE." is red with a blinking caret. The browser frame below **draws itself** (SVG stroke animation), the red cursor glides in and *clicks*, and the frame then **fills with a live slideshow of real project screens** (D'Avia → FITYZONE → Yalla Eat → AI Fuel). Below that are the services in red slashes and two buttons: **See our work** and **Start a project**.
+2. **Hero.** "YOUR / BUSINESS, / BUT **ONLINE.**" Each word slams in, staggered. "ONLINE." is red with a blinking caret. The browser frame below **draws itself** (SVG stroke animation), the red cursor glides in and *clicks*, and the frame then **fills with a live slideshow of real project screens** (D'Avia → FITYZONE → Yalla Eat → Smart DMS → Atelier Noor). Below that are the services in red slashes and two buttons: **See our work** and **Start a project**.
 3. **Marquee strip.** "WEBSITES / LANDING PAGES / DIGITAL MENUS / E-COMMERCE / BRANDING / CUSTOM SOLUTIONS /" scrolls endlessly and speeds up with scroll velocity.
 4. **Selected work (the "wow" section).** A pinned, horizontal-scroll gallery of 6 flagship projects. Each card is a large browser or phone mockup on DotDev black that enters with a red glow and a slight 3D tilt. On hover the screenshot auto-scrolls inside the frame, like a real page, and the custom cursor turns into "VIEW →".
-5. **Numbers.** Animated counters: projects shipped, industries, 2 languages (EN/AR), 48h hackathon build, and so on. Only use true numbers.
+5. **Numbers.** Animated counters: projects shipped, industries, services, 2 languages (EN/AR), and so on. Only use true numbers.
 6. **Services teaser.** Four big rows (Websites, Landing pages, Digital menus, Custom digital solutions). On hover each row expands and shows a mini preview.
 7. **Why a business + code studio.** The founders' combo in one short line with a split-screen visual: business on one side, code on the other, meeting in the middle at the red dot. Links to /about.
 8. **Process.** Talk → Plan → Design → Build → Launch → Grow. A red line draws down the page as you scroll.
@@ -85,26 +86,43 @@ A portfolio site for the studio that does three things:
 |---|---|---|---|
 | 1 | **D'Avia**: botanical skincare | E-commerce + brand + AI visuals | Luxury look, Routine Finder quiz, "day with D'Avia" timeline, full product campaign. Our flagship project. |
 | 2 | **FITYZONE Badaro**: gym | Landing page | Diagonal-split hero (women's mornings above / men's evenings below), schedule tool, race-bib membership plans, cobalt poster type. |
-| 3 | **AI Fuel**: IBM Bob 2.0 Hackathon (lablab.ai) | Web app | Built in 48 hours. Breaks a request into tasks and budgets AI usage. Dark UI built around one number. |
-| 4 | **Yalla Eat**: food delivery, Aley | 4 apps + brand + design system | Customer, restaurant, driver and admin apps, a shared status-badge system, bilingual brand and rider uniform. |
-| 5 | **Smart DMS**: document workspace | Full-stack web app | AI "Ask from documents" with cited sources, duplicate detection, before/after redesign, EN/AR, light/dark. |
-| 6 | **DropLink**: blood-donor network | Brand + print + AI video | Social-impact project, Arabic-first, WhatsApp alerts, tri-fold brochure, 30s awareness video. |
-| 7 | **LoopLebanon**: give & swap marketplace | Web app (TechTalks) | AI assistant, real-time chat, trust design. *Credit it as built during the TechTalks internship.* |
-| 8 | **HealthConnect**: doctor booking | Web app (TechTalks) | Calm teal UI with patient and doctor dashboards. *Credit TechTalks.* |
-| 9 | **LU Academate**: student toolkit | Android app | 10 tools in 1 app, offline, no ads. |
+| 3 | **Yalla Eat**: food delivery, Aley | 4 apps + brand + design system | Customer, restaurant, driver and admin apps, a shared status-badge system, bilingual brand and rider uniform. |
+| 4 | **Smart DMS**: document workspace | Full-stack web app | AI "Ask from documents" with cited sources, duplicate detection, before/after redesign, EN/AR, light/dark. |
+| 5 | **DropLink**: blood-donor network | Brand + print + AI video | Arabic-first, WhatsApp alerts, tri-fold brochure, 30s awareness video. |
+| 6 | **LU Academate**: student toolkit | Android app | 10 tools in 1 app, offline, no ads. |
+| 7 | **Spotify sign-in redesign** | UI/UX | Before/after of hierarchy, spacing, inputs and buttons. |
 
-### Concept projects (to fill the portfolio)
+### Concept projects (to fill the portfolio, grouped by service)
 
-These are invented brands built to show each service. **My recommendation: label them `Concept` on the site with a small tag.** Concept and spec work is normal in studio portfolios. Showing it as real client work isn't, and if a prospect asks about a "client" that doesn't exist, you lose their trust. Labelled concepts still look impressive, and they show you take initiative.
+These are invented brands, one set for each service DotDev sells, so a visitor can find work that looks like their own business. They are built to the same standard as the real projects. Keep a small `Concept` tag on them: it's normal in studio portfolios and protects your trust if a prospect asks about a client.
 
-| # | Concept | Service it proves | Idea |
+| # | Concept | Service | Idea |
 |---|---|---|---|
-| C1 | **Saj & Sumac**: Mar Mikhael café | Digital menu | QR menu in EN/AR, dish photos, sold-out toggles, "today's special" banner, WhatsApp order button. This also powers the live demo on the home page. |
-| C2 | **Atelier Noor**: handmade jewellery | E-commerce landing | Gold-on-black editorial layout, 360° product spin, gift-wrap option, Instagram checkout. |
-| C3 | **Cedar Nest**: mountain guesthouse, Ehden | Booking website | Seasonal hero (snow/summer toggle), room availability calendar, map, reviews. |
-| C4 | **Smile Lab**: dental clinic, Achrafieh | Clinic site + booking | Before/after slider, book-a-slot flow, doctor cards, "what to expect" timeline. |
+| **Websites** ||||
+| C1 | **Cedar Nest**: mountain guesthouse, Ehden | Booking website | Seasonal hero (snow/summer toggle), room availability calendar, map, reviews. |
+| C2 | **Byblos & Partners**: law firm | Corporate website | Quiet editorial layout, practice areas, team profiles, bilingual EN/AR/FR, consultation request. |
+| C3 | **Arz Motors**: car dealership | Inventory website | Filterable car listings, 360° car viewer, finance calculator, test-drive booking. |
+| C4 | **Nomad Atelier**: architecture studio | Portfolio website | Full-bleed project galleries, plan/elevation hover reveals, project timeline. |
+| **Landing pages** ||||
 | C5 | **Kahwa Roasters**: specialty coffee | Subscription landing | Origin map, flavour wheel picker, monthly box builder. |
-| C6 | **Pulse Events**: event tickets | Custom solution | Ticket page with countdown, seat picker, QR ticket wallet. |
+| C6 | **Summit Camp**: summer camp, Faraya | Registration landing | Countdown, activity cards, age-group picker, early-bird form. |
+| C7 | **Glide**: mobile wallet app | App launch landing | Phone mockup that animates through the app, feature scroll story, store buttons, waitlist. |
+| **Digital menus** ||||
+| C8 | **Saj & Sumac**: Mar Mikhael café | Digital menu | QR menu EN/AR, dish photos, sold-out toggles, today's special, WhatsApp order. Also powers the live demo on the home page. |
+| C9 | **Sky Twelve**: rooftop lounge | Digital menu | Night-mode cocktail menu, drink of the night, shisha and table booking, event nights. |
+| C10 | **Furn Zaatar**: neighbourhood bakery | Menu + pre-order | Morning menu, order ahead for pickup, "fresh out of the oven" live badge. |
+| **E-commerce** ||||
+| C11 | **Atelier Noor**: handmade jewellery | Online store | Gold-on-black editorial layout, 360° product spin, gift-wrap option, Instagram checkout. |
+| C12 | **Fresh Basket**: grocery delivery | Online store | Fast category browsing, basket builder, delivery slots, Cash on Delivery. |
+| C13 | **Tala Kids**: kids' clothing boutique | Online store | Size-by-age finder, playful product cards, bundles, wishlist. |
+| **Branding & visuals** ||||
+| C14 | **Mezze House**: Lebanese restaurant group | Brand identity | Logo, palette, menu design, packaging, Instagram grid, poster set. |
+| C15 | **Olive & Stone**: olive oil producer, Koura | Packaging + brand | Bottle labels, product photography direction, launch campaign. |
+| **Custom digital solutions** ||||
+| C16 | **Smile Lab**: dental clinic, Achrafieh | Booking system | Before/after slider, book-a-slot flow, doctor cards, patient reminders. |
+| C17 | **Glow Lab**: beauty salon | Booking + loyalty | Staff calendars, WhatsApp reminders, loyalty points card. |
+| C18 | **Stocky**: shop inventory | Dashboard | Stock levels, low-stock alerts, daily sales, simple reports for small shops. |
+| C19 | **Pulse Events**: event tickets | Ticketing platform | Countdown, seat picker, QR ticket wallet, door-scanner screen. |
 
 You don't need images for the concepts. Their mockups are **built in code** (React components inside browser/phone frames), so they stay sharp, can animate, and need no Photoshop.
 
@@ -150,7 +168,7 @@ No "Visit live site" buttons. Each page shows the work itself: big screenshots, 
 
 **Founder cards:**
 - **Dana Deeb**: Co-founder · Business & Brand Strategy. *(Add her photo, her strengths and a one-line quote in her own words.)*
-- **Dana Ghanem**: Co-founder · Design & Development. UI/UX + full-stack (React, Next.js, Laravel, Android), 2 internships at TechTalks, IBM Bob 2.0 hackathon, AI for Social Impact (GIZ & DOT Lebanon).
+- **Dana Ghanem**: Co-founder · Design & Development. UI/UX + full-stack (React, Next.js, Laravel, Android).
 
 **Interactive idea:** a toggle at the top: **[ BUSINESS ] ● [ CODE ]**. Flip it and the whole hero switches between a spreadsheet/brand-board look and a code-editor look. In the middle position both merge into the DotDev logo.
 
@@ -215,13 +233,13 @@ Create a new folder (e.g. `~/dotdev`) and put these in `reference/`:
 - [ ] `logo.png` (the DotDev logo) and `poster.png` (the "Your business, but online" poster)
 - [ ] Both portfolio PDFs
 - [ ] `fityzone.html` (the FITYZONE landing page)
-- [ ] Export from the PDFs, or screenshot, the images for each project: D'Avia campaign + product shots, Yalla Eat screens + brand, Smart DMS before/after, AI Fuel, DropLink brochure + posters, LoopLebanon, HealthConnect, LU Academate, Spotify redesign
+- [ ] Export from the PDFs, or screenshot, the images for each project: D'Avia campaign + product shots, Yalla Eat screens + brand, Smart DMS before/after, DropLink brochure + posters, LU Academate, Spotify redesign
 - [ ] The Canva design: export it as PNG/PDF. The link is private, so I couldn't open it.
 - [ ] Photos of both founders (same style: black background, side light)
 - [ ] Instagram and WhatsApp links for DotDev
 - [ ] A Vercel account and a Resend API key
 
-Claude Code can also take fresh screenshots of the live sites itself with Playwright (D'Avia, AI Fuel, LoopLebanon), just to get images. **The site never links visitors out to live projects.** Like pro studio sites, each case study tells the full story with images, mockups, video and text, so visitors stay on DotDev.
+Claude Code can also take fresh screenshots of the live sites itself with Playwright (D'Avia), just to get images. **The site never links visitors out to live projects.** Like pro studio sites, each case study tells the full story with images, mockups, video and text, so visitors stay on DotDev.
 
 ---
 
