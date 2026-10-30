@@ -40,7 +40,8 @@ A portfolio site for the studio that does three things:
   - The **red database cylinder with `</>`** from the logo, which glows
   - The **short red underline bar** (70×6px) under headings
   - **Red slashes** `/` as separators between services
-- **Rule:** red is the only colour accent on DotDev's own pages. Each project page takes on that project's own palette (D'Avia gold/sage, FITYZONE cobalt, Yalla Eat red/green), so every case study feels like the client's world.
+- **Theme lock:** the whole site, including every project page, stays DotDev: black, white, red, Anton + Inter Tight, the frame/cursor/`</>` motifs. A project's own colours only appear inside its images and mockups, plus one small palette row in its case study.
+- **Professional project presentation:** one consistent mockup system (same browser + phone frames, radius, shadow, red glow) for every project; art-directed hero compositions, detail close-ups and full-page previews instead of raw screenshots; client-facing copy (outcome headline → challenge → what we did → details) with no student wording; the same facts strip and card design everywhere. Concepts meet the same standard.
 
 ---
 
@@ -63,7 +64,7 @@ A portfolio site for the studio that does three things:
 1. **Preloader (≤1.2s, skippable).** The logo cylinder fills red layer by layer, `</>` pops in, and then it slides into the nav logo position.
 2. **Hero.** "YOUR / BUSINESS, / BUT **ONLINE.**" Each word slams in, staggered. "ONLINE." is red with a blinking caret. The browser frame below **draws itself** (SVG stroke animation), the red cursor glides in and *clicks*, and the frame then **fills with a live slideshow of real project screens** (D'Avia → FITYZONE → Yalla Eat → AI Fuel). Below that are the services in red slashes and two buttons: **See our work** and **Start a project**.
 3. **Marquee strip.** "WEBSITES / LANDING PAGES / DIGITAL MENUS / E-COMMERCE / BRANDING / CUSTOM SOLUTIONS /" scrolls endlessly and speeds up with scroll velocity.
-4. **Selected work (the "wow" section).** A pinned, horizontal-scroll gallery of 6 flagship projects. Each card is a large browser or phone mockup with the project's own colour washing the background as it enters. On hover the screenshot auto-scrolls inside the frame, like a real page, and the custom cursor turns into "VIEW →".
+4. **Selected work (the "wow" section).** A pinned, horizontal-scroll gallery of 6 flagship projects. Each card is a large browser or phone mockup on DotDev black that enters with a red glow and a slight 3D tilt. On hover the screenshot auto-scrolls inside the frame, like a real page, and the custom cursor turns into "VIEW →".
 5. **Numbers.** Animated counters: projects shipped, industries, 2 languages (EN/AR), 48h hackathon build, and so on. Only use true numbers.
 6. **Services teaser.** Four big rows (Websites, Landing pages, Digital menus, Custom digital solutions). On hover each row expands and shows a mini preview.
 7. **Why a business + code studio.** The founders' combo in one short line with a split-screen visual: business on one side, code on the other, meeting in the middle at the red dot. Links to /about.
@@ -113,12 +114,12 @@ You don't need images for the concepts. Their mockups are **built in code** (Rea
 
 No "Visit live site" buttons. Each page shows the work itself: big screenshots, device mockups, video and a short description.
 
-1. Full-bleed hero in the project's palette: name, one-line result, tags.
-2. Facts strip: Client · Service · Year · Stack · Role.
+1. DotDev-themed hero (black, Anton): project name, one-line outcome, tags, art-directed mockup composition.
+2. Facts strip, same on every project: Client · Services · Year · Platform · Stack.
 3. **The challenge:** 2–3 sentences in plain words.
 4. **What we did:** 3 numbered moves.
 5. Big visual moments: parallax screenshots, device mockups, before/after slider (Smart DMS, Spotify), video (DropLink, D'Avia reel).
-6. Colour palette swatches and type specimen (taken from the PDFs).
+6. A small row of the project's palette swatches and type specimen (the only place its colours appear outside the images).
 7. "Small details" section, like in your portfolio PDF.
 8. Next project → a full-width hover reveal that leads into the next case study.
 
