@@ -80,17 +80,17 @@ A portfolio site for the studio that does three things:
 
 ### Real projects, ordered by impact
 
-| # | Project | Type | Live link | Why it's strong |
-|---|---|---|---|---|
-| 1 | **D'Avia**: botanical skincare | E-commerce + brand + AI visuals | caredavia.vercel.app | Luxury look, Routine Finder quiz, "day with D'Avia" timeline, full product campaign. Our flagship project. |
-| 2 | **FITYZONE Badaro**: gym | Landing page | (deploy the HTML to Vercel) | Diagonal-split hero (women's mornings above / men's evenings below), schedule tool, race-bib membership plans, cobalt poster type. |
-| 3 | **AI Fuel**: IBM Bob 2.0 Hackathon (lablab.ai) | Web app | trace-ibm-bob.vercel.app | Built in 48 hours. Breaks a request into tasks and budgets AI usage. Dark UI built around one number. |
-| 4 | **Yalla Eat**: food delivery, Aley | 4 apps + brand + design system | Figma | Customer, restaurant, driver and admin apps, a shared status-badge system, bilingual brand and rider uniform. |
-| 5 | **Smart DMS**: document workspace | Full-stack web app | github.com/dana-ghanem/Smart-DMS | AI "Ask from documents" with cited sources, duplicate detection, before/after redesign, EN/AR, light/dark. |
-| 6 | **DropLink**: blood-donor network | Brand + print + AI video | — | Social-impact project, Arabic-first, WhatsApp alerts, tri-fold brochure, 30s awareness video. |
-| 7 | **LoopLebanon**: give & swap marketplace | Web app (TechTalks) | looplebanon.vercel.app | AI assistant, real-time chat, trust design. *Credit it as built during the TechTalks internship.* |
-| 8 | **HealthConnect**: doctor booking | Web app (TechTalks) | — | Calm teal UI with patient and doctor dashboards. *Credit TechTalks.* |
-| 9 | **LU Academate**: student toolkit | Android app | — | 10 tools in 1 app, offline, no ads. |
+| # | Project | Type | Why it's strong |
+|---|---|---|---|
+| 1 | **D'Avia**: botanical skincare | E-commerce + brand + AI visuals | Luxury look, Routine Finder quiz, "day with D'Avia" timeline, full product campaign. Our flagship project. |
+| 2 | **FITYZONE Badaro**: gym | Landing page | Diagonal-split hero (women's mornings above / men's evenings below), schedule tool, race-bib membership plans, cobalt poster type. |
+| 3 | **AI Fuel**: IBM Bob 2.0 Hackathon (lablab.ai) | Web app | Built in 48 hours. Breaks a request into tasks and budgets AI usage. Dark UI built around one number. |
+| 4 | **Yalla Eat**: food delivery, Aley | 4 apps + brand + design system | Customer, restaurant, driver and admin apps, a shared status-badge system, bilingual brand and rider uniform. |
+| 5 | **Smart DMS**: document workspace | Full-stack web app | AI "Ask from documents" with cited sources, duplicate detection, before/after redesign, EN/AR, light/dark. |
+| 6 | **DropLink**: blood-donor network | Brand + print + AI video | Social-impact project, Arabic-first, WhatsApp alerts, tri-fold brochure, 30s awareness video. |
+| 7 | **LoopLebanon**: give & swap marketplace | Web app (TechTalks) | AI assistant, real-time chat, trust design. *Credit it as built during the TechTalks internship.* |
+| 8 | **HealthConnect**: doctor booking | Web app (TechTalks) | Calm teal UI with patient and doctor dashboards. *Credit TechTalks.* |
+| 9 | **LU Academate**: student toolkit | Android app | 10 tools in 1 app, offline, no ads. |
 
 ### Concept projects (to fill the portfolio)
 
@@ -111,8 +111,10 @@ You don't need images for the concepts. Their mockups are **built in code** (Rea
 
 ## 6. Case study page template (`/work/[slug]`)
 
-1. Full-bleed hero in the project's palette: name, one-line result, tags, live link button.
-2. Facts strip: Client · Service · Year · Stack · Role · Live.
+No "Visit live site" buttons. Each page shows the work itself: big screenshots, device mockups, video and a short description.
+
+1. Full-bleed hero in the project's palette: name, one-line result, tags.
+2. Facts strip: Client · Service · Year · Stack · Role.
 3. **The challenge:** 2–3 sentences in plain words.
 4. **What we did:** 3 numbered moves.
 5. Big visual moments: parallax screenshots, device mockups, before/after slider (Smart DMS, Spotify), video (DropLink, D'Avia reel).
@@ -218,7 +220,7 @@ Create a new folder (e.g. `~/dotdev`) and put these in `reference/`:
 - [ ] Instagram and WhatsApp links for DotDev
 - [ ] A Vercel account and a Resend API key
 
-Claude Code can also take fresh screenshots of the live sites itself with Playwright (D'Avia, AI Fuel, LoopLebanon).
+Claude Code can also take fresh screenshots of the live sites itself with Playwright (D'Avia, AI Fuel, LoopLebanon), just to get images. **The site never links visitors out to live projects.** Like pro studio sites, each case study tells the full story with images, mockups, video and text, so visitors stay on DotDev.
 
 ---
 
