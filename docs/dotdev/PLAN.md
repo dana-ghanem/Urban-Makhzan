@@ -82,7 +82,7 @@ A portfolio site for the studio that does three things:
 
 | # | Project | Type | Live link | Why it's strong |
 |---|---|---|---|---|
-| 1 | **D'Avia**: botanical skincare | E-commerce + brand + AI visuals | caredavia.vercel.app | Luxury look, Routine Finder quiz, "day with D'Avia" timeline, full product campaign. **Founded by Dana Deeb, built by Dana Ghanem**, so it's the studio's origin story. |
+| 1 | **D'Avia**: botanical skincare | E-commerce + brand + AI visuals | caredavia.vercel.app | Luxury look, Routine Finder quiz, "day with D'Avia" timeline, full product campaign. Our flagship project. |
 | 2 | **FITYZONE Badaro**: gym | Landing page | (deploy the HTML to Vercel) | Diagonal-split hero (women's mornings above / men's evenings below), schedule tool, race-bib membership plans, cobalt poster type. |
 | 3 | **AI Fuel**: IBM Bob 2.0 Hackathon (lablab.ai) | Web app | trace-ibm-bob.vercel.app | Built in 48 hours. Breaks a request into tasks and budgets AI usage. Dark UI built around one number. |
 | 4 | **Yalla Eat**: food delivery, Aley | 4 apps + brand + design system | Figma | Customer, restaurant, driver and admin apps, a shared status-badge system, bilingual brand and rider uniform. |
@@ -136,7 +136,7 @@ You don't need images for the concepts. Their mockups are **built in code** (Rea
 >
 > We kept noticing the same thing. Business people had great ideas and no idea how to get them online. Developers built beautiful things that nobody ended up buying. We were sitting on both halves.
 >
-> The first time we put them together was **D'Avia**, Dana Deeb's botanical skincare brand. She knew who it was for, what it should say and how it should feel. Dana Ghanem turned that into a site, a product campaign and a shop. That's when we realised this wasn't a favour between friends. It was a studio.
+> So we started working as one team. One of us figures out who the business is for, what it should say and how it should feel. The other turns that into a site, a brand and a product people actually use. Project after project, it stopped feeling like two friends helping each other out. It was a studio.
 >
 > **DotDev** is that studio. The *dot* is where your business starts online. The *dev* is everything we build to get it there.
 >
@@ -146,7 +146,7 @@ You don't need images for the concepts. Their mockups are **built in code** (Rea
 > - You talk to two people who understand both your business and the code, instead of an agency, a freelancer and a translator in between.
 
 **Founder cards:**
-- **Dana Deeb**: Co-founder · Business & Brand Strategy. *(Add her photo, her strengths, a one-line quote. Her D'Avia quote works well: "Care for it. Don't just cover it.")*
+- **Dana Deeb**: Co-founder · Business & Brand Strategy. *(Add her photo, her strengths and a one-line quote in her own words.)*
 - **Dana Ghanem**: Co-founder · Design & Development. UI/UX + full-stack (React, Next.js, Laravel, Android), 2 internships at TechTalks, IBM Bob 2.0 hackathon, AI for Social Impact (GIZ & DOT Lebanon).
 
 **Interactive idea:** a toggle at the top: **[ BUSINESS ] ● [ CODE ]**. Flip it and the whole hero switches between a spreadsheet/brand-board look and a code-editor look. In the middle position both merge into the DotDev logo.
