@@ -7,7 +7,7 @@
 
 ## 1. Goal
 
-> **DotDev is a startup.** The site should feel like a confident, sharp new studio, not a big agency pretending to be large: a focused portfolio (10 projects), no fake stats or client logos, and the founders front and centre.
+> **DotDev is a startup.** The site should feel like a confident, sharp new studio, not a big agency pretending to be large: a focused portfolio (9 projects), no fake stats or client logos, and the founders front and centre.
 
 A portfolio site for the studio that does three things:
 
@@ -65,7 +65,7 @@ A portfolio site for the studio that does three things:
 ## 4. Home page, section by section
 
 1. **Preloader (≤1.2s, skippable).** The logo cylinder fills red layer by layer, `</>` pops in, and then it slides into the nav logo position.
-2. **Hero.** "YOUR / BUSINESS, / BUT **ONLINE.**" Each word slams in, staggered. "ONLINE." is red with a blinking caret. The browser frame below **draws itself** (SVG stroke animation), the red cursor glides in and *clicks*, and the frame then **fills with a live slideshow of real project screens** (D'Avia → FITYZONE → Yalla Eat → Smart DMS → Atelier Noor). Below that are the services in red slashes and two buttons: **See our work** and **Start a project**.
+2. **Hero.** "YOUR / BUSINESS, / BUT **ONLINE.**" Each word slams in, staggered. "ONLINE." is red with a blinking caret. The browser frame below **draws itself** (SVG stroke animation), the red cursor glides in and *clicks*, and the frame then **fills with a live slideshow of real project screens** (D'Avia → FITYZONE → Yalla Eat → Smart DMS → Saj & Sumac). Below that are the services in red slashes and two buttons: **See our work** and **Start a project**.
 3. **Marquee strip.** "WEBSITES / LANDING PAGES / DIGITAL MENUS / E-COMMERCE / BRANDING / CUSTOM SOLUTIONS /" scrolls endlessly and speeds up with scroll velocity.
 4. **Selected work (the "wow" section).** A pinned, horizontal-scroll gallery of 6 flagship projects. Each card is a large browser or phone mockup on DotDev black that enters with a red glow and a slight 3D tilt. On hover the screenshot auto-scrolls inside the frame, like a real page, and the custom cursor turns into "VIEW →".
 5. **Why a young studio.** No inflated stats. Instead, three honest startup strengths: *You work directly with the founders* · *Business thinking + code under one roof* · *Bilingual EN/AR, built for Lebanon*. A small line: "Now taking our first clients. Founding-client spots are limited."
@@ -86,7 +86,7 @@ A portfolio site for the studio that does three things:
 
 | # | Project | Type | Why it's strong |
 |---|---|---|---|
-| 1 | **D'Avia**: botanical skincare | E-commerce + brand + AI visuals | Luxury look, Routine Finder quiz, "day with D'Avia" timeline, full product campaign. Our flagship project. |
+| 1 | **D'Avia**: botanical skincare | E-commerce + brand + AI visuals | Our e-commerce showcase. Luxury look, Routine Finder quiz, "day with D'Avia" timeline, full product campaign. Our flagship project. |
 | 2 | **FITYZONE Badaro**: gym | Landing page + UI/UX | Our landing-page and UI/UX showcase. Diagonal-split hero (women's mornings above / men's evenings below), schedule tool, race-bib membership plans, cobalt poster type. |
 | 3 | **Yalla Eat**: food delivery, Aley | 4 apps + brand + design system | Customer, restaurant, driver and admin apps, a shared status-badge system, bilingual brand and rider uniform. |
 | 4 | **Smart DMS**: document workspace | Full-stack web app | AI "Ask from documents" with cited sources, duplicate detection, before/after redesign, EN/AR, light/dark. |
@@ -95,16 +95,15 @@ A portfolio site for the studio that does three things:
 
 ### Concept projects (a few, to cover the services)
 
-DotDev is a new startup studio, so the portfolio should feel **focused, not inflated**: a small set of strong projects beats a long list. These 4 concepts fill the services the real work doesn't already show, one each. They meet the same standard as the real projects and keep a small `Concept` tag.
+DotDev is a new startup studio, so the portfolio should feel **focused, not inflated**: a small set of strong projects beats a long list. These 3 concepts fill the services the real work doesn't already show, one each. They meet the same standard as the real projects and keep a small `Concept` tag.
 
 | # | Concept | Service | Idea |
 |---|---|---|---|
 | C1 | **Saj & Sumac**: Mar Mikhael café | Digital menu | QR menu EN/AR, dish photos, sold-out toggles, today's special, WhatsApp order. Also powers the live demo on the home page. |
 | C2 | **Cedar Nest**: mountain guesthouse, Ehden | Website + booking | Seasonal hero (snow/summer toggle), room availability calendar, map, reviews. |
-| C3 | **Atelier Noor**: handmade jewellery | Online store | Gold-on-black editorial layout, product spin on drag, gift-wrap option, Instagram checkout. |
-| C4 | **Smile Lab**: dental clinic, Achrafieh | Custom booking system | Before/after slider, book-a-slot flow, doctor cards, WhatsApp reminders. |
+| C3 | **Smile Lab**: dental clinic, Achrafieh | Custom booking system | Before/after slider, book-a-slot flow, doctor cards, WhatsApp reminders. |
 
-**Total: 10 projects** (6 real + 4 concepts). FITYZONE covers both Landing pages and UI/UX. Add new real client work over time and remove concepts as it replaces them.
+**Total: 9 projects** (6 real + 3 concepts). FITYZONE covers Landing pages and UI/UX; D'Avia covers E-commerce. Add new real client work over time and remove concepts as it replaces them.
 
 You don't need images for the concepts. Their mockups are **built in code** (React components inside browser/phone frames), so they stay sharp, can animate, and need no Photoshop.
 
