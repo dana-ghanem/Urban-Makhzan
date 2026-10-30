@@ -2,7 +2,7 @@
 
 **How to use:**
 1. Create an empty folder `dotdev`, open it in VS Code.
-2. Make a `reference/` folder inside it and drop in: the logo, the poster, both portfolio PDFs, `fityzone.html`, exported project images, founder photos, and `PLAN.md` from this folder.
+2. Make a `reference/` folder inside it and drop in: the logo, the poster, both portfolio PDFs, `fityzone.html`, the `design/` folder from `docs/dotdev/assets/` (your Canva pieces, already exported), exported project images, founder photos, and `PLAN.md` from this folder.
 3. Paste everything below the line into Claude Code. If it stops between phases, reply "continue to the next phase".
 
 ---
